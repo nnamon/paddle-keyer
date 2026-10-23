@@ -7,9 +7,11 @@
 | v0.0.2 | 21–22 Oct 2026 | Designed, two independent reviews passed. Never ordered. Predates the versioning scheme. |
 | v0.2.1a (relay) | 23 Oct 2026 | v0.0.2 with the version text changed on the top silkscreen. Checks re-run, PASS. Not ordered. |
 | v0.2.1b (switch) | 23 Oct 2026 | Relay replaced by a RADIO/PC slide switch, re-routed. Checks PASS. Needs a Gate 2 review. Not ordered. |
-| Firmware v0.2.1 | 23 Oct 2026 | Builds; runs on both boards; not tested on hardware. |
+| **v0.2.2** | 24 Oct 2026 | v0.2.1b chosen as the board to take forward, with "Designed in Singapore" added to the top silkscreen. Checks PASS. Needs a Gate 2 review. Not ordered. |
+| Firmware v0.2.1 | 23 Oct 2026 | Builds; not tested on hardware. |
+| Firmware v0.2.2 | 24 Oct 2026 | Version strings only. Builds; not tested on hardware. |
 
-The keyer is pre-production (MAJOR 0). The two boards are alternatives kept side by side so either can be ordered.
+The keyer is pre-production (MAJOR 0). The relay board v0.2.1a was dropped on 24 Oct 2026: the switch removes the risks of a relay placed 180° (its coil has a polarity) and of a radio or cable that supplies 5 V. Its files are in git history at commit `4f3f602` (`paddle-keyer/A_relay/`).
 
 ## Orders
 
@@ -22,7 +24,7 @@ None yet.
 ## Decisions
 
 - **Radio gives no 5 V** (tested 2026-10: the Quansheng did not power a USB power meter or a phone as a sink; with a power bank as input only the bank turned on). So the relay at rest is a safe default for radio mode, and the RP2040 is unpowered there.
-- **Relay vs switch.** v0.0.2 used a 5 V relay so the mode is picked by whether 5 V is present. A manual switch was asked for as a fail-safe. Relay plus switch was tried (68.7 mm board) and rejected as redundant. The relay-only (A) and switch-only (B) boards are both kept.
+- **Relay vs switch.** v0.0.2 used a 5 V relay so the mode is picked by whether 5 V is present. A manual switch was asked for as a fail-safe. Relay plus switch was tried (68.7 mm board) and rejected as redundant. The relay-only (A) and switch-only (B) boards were both kept until 24 Oct 2026, when the switch board was chosen.
 - **Switch part.** No slide or DIP switch at JLCPCB is Basic. MS-22D28 (C963205) is Standard-assembly only. MST22D18G2 (C431544) is Economic, Extended, 41k in stock, with no locating holes, so nothing reaches the back art.
 - **Fish touch key.** fish → 2 × 10 k → GP18, 1 M to GND, off by default. No extra ESD part: it's an easter egg.
 - **Flower petals** are not wired to GPIOs (static and resistor cost for no real use). Spare GPIOs are not brought out.
