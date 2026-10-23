@@ -1,4 +1,4 @@
-# Paddle keyer v0.2.1b (switch): electrical source for review
+# Electrical source for paddle keyer v0.2.1b (switch)
 
 This folder is for checking the circuit. The ordered board is in `../order/`. The copper was routed outside tscircuit,
 so the Gerbers are the record of the copper. The source here carries the parts, placement and connectivity.
@@ -46,7 +46,7 @@ To rebuild: `npm i tscircuit @tscircuit/cli`, then `npx tsci build paddle-keyer.
 ## Deliberately unconnected, and open points
 
 - **RP2040 RUN (pin 26).** Left floating on the internal pull-up. The datasheet allows this, and the Raspberry Pi Pico
-  does the same. One reviewer suggested tying it to 3V3 for noise robustness near a transmitter.
+  does the same. One reviewer suggested tying it to 3V3 so RF pickup near a transmitter cannot pull it low and reset the chip.
 - **W25Q32 exposed pads (U2 pads 9/10).** Left floating. Not confirmed against Winbond's datasheet; tying them to GND
   would be the conservative choice.
 - **Unused pins.** USB-C SBU1/SBU2, the jack's tip switch, buzzer pad 3 and the unused GPIOs are not connected.

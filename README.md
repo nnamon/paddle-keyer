@@ -1,4 +1,4 @@
-# Paddle keyer: RP2040 USB keyer with radio passthrough
+# Paddle keyer
 
 A 15.0 × 61.7 mm board with a USB-C socket at one end and a 3.5 mm paddle jack at the other. On a PC it is a VBand keyboard and a Vail MIDI keyer. On a power bank it is a practice oscillator. Plugged into a Quansheng UV-K5/K1 it passes the paddle straight through to the radio, like the [`quansheng-paddle-adapter`](../quansheng-paddle-adapter/).
 

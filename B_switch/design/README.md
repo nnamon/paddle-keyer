@@ -1,4 +1,4 @@
-# Design scripts: paddle keyer v0.2.1b (switch)
+# Design scripts for paddle keyer v0.2.1b (switch)
 
 These scripts regenerate the files in `../order/` from `gen.py`. Run everything from this folder.
 Tools: Node 22 with tscircuit (`npm i` here installs the versions in `package.json`), Freerouting 1.9 (Java),

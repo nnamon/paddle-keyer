@@ -1,4 +1,4 @@
-# Paddle keyer: notes
+# Paddle keyer notes
 
 ## Status per version
 

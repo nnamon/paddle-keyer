@@ -1,6 +1,6 @@
-# Changelog: paddle keyer
+# Paddle keyer changelog
 
-## v0.2.1a (relay) and v0.2.1b (switch): 23 Oct 2026
+## v0.2.1a (relay) and v0.2.1b (switch), 23 Oct 2026
 
 Renamed from v0.0.2 by the owner. Two boards kept as options; neither ordered.
 
@@ -23,7 +23,7 @@ Renamed from v0.0.2 by the owner. Two boards kept as options; neither ordered.
 - Version strings: header, serial `"fw":"0.2.1","hw":"0.2.1"`, USB product "Paddle keyer v0.2.1". Config page subtitle names both boards.
 - Fish touch key on GP18 (added in v0.0.2 development): `set touch=`, `touch_sens`, `touch` command; settings magic `0x9A1E0005`.
 
-## v0.0.2: 21–22 Oct 2026 (never ordered)
+## v0.0.2, 21–22 Oct 2026 (never ordered)
 
 - RP2040 USB keyer with relay passthrough to the radio, buzzer sidetone, status LED, optional MCW TONE/PTT pads, BOOT button, fish touch key, back art.
 - Design review fixes: R11 overload (now 2 × 10 Ω 1206 in series), relay-coil clamp D2 added, firmware stuck-Ctrl and PWM pitch bugs, 8 unneeded parts removed.

@@ -1,4 +1,4 @@
-# Paddle keyer v0.2.1a: relay board
+# Paddle keyer v0.2.1a relay board
 
 15.0 × 61.7 mm, 2 layers, 46 parts on the top side only, 25 BOM lines (19 Basic, 6 Extended), JLCPCB Economic assembly. The shared circuit, firmware, bring-up and acceptance tests are in the [project README](../README.md).
 
