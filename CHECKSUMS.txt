@@ -1,0 +1,3 @@
+75aa72cb029310157fe3b4673a65d6e346b580bbbfa054882308a60e1f634b0b  order/paddle-keyer_v0.2.3_BOM.csv
+1e15577feaeab7e7150f6b23d8923dbf0273a8710a054a44a4750389d23b5ca1  order/paddle-keyer_v0.2.3_CPL.csv
+e62e5ab396bd4a835e5a70a7d28b00a81e817a13161dff4e386f0523851c3ff8  order/paddle-keyer_v0.2.3_gerbers.zip

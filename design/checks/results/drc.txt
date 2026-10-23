@@ -1,0 +1,12 @@
+board 15.00 x 61.70 mm; items 566; copper groups 72; nets 42
+tightest copper gap 0.150mm (C10.pin1 / C11.pin2, top)
+closest copper to edge 0.400mm (pour:GND[0]); closest drills 0.564mm (via(-1.79,-1.01) / via(-2.45,-0.45))
+note: plated slot 0.600 x 1.300 mm at (4.32,24.23)
+note: plated slot 0.600 x 1.300 mm at (-4.32,24.23)
+note: plated slot 0.600 x 1.000 mm at (4.32,28.44)
+note: plated slot 0.600 x 1.000 mm at (-4.32,28.44)
+PROBLEMS:
+ - NPTH NPTH(2.89,24.76) only 0.172mm from J1.GND1 (top)
+ - NPTH NPTH(2.89,24.76) only 0.213mm from J1.VBUS1 (top)
+ - NPTH NPTH(-2.89,24.76) only 0.213mm from J1.VBUS2 (top)
+ - NPTH NPTH(-2.89,24.76) only 0.172mm from J1.GND2 (top)
