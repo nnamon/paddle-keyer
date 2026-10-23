@@ -1,5 +1,12 @@
 # Paddle keyer changelog
 
+## Firmware v0.2.4, 24 Oct 2026 (board stays v0.2.3)
+
+- Outputs (keys, MIDI, buzzer, PTT) arm only after both paddle inputs read open for 200 ms after power-up; with the switch on RADIO and a host plugged in, the buzzer and PTT could run for up to 5 s before the both-paddles guard tripped (second review, R1).
+- LED blinks while the inputs read held before arming.
+- Reports `"fw":"0.2.4","hw":"0.2.3"`.
+- README: the RADIO-position behaviour now states both input cases (0.5–1.1 V at the inputs depending on the host's pull-downs) instead of claiming the 5 s guard always trips (R2).
+
 ## v0.2.3, 24 Oct 2026
 
 Fixes from the Gate 2 review (two independent reviewers, no BLOCKER):

@@ -1,5 +1,5 @@
 /*
-  9V1NE paddle keyer firmware v0.2.3, for board v0.2.3 (RADIO/PC switch; also runs on v0.2.2) (RP2040, Arduino-Pico core, Adafruit TinyUSB stack)
+  9V1NE paddle keyer firmware v0.2.4, for board v0.2.3 (RADIO/PC switch; also runs on v0.2.2) (RP2040, Arduino-Pico core, Adafruit TinyUSB stack)
 
   Runs whenever the board has 5 V on USB (PC or power bank). Plugged into the radio with the switch on RADIO, the
   board is passive and this code isn't running.
@@ -218,7 +218,7 @@ void midiPoll() {
 const char *keyerName(uint8_t k) { return k == K_PASSTHROUGH ? "passthrough" : k == K_STRAIGHT ? "straight" : k == K_IAMBIC_A ? "iambicA" : "iambicB"; }
 uint8_t keyerFromName(const String &v) { return v == "straight" ? K_STRAIGHT : v == "iambicA" ? K_IAMBIC_A : v == "iambicB" ? K_IAMBIC_B : K_PASSTHROUGH; }
 void printSettings() {
-  Serial.printf("{\"fw\":\"0.2.3\",\"hw\":\"0.2.3\",\"keyer\":\"%s\",\"standalone\":\"%s\",\"wpm\":%u,\"tone\":%u,\"volume\":%u,\"output\":%u,"
+  Serial.printf("{\"fw\":\"0.2.4\",\"hw\":\"0.2.3\",\"keyer\":\"%s\",\"standalone\":\"%s\",\"wpm\":%u,\"tone\":%u,\"volume\":%u,\"output\":%u,"
                 "\"swap\":%u,\"mcw\":%u,\"ptt_hang\":%u,\"dit_mod\":%u,\"dah_mod\":%u,\"dit_code\":%u,\"dah_code\":%u,"
                 "\"touch\":%u,\"touch_sens\":%u}\n",
                 keyerName(S.keyer), keyerName(S.standalone), S.wpm, S.toneHz, S.volume, S.output, S.swapPaddles, S.mcw, S.pttHangMs,
@@ -269,7 +269,7 @@ void setup() {
   gpio_init(PIN_TOUCH); gpio_disable_pulls(PIN_TOUCH); gpio_put(PIN_TOUCH, 0); gpio_set_dir(PIN_TOUCH, GPIO_OUT);
   audioInit(); audioPitch(S.toneHz);
   TinyUSBDevice.setManufacturerDescriptor("9V1NE");
-  TinyUSBDevice.setProductDescriptor("Paddle keyer v0.2.3");
+  TinyUSBDevice.setProductDescriptor("Paddle keyer v0.2.3 fw 0.2.4");
   TinyUSBDevice.setConfigurationMaxPower(150);   // RP2040 ~25 mA + buzzer <= ~40 mA average (25 % of ~160 mA peak)
   hid.setReportDescriptor(hidDesc, sizeof(hidDesc));
   hid.setPollInterval(1);
@@ -294,8 +294,20 @@ void loop() {
   bool standalone = millis() - lastHost > 2000;
   uint8_t type = (standalone && S.keyer == K_PASSTHROUGH) ? S.standalone : S.keyer;
 
-  bool dit = dDit.update(readDit()), dah = dDah.update(readDah());
+  bool rawDit = readDit(), rawDah = readDah();
+  bool dit = dDit.update(rawDit), dah = dDah.update(rawDah);
   bool touch = touchKey.update();    // the fish: a straight key in every mode (S.touch, off by default)
+
+  // Nothing keys (keys, MIDI, buzzer, PTT) until both paddle inputs have read open for 200 ms since power-up. With
+  // the switch on RADIO and a PC or charger on the socket, the host's pull-downs can hold the inputs low from the
+  // moment the board powers up, so the keyer never arms. A paddle held while plugging in arms once released.
+  static bool armed = false;
+  static uint32_t openSince = millis();
+  if (!armed) {
+    if (rawDit || rawDah) openSince = millis();
+    else if (millis() - openSince > 200) armed = true;
+    if (!armed) { dit = dah = touch = false; }
+  }
   bool keyDown;                      // the sounding element (sidetone)
   static bool lastDit = false, lastDah = false, lastKey = false;
 
@@ -322,7 +334,8 @@ void loop() {
   // Stay silent and keep PTT off until a paddle is released; blink the LED twice a second as the hint.
   static uint32_t bothSince = 0;
   static bool jammed = false;
-  if (!(dit && dah)) { bothSince = millis(); jammed = false; }
+  if (!armed) jammed = rawDit || rawDah;   // blink while held before arming
+  else if (!(dit && dah)) { bothSince = millis(); jammed = false; }
   else if (standalone && millis() - bothSince > 5000) jammed = true;
 
   // Transmit timeout: 60 s of continuous key-down (stuck input, held straight key) drops the sidetone and PTT until
