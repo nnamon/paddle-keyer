@@ -3,7 +3,7 @@
 ## v0.2.2, 24 Oct 2026
 
 - Promoted v0.2.1b (switch) as the one board; dropped v0.2.1a (relay) (a relay placed 180° or a 5 V source on the radio side would stop passthrough).
-- Added "Designed in Singapore" (Inter ExtraBold, 0.5 mm) on the top silkscreen along the edge under U1; requested by the owner.
+- Added "Designed in Singapore" (Inter ExtraBold, 0.5 mm) on the top silkscreen along the edge, centred on C4, C5 and C6; requested by the owner.
 - Top silkscreen version `v0.2.1b` → `v0.2.2`. No other change: copper, mask, paste, drills, BOM and CPL identical to v0.2.1b.
 - Folder layout flattened: the board's files are now at the project root (no `A_relay/`, `B_switch/`).
 - Firmware v0.2.2: version strings only (`"fw":"0.2.2","hw":"0.2.2"`, USB product "Paddle keyer v0.2.2", config page subtitle).

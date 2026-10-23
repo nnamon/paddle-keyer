@@ -85,7 +85,7 @@ Assembled by JLCPCB (all Basic parts), off by default. Turn it on and pick a bui
 ### Back art and markings
 
 - **Back:** the band photo as an Atkinson dither in the bottom silkscreen (0.15 mm dots), the fish (touch key) and flower (ground) in exposed copper, "9V1NE" and "cwfren" at the USB-C end with "9V1NE" and "BLUSH" in Morse between them, and "MCW" beside the MCW pads.
-- **Top:** 9V1NE, `v0.2.2` and "CW NR7Y" at the USB-C end; PC and RADIO beside the switch; "Designed in Singapore" (0.5 mm) along the edge under U1; BOOT, T=DIT and R=DAH at the jack; pin-1 dots at U1 and U2.
+- **Top:** 9V1NE, `v0.2.2` and "CW NR7Y" at the USB-C end; PC and RADIO beside the switch; "Designed in Singapore" (0.5 mm) along the edge, centred on C4, C5 and C6; BOOT, T=DIT and R=DAH at the jack; pin-1 dots at U1 and U2.
 - **Hidden under parts:** "9V1NE" and "73" in Morse under the jack, a fish under the buzzer, and "HI" under the BOOT button.
 
 ## Files
