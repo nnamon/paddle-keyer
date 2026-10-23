@@ -12,6 +12,7 @@
 | Firmware v0.2.1 | 23 Oct 2026 | Builds; not tested on hardware. |
 | Firmware v0.2.2 | 24 Oct 2026 | Version strings only. Builds; not tested on hardware. |
 | Firmware v0.2.3 | 24 Oct 2026 | Transmit timeout, RADIO-position detection, settings clamp. Builds; not tested on hardware. |
+| Firmware v0.2.4 | 24 Oct 2026 | Outputs arm only after the paddle inputs read open (second review). Builds; not tested on hardware. |
 
 The keyer is pre-production (MAJOR 0). The relay board v0.2.1a was dropped on 24 Oct 2026: the switch removes the risks of a relay placed 180° (its coil has a polarity) and of a radio or cable that supplies 5 V. Its files are in git history at commit `4f3f602` (`paddle-keyer/A_relay/`).
 
@@ -75,3 +76,5 @@ None yet.
 - The photo on the back limits where vias can go: faces have via keepouts, so a pad under a face cannot take vias inside it. Decide via spots before placing art, or keep art away from the MCU.
 - Check the misuse cases of every mode switch (each position with each thing that can be plugged in), and give every keying output a timeout.
 - Read the buzzer's coil resistance from its datasheet before sizing the series resistor (12 Ω, not the 30 Ω assumed earlier).
+- A timeout guard against a wrong switch position still lets the outputs run until it trips. Arm keying outputs only after every input has read idle since power-up.
+- Don't assume a host's USB pull-downs read as a logic low through a pass FET: 14.25–24.8 kΩ against 50–80 kΩ internal pull-ups lands either side of VIL.

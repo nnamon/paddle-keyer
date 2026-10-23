@@ -2,7 +2,7 @@
 
 v0.2.3. A 15.0 × 61.7 mm board, 2 layers, 45 parts on the top side only, 25 BOM lines (19 Basic, 6 Extended), JLCPCB Economic assembly. A USB-C socket at one end and a 3.5 mm paddle jack at the other. On a PC it is a VBand keyboard and a Vail MIDI keyer. On a power bank it is a practice oscillator. With the switch on RADIO and a cable to a Quansheng UV-K5/K1, it passes the paddle straight through to the radio, like the [`quansheng-paddle-adapter`](../quansheng-paddle-adapter/).
 
-Status: designed, checked and through the Gate 2 review (24 Oct 2026), **not ordered**. Firmware v0.2.3 is in [`firmware/`](firmware/).
+Status: designed, checked and through the Gate 2 review (24 Oct 2026), **not ordered**. Firmware v0.2.4 is in [`firmware/`](firmware/).
 
 ![Both sides, rendered from the Gerbers](renders/both_sides_from_gerbers.png)
 
@@ -53,7 +53,7 @@ K1 is a SHOU HAN MST22D18G2 DPDT slide switch (C431544, Economic-eligible, Exten
 
 - It replaces the 5 V relay of v0.2.1a, which picked the mode from USB power. That relay stops passthrough in two cases the switch does not have: placed 180° its polarised coil never pulls in, and a radio or cable that supplies 5 V pulls it in and cuts the paddle off from the radio.
 - **Use PC on a power bank.** In RADIO the bank's D+/D− sit on the paddle lines; some banks short or bias them to signal their charge mode.
-- **Wrong position, RADIO on a PC or power bank:** the RP2040 runs from the 5 V but gets no USB data. The host's 15 kΩ pull-downs (or a charger's D+/D− short) read as both paddles held. After 5 s of both paddles held with no host, the firmware stays silent, keeps PTT off and blinks the LED twice a second until a paddle is released. Nothing is damaged.
+- **Wrong position, RADIO on a PC or power bank:** the RP2040 runs from the 5 V but gets no USB data, and the host's D+/D− pull-downs (14.25–24.8 kΩ in the USB spec) sit on the paddle lines. Against the RP2040's 50–80 kΩ pull-ups that gives 0.5–1.1 V at the inputs, either side of the 0.8 V low threshold, so depending on the host the paddles read open or held. Read open: nothing keys. Read held: from firmware 0.2.4 nothing keys either, because no output (keys, MIDI, buzzer, PTT) arms until both paddle inputs have read open for 200 ms after power-up; the LED blinks instead. If the lines start open and later read held, the 5 s both-paddles guard silences the buzzer and PTT. Nothing is damaged.
 - **Wrong position, PC on the radio:** the paddle is disconnected from the radio, so nothing keys. The radio's D+/D− see the unpowered RP2040 through R3/R4 (µA-level at most).
 - No JLCPCB slide or DIP switch is Basic (checked on the parts API, 22 Oct 2026). The MS-22D28 (C963205) was rejected as Standard-assembly only.
 
@@ -102,7 +102,7 @@ Assembled by JLCPCB (all Basic parts), off by default. Turn it on and pick a bui
 | `renders/` | Both sides rendered from the Gerbers; block diagram |
 | `source/` | Readable tscircuit source, pad-level netlist, KiCad schematic (see `source/README.md`) |
 | `design/` | Scripts that regenerate the order files, the art, and the checks with their results (see `design/README.md`) |
-| `firmware/` | Firmware v0.2.3 and the settings page |
+| `firmware/` | Firmware v0.2.4 and the settings page |
 
 ## Ordering from JLCPCB
 
@@ -129,7 +129,7 @@ FR-4 TG135, 2 layers, 1.6 mm, 1 oz outer copper, HASL, green mask, white silkscr
 
 ## First use
 
-1. Set the switch to PC and plug into a PC. A blank RP2040 shows up as the **RPI-RP2** drive. Drag `firmware/paddle-keyer_fw_v0.2.3.uf2` onto it.
+1. Set the switch to PC and plug into a PC. A blank RP2040 shows up as the **RPI-RP2** drive. Drag `firmware/paddle-keyer_fw_v0.2.4.uf2` onto it.
 2. It comes back as keyboard + MIDI + serial. Open `firmware/config.html` in Chrome or Edge and click **Connect**.
 3. Set the keyer, the standalone keyer, speed, swap, output, keys, sidetone, MCW and touch key, then **Save to keyer**.
 4. To update later: **Update firmware…** on the page, or hold BOOT while plugging in.
@@ -188,6 +188,18 @@ Confirmed by the reviewers: every pad-to-function mapping against its datasheet;
 | 21 | NOTE | J2 overhangs the board end by 2.5 mm | Added to the assembly remark |
 | 22 | NOTE | `design/final.circuit.json` says 1.4 mm thick | Not in the Gerbers; order 1.6 mm |
 
+### Second review, 24 Oct 2026
+
+An outside reviewer audited the v0.2.3 package (source, footprints, firmware, archived check outputs; they could not run the Gerber geometry checks themselves). No wiring defect found.
+
+| # | Severity | Finding | Closed by |
+|---|---|---|---|
+| R1 | SHOULD-FIX | Switch on RADIO with a host plugged in: up to 5 s of buzzer and PTT before the both-paddles guard trips | Firmware 0.2.4: outputs arm only after both paddle inputs read open for 200 ms after power-up |
+| R2 | SHOULD-FIX | The both-paddles guard assumes the host's pull-downs read as held; with 14.25–24.8 kΩ against 50–80 kΩ pull-ups the inputs sit at 0.5–1.1 V, either side of the 0.8 V threshold | Firmware 0.2.4 covers both cases (open: nothing keys; held: never arms); README no longer says the guard always trips |
+| R3 | SHOULD-FIX | Buzzer resistors are not protected against a stuck-on Q1 or firmware without the duty cap | Already waived (below); single-fault risk accepted for the prototype |
+| R4 | SHOULD-FIX | Which switch contacts close in each position is not provable from the footprint | Bring-up step 1 measures it before first use |
+| R5 | NOTE | USB-C peg holes 0.171–0.213 mm from copper | JLCPCB's own footprint; already listed |
+
 ### Waivers
 
 - **Crystal.** The YXC X322512MSB4SI (C9002, Basic) has ESR ≤ 80 Ω and CL 20 pF; the RP2040 guide is tuned for CL 10 pF, ESR 50 Ω. Acceptable because the core waits 64 ms for the oscillator (the guide's mitigation) and bring-up step 4 tests start-up over 20 power cycles, cold and warm. It would be unacceptable if any of those starts fail; then change to a CL 10–12 pF, ESR ≤ 50 Ω crystal with 15 pF caps.
@@ -212,7 +224,7 @@ Confirmed by the reviewers: every pad-to-function mapping against its datasheet;
 3. First power from a current-limited 5 V supply at 200 mA, switch on PC. Idle current about 25–40 mA. 3V3 = 3.3 V ± 3 %.
 4. **Crystal start-up.** Flash the firmware. Power-cycle 20 times from the PC and check it enumerates every time; repeat with the board cold (from a fridge) and warm (about 50 °C). Any failure: see the crystal waiver.
 5. Run acceptance tests 2 to 5. Check the buzzer is loud enough at 650 Hz and at 1500 Hz.
-6. **Misuse.** Switch on RADIO, plug into a PC: no sound after 5 s, LED blinking. Set MCW on, hold a straight key 60 s: PTT drops.
+6. **Misuse.** Switch on RADIO, plug into a PC: no sound and no PTT at any time, LED blinking if the paddles read held. Set MCW on, hold a straight key 60 s: PTT drops.
 7. Record results and any errata in `NOTES.md` and below.
 
 ## Known issues (errata)
