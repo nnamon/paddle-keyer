@@ -1,0 +1,67 @@
+# Paddle keyer: notes
+
+## Status per version
+
+| Version | Date | Status |
+|---|---|---|
+| v0.0.2 | 21–22 Oct 2026 | Designed, two independent reviews passed. Never ordered. Predates the versioning scheme. |
+| v0.2.1a (relay) | 23 Oct 2026 | v0.0.2 with the version text changed on the top silkscreen. Checks re-run, PASS. Not ordered. |
+| v0.2.1b (switch) | 23 Oct 2026 | Relay replaced by a RADIO/PC slide switch, re-routed. Checks PASS. Needs a Gate 2 review. Not ordered. |
+| Firmware v0.2.1 | 23 Oct 2026 | Builds; runs on both boards; not tested on hardware. |
+
+The two boards are kept side by side so either can be ordered. Version names follow the owner's choice (`0.2.1a`, `0.2.1b`), which differs from `GUIDELINES.md` in two ways: variants there are told apart by board name rather than a version suffix, and the keyer's first ordered version was to be `1.0.0`. Once one is ordered, its tag is `paddle-keyer-v0.2.1a` or `paddle-keyer-v0.2.1b`.
+
+## Orders
+
+None yet.
+
+## Bring-up logs
+
+None yet.
+
+## Decisions
+
+- **Radio gives no 5 V** (tested 2026-10: the Quansheng did not power a USB power meter or a phone as a sink; with a power bank as input only the bank turned on). So the relay at rest is a safe default for radio mode, and the RP2040 is unpowered there.
+- **Relay vs switch.** v0.0.2 used a 5 V relay so the mode is picked by whether 5 V is present. A manual switch was asked for as a fail-safe. Relay plus switch was tried (68.7 mm board) and rejected as redundant. The relay-only (A) and switch-only (B) boards are both kept.
+- **Switch part.** No slide or DIP switch at JLCPCB is Basic. MS-22D28 (C963205) is Standard-assembly only. MST22D18G2 (C431544) is Economic, Extended, 41k in stock, with no locating holes, so nothing reaches the back art.
+- **Fish touch key.** fish → 2 × 10 k → GP18, 1 M to GND, off by default. No extra ESD part: it's an easter egg.
+- **Flower petals** are not wired to GPIOs (static and resistor cost for no real use). Spare GPIOs are not brought out.
+- **JLCPCB online DFM "THT to SMD"** flags from J1's shell legs are accepted (see each board's README).
+
+## Back art
+
+- Band photo: crop 3, Atkinson dither, 0.15 mm dots. Top-right corner erased (`art/art_erase.json`), left foliage cut along the person outline (`art/trim_bg.py`), the boy on the right added back with only head and face, moved 1.5 mm down, add-only (`art/person_right_down2.png`). Ink mask: `art/band_a3_right_down2.png`.
+- Fish and flower in exposed copper. Board A flower 6.5 mm, board B 5.1 mm.
+- "9V1NE" and "cwfren" at the USB-C end; Morse "9V1NE" (rows 9V / 1NE) and "BLUSH" (BL / USH) between them; "MCW" by the MCW pads.
+- All silkscreen text thickened 0.02–0.03 mm so thin strokes reach 0.15 mm.
+
+## Lessons
+
+### Ordering and parts
+- **Check Economic eligibility at part selection.** The parts API's `componentProductType`: 0 = Economic OK, 2 = Standard only.
+- JLCPCB hole-to-hole clearance between different nets is 0.5 mm edge to edge. With 0.3/0.6 mm vias that is 0.2 mm copper between via pads, more than the 0.15 mm trace clearance.
+- Not every common value is Basic: 27 Ω 0402 (C25100) is Extended, so 22 Ω (C25092) is used for the USB series resistors. Basic 1206 resistors exist only in some values; use two in series for odd values.
+- JLCPCB's DFM tool runs only on their site. `jlc_dfm.py` reproduces its main checks from the Gerbers.
+- The EasyEDA footprint API returns 403 at times; the scripts cache footprints in `eda_cache/`.
+
+### Design review
+- An independent reviewer found an overloaded 0402 buzzer resistor, a missing relay-coil clamp diode, a firmware stuck-key bug and 8 parts that did nothing. A second, split review (datasheet pins / Gerber copper and CPL) found the paste and firmware issues.
+- Check I²R × duty in series resistors that drive coils or buzzers, cap duty in firmware, and add a watchdog.
+- Every relay coil needs a clamp diode; bulk capacitance does not stand in for one.
+- Host-driven outputs (a MIDI note-on) need a timeout.
+
+### Layout and tooling
+- **Check imported pin names against the datasheet.** tscircuit's JLCPCB import swapped the XC6206's VIN and VOUT.
+- **tscircuit shrinks paste apertures to 70 % × 70 %.** `paste_fix.py` rewrites F_Paste 1:1 and windows the RP2040 exposed pad.
+- **Check part bodies with the real 3D models** (`bodies3d.py`), not pads: it found the relay body on a transistor pad.
+- When placing text automatically, treat part bodies as obstacles; otherwise text hides under parts.
+- Keep a readable hand-written source; `compare_netlist.py` proves it matches the routed board.
+- Freerouting 1.9 (under xvfb) works far better than 2.1. It ignored via-to-via clearance, so hole spacing is fixed afterwards by nudging vias. Put "no via" keepouts under labels, faces in the art and logos before routing (done on board B for every label).
+- tscircuit's silkscreen font is too thin. Labels are filled regions from Inter ExtraBold (≥0.7 mm cap height).
+- The board version comes from `design/VERSION`, so the silkscreen always matches the file names.
+- Changing the board length moves the USB-C peg holes; update `--known-npth` for `jlc_dfm.py`.
+
+### Art
+- Off-grid stippling looked more natural than grid dithering on the adapter; on this board the user picked an Atkinson dither of the band photo.
+- A global stretch with clipped shadows works better than local contrast boosts.
+- Edits to the photo are add-only where possible, so neighbouring faces are not changed.

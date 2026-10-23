@@ -1,0 +1,170 @@
+designators in CPL 45 in BOM 45 parts in design 45
+BZ1   BZ1    C201045    rot   270 dXY(+0.00,+0.00) drot   0 edapads  3 boardpads  3 worst 0.000 pkg BUZ-SMD_4P-L5.0-W5.0-P4.00-BR stock 127 None 
+C2    C2     C23733     rot    90 dXY(+0.00,+0.00) drot   0 edapads  2 boardpads  2 worst 0.090 pkg C0402 stock 100 None 
+       pad 2 off by 0.090 (eda->(6.100,16.570) board (6.100,16.660))
+       pad 2 size eda 0.54x0.50 board 0.64x0.54
+       pad 1 off by 0.090 (eda->(6.100,15.730) board (6.100,15.640))
+       pad 1 size eda 0.54x0.50 board 0.64x0.54
+C3    C3     C19702     rot     0 dXY(+0.00,+0.00) drot   0 edapads  2 boardpads  2 worst 0.125 pkg C0603 stock 225880 None 
+       pad 2 off by 0.125 (eda->(3.900,6.550) board (4.025,6.550))
+       pad 2 size eda 0.80x0.90 board 0.80x0.95
+       pad 1 off by 0.125 (eda->(2.500,6.550) board (2.375,6.550))
+       pad 1 size eda 0.80x0.90 board 0.80x0.95
+C4    C4     C1525      rot    90 dXY(+0.00,+0.00) drot   0 edapads  2 boardpads  2 worst 0.090 pkg C0402 stock 869375 None 
+       pad 2 off by 0.090 (eda->(-5.200,0.070) board (-5.200,0.160))
+       pad 2 size eda 0.54x0.50 board 0.64x0.54
+       pad 1 off by 0.090 (eda->(-5.200,-0.770) board (-5.200,-0.860))
+       pad 1 size eda 0.54x0.50 board 0.64x0.54
+C5    C5     C1525      rot    90 dXY(+0.00,+0.00) drot   0 edapads  2 boardpads  2 worst 0.090 pkg C0402 stock 869375 None 
+       pad 2 off by 0.090 (eda->(-5.200,-3.530) board (-5.200,-3.440))
+       pad 2 size eda 0.54x0.50 board 0.64x0.54
+       pad 1 off by 0.090 (eda->(-5.200,-4.370) board (-5.200,-4.460))
+       pad 1 size eda 0.54x0.50 board 0.64x0.54
+C6    C6     C1525      rot    90 dXY(+0.00,+0.00) drot   0 edapads  2 boardpads  2 worst 0.090 pkg C0402 stock 869375 None 
+       pad 2 off by 0.090 (eda->(-5.200,-6.530) board (-5.200,-6.440))
+       pad 2 size eda 0.54x0.50 board 0.64x0.54
+       pad 1 off by 0.090 (eda->(-5.200,-7.370) board (-5.200,-7.460))
+       pad 1 size eda 0.54x0.50 board 0.64x0.54
+C7    C7     C52923     rot    90 dXY(+0.00,+0.00) drot   0 edapads  2 boardpads  2 worst 0.090 pkg C0402 stock 100 None 
+       pad 2 off by 0.090 (eda->(5.200,-6.530) board (5.200,-6.440))
+       pad 2 size eda 0.54x0.50 board 0.64x0.54
+       pad 1 off by 0.090 (eda->(5.200,-7.370) board (5.200,-7.460))
+       pad 1 size eda 0.54x0.50 board 0.64x0.54
+C8    C8     C1525      rot    90 dXY(+0.00,+0.00) drot   0 edapads  2 boardpads  2 worst 0.090 pkg C0402 stock 869375 None 
+       pad 2 off by 0.090 (eda->(5.200,-3.530) board (5.200,-3.440))
+       pad 2 size eda 0.54x0.50 board 0.64x0.54
+       pad 1 off by 0.090 (eda->(5.200,-4.370) board (5.200,-4.460))
+       pad 1 size eda 0.54x0.50 board 0.64x0.54
+C9    C9     C1525      rot    90 dXY(+0.00,+0.00) drot   0 edapads  2 boardpads  2 worst 0.090 pkg C0402 stock 869375 None 
+       pad 2 off by 0.090 (eda->(5.200,0.070) board (5.200,0.160))
+       pad 2 size eda 0.54x0.50 board 0.64x0.54
+       pad 1 off by 0.090 (eda->(5.200,-0.770) board (5.200,-0.860))
+       pad 1 size eda 0.54x0.50 board 0.64x0.54
+C10   C10    C1525      rot    90 dXY(+0.00,+0.00) drot   0 edapads  2 boardpads  2 worst 0.090 pkg C0402 stock 869375 None 
+       pad 2 off by 0.090 (eda->(3.900,1.970) board (3.900,2.060))
+       pad 2 size eda 0.54x0.50 board 0.64x0.54
+       pad 1 off by 0.090 (eda->(3.900,1.130) board (3.900,1.040))
+       pad 1 size eda 0.54x0.50 board 0.64x0.54
+C11   C11    C52923     rot     0 dXY(+0.00,+0.00) drot   0 edapads  2 boardpads  2 worst 0.090 pkg C0402 stock 100 None 
+       pad 2 off by 0.090 (eda->(3.070,1.550) board (3.160,1.550))
+       pad 2 size eda 0.50x0.54 board 0.54x0.64
+       pad 1 off by 0.090 (eda->(2.230,1.550) board (2.140,1.550))
+       pad 1 size eda 0.50x0.54 board 0.54x0.64
+C12   C12    C52923     rot    90 dXY(+0.00,+0.00) drot   0 edapads  2 boardpads  2 worst 0.090 pkg C0402 stock 100 None 
+       pad 2 off by 0.090 (eda->(3.000,3.570) board (3.000,3.660))
+       pad 2 size eda 0.54x0.50 board 0.64x0.54
+       pad 1 off by 0.090 (eda->(3.000,2.730) board (3.000,2.640))
+       pad 1 size eda 0.54x0.50 board 0.64x0.54
+C13   C13    C1525      rot    90 dXY(+0.00,+0.00) drot   0 edapads  2 boardpads  2 worst 0.090 pkg C0402 stock 869375 None 
+       pad 2 off by 0.090 (eda->(-6.100,6.370) board (-6.100,6.460))
+       pad 2 size eda 0.54x0.50 board 0.64x0.54
+       pad 1 off by 0.090 (eda->(-6.100,5.530) board (-6.100,5.440))
+       pad 1 size eda 0.54x0.50 board 0.64x0.54
+C14   C14    C1562      rot    90 dXY(+0.00,+0.00) drot   0 edapads  2 boardpads  2 worst 0.090 pkg C0402 stock 276700 None 
+       pad 2 off by 0.090 (eda->(-3.400,-7.430) board (-3.400,-7.340))
+       pad 2 size eda 0.54x0.50 board 0.64x0.54
+       pad 1 off by 0.090 (eda->(-3.400,-8.270) board (-3.400,-8.360))
+       pad 1 size eda 0.54x0.50 board 0.64x0.54
+C15   C15    C1562      rot    90 dXY(+0.00,+0.00) drot   0 edapads  2 boardpads  2 worst 0.090 pkg C0402 stock 276700 None 
+       pad 2 off by 0.090 (eda->(-5.600,-11.030) board (-5.600,-10.940))
+       pad 2 size eda 0.54x0.50 board 0.64x0.54
+       pad 1 off by 0.090 (eda->(-5.600,-11.870) board (-5.600,-11.960))
+       pad 1 size eda 0.54x0.50 board 0.64x0.54
+C16   C_F    C1525      rot     0 dXY(+0.00,+0.00) drot   0 edapads  2 boardpads  2 worst 0.090 pkg C0402 stock 869375 None 
+       pad 2 off by 0.090 (eda->(0.120,5.750) board (0.210,5.750))
+       pad 2 size eda 0.50x0.54 board 0.54x0.64
+       pad 1 off by 0.090 (eda->(-0.720,5.750) board (-0.810,5.750))
+       pad 1 size eda 0.50x0.54 board 0.54x0.64
+C17   C_DC   C52923     rot     0 dXY(+0.00,-0.00) drot   0 edapads  2 boardpads  2 worst 0.090 pkg C0402 stock 100 None 
+       pad 2 off by 0.090 (eda->(-1.480,9.350) board (-1.390,9.350))
+       pad 2 size eda 0.50x0.54 board 0.54x0.64
+       pad 1 off by 0.090 (eda->(-2.320,9.350) board (-2.410,9.350))
+       pad 1 size eda 0.50x0.54 board 0.54x0.64
+D1    D1     C81598     rot    90 dXY(+0.00,+0.00) drot   0 edapads  2 boardpads  2 worst 0.000 pkg SOD-123F_L2.7-W1.6-LS3.8-RD stock 28950 None 
+J1    J1     C2765186   rot   180 dXY(-0.00,+0.25) drot   0 edapads 16 boardpads 16 worst 0.000 pkg USB-C-SMD_TYPE-C-16PIN-2MD-073 stock None None EXTRA board pads ['pin15', 'pin16', 'pin17', 'pin18', 'pin19', 'pin20', 'pin21', 'pin22', 'pin23', 'pin24', 'pin25', 'pin26']
+       eda pad A1B12 has no board pad
+       eda pad A4B9 has no board pad
+       eda pad B8 has no board pad
+       eda pad A5 has no board pad
+       eda pad B7 has no board pad
+       eda pad A6 has no board pad
+J2    J2     C20182907  rot    90 dXY(+0.00,-0.10) drot   0 edapads  4 boardpads  4 worst 0.000 pkg AUDIO-SMD_SJ-3524-SMT-TR stock None None 
+K1    K1     C431544    rot     0 dXY(+0.00,+0.00) drot   0 edapads  6 boardpads  6 worst 0.000 pkg SW-SMD_MST22D18G2 stock None None 
+LED1  LED1   C2286      rot    90 dXY(+0.00,+0.00) drot   0 edapads  2 boardpads  2 worst 0.000 pkg LED-SMD_L1.6-W0.8-R-RD stock 624750 None 
+Q1    Q1     C20917     rot     0 dXY(+0.00,+0.00) drot   0 edapads  3 boardpads  3 worst 0.000 pkg SOT-23-3_L2.9-W1.3-P1.90-LS2.4-BR stock 120980 None 
+Q2    Q_PTT  C20917     rot    90 dXY(+0.00,+0.00) drot   0 edapads  3 boardpads  3 worst 0.000 pkg SOT-23-3_L2.9-W1.3-P1.90-LS2.4-BR stock 120980 None 
+Q3    Q3     C8545      rot     0 dXY(+0.00,+0.00) drot   0 edapads  3 boardpads  3 worst 0.000 pkg SOT-23-3_L2.9-W1.3-P1.90-LS2.4-BR stock 26980 None 
+Q4    Q4     C8545      rot     0 dXY(+0.00,+0.00) drot   0 edapads  3 boardpads  3 worst 0.000 pkg SOT-23-3_L2.9-W1.3-P1.90-LS2.4-BR stock 26980 None 
+R1    R1     C25905     rot    90 dXY(+0.00,+0.00) drot   0 edapads  2 boardpads  2 worst 0.077 pkg R0402 stock 772900 None 
+       pad 2 off by 0.077 (eda->(6.100,19.583) board (6.100,19.660))
+       pad 2 size eda 0.54x0.57 board 0.64x0.54
+       pad 1 off by 0.077 (eda->(6.100,18.717) board (6.100,18.640))
+       pad 1 size eda 0.54x0.57 board 0.64x0.54
+R2    R2     C25905     rot    90 dXY(+0.00,+0.00) drot   0 edapads  2 boardpads  2 worst 0.077 pkg R0402 stock 772900 None 
+       pad 2 off by 0.077 (eda->(-6.100,19.583) board (-6.100,19.660))
+       pad 2 size eda 0.54x0.57 board 0.64x0.54
+       pad 1 off by 0.077 (eda->(-6.100,18.717) board (-6.100,18.640))
+       pad 1 size eda 0.54x0.57 board 0.64x0.54
+R3    R3     C25092     rot    90 dXY(+0.00,+0.00) drot   0 edapads  2 boardpads  2 worst 0.077 pkg R0402 stock 89900 None 
+       pad 2 off by 0.077 (eda->(0.950,3.583) board (0.950,3.660))
+       pad 2 size eda 0.54x0.57 board 0.64x0.54
+       pad 1 off by 0.077 (eda->(0.950,2.717) board (0.950,2.640))
+       pad 1 size eda 0.54x0.57 board 0.64x0.54
+R4    R4     C25092     rot    90 dXY(+0.00,+0.00) drot   0 edapads  2 boardpads  2 worst 0.077 pkg R0402 stock 89900 None 
+       pad 2 off by 0.077 (eda->(2.050,3.583) board (2.050,3.660))
+       pad 2 size eda 0.54x0.57 board 0.64x0.54
+       pad 1 off by 0.077 (eda->(2.050,2.717) board (2.050,2.640))
+       pad 1 size eda 0.54x0.57 board 0.64x0.54
+R5    R5     C11702     rot    90 dXY(+0.00,+0.00) drot   0 edapads  2 boardpads  2 worst 0.077 pkg R0402 stock 1632850 None 
+       pad 2 off by 0.077 (eda->(-2.400,-7.417) board (-2.400,-7.340))
+       pad 2 size eda 0.54x0.57 board 0.64x0.54
+       pad 1 off by 0.077 (eda->(-2.400,-8.283) board (-2.400,-8.360))
+       pad 1 size eda 0.54x0.57 board 0.64x0.54
+R7    R7     C11702     rot    90 dXY(+0.00,-0.00) drot   0 edapads  2 boardpads  2 worst 0.077 pkg R0402 stock 1632850 None 
+       pad 2 off by 0.077 (eda->(-6.300,3.283) board (-6.300,3.360))
+       pad 2 size eda 0.54x0.57 board 0.64x0.54
+       pad 1 off by 0.077 (eda->(-6.300,2.417) board (-6.300,2.340))
+       pad 1 size eda 0.54x0.57 board 0.64x0.54
+R8    R8     C11702     rot    90 dXY(+0.00,+0.00) drot   0 edapads  2 boardpads  2 worst 0.077 pkg R0402 stock 1632850 None 
+       pad 2 off by 0.077 (eda->(6.300,-1.817) board (6.300,-1.740))
+       pad 2 size eda 0.54x0.57 board 0.64x0.54
+       pad 1 off by 0.077 (eda->(6.300,-2.683) board (6.300,-2.760))
+       pad 1 size eda 0.54x0.57 board 0.64x0.54
+R11   R11    C17903     rot     0 dXY(+0.00,-0.00) drot   0 edapads  2 boardpads  2 worst 0.016 pkg R1206 stock 250000 None 
+       pad 2 size eda 1.21x1.70 board 1.12x1.75
+       pad 1 size eda 1.21x1.70 board 1.12x1.75
+R12   R_A    C25792     rot    90 dXY(+0.00,+0.00) drot   0 edapads  2 boardpads  2 worst 0.077 pkg R0402 stock 213700 None 
+       pad 2 off by 0.077 (eda->(-2.500,7.983) board (-2.500,8.060))
+       pad 2 size eda 0.54x0.57 board 0.64x0.54
+       pad 1 off by 0.077 (eda->(-2.500,7.117) board (-2.500,7.040))
+       pad 1 size eda 0.54x0.57 board 0.64x0.54
+R13   R_B    C11702     rot    90 dXY(+0.00,+0.00) drot   0 edapads  2 boardpads  2 worst 0.077 pkg R0402 stock 1632850 None 
+       pad 2 off by 0.077 (eda->(-1.300,7.983) board (-1.300,8.060))
+       pad 2 size eda 0.54x0.57 board 0.64x0.54
+       pad 1 off by 0.077 (eda->(-1.300,7.117) board (-1.300,7.040))
+       pad 1 size eda 0.54x0.57 board 0.64x0.54
+R14   R14    C17903     rot     0 dXY(+0.00,-0.00) drot   0 edapads  2 boardpads  2 worst 0.016 pkg R1206 stock 250000 None 
+       pad 2 size eda 1.21x1.70 board 1.12x1.75
+       pad 1 size eda 1.21x1.70 board 1.12x1.75
+R15   R15    C25744     rot    90 dXY(+0.00,+0.00) drot   0 edapads  2 boardpads  2 worst 0.077 pkg R0402 stock 235900 None 
+       pad 2 off by 0.077 (eda->(4.100,-21.567) board (4.100,-21.490))
+       pad 2 size eda 0.54x0.57 board 0.64x0.54
+       pad 1 off by 0.077 (eda->(4.100,-22.433) board (4.100,-22.510))
+       pad 1 size eda 0.54x0.57 board 0.64x0.54
+R16   R16    C25744     rot    90 dXY(+0.00,+0.00) drot   0 edapads  2 boardpads  2 worst 0.077 pkg R0402 stock 235900 None 
+       pad 2 off by 0.077 (eda->(4.100,-23.767) board (4.100,-23.690))
+       pad 2 size eda 0.54x0.57 board 0.64x0.54
+       pad 1 off by 0.077 (eda->(4.100,-24.633) board (4.100,-24.710))
+       pad 1 size eda 0.54x0.57 board 0.64x0.54
+R17   R17    C26083     rot    90 dXY(+0.00,+0.00) drot   0 edapads  2 boardpads  2 worst 0.077 pkg R0402 stock 421800 None 
+       pad 2 off by 0.077 (eda->(6.050,-19.267) board (6.050,-19.190))
+       pad 2 size eda 0.54x0.57 board 0.64x0.54
+       pad 1 off by 0.077 (eda->(6.050,-20.133) board (6.050,-20.210))
+       pad 1 size eda 0.54x0.57 board 0.64x0.54
+SW1   SW1    C720477    rot    90 dXY(+0.00,+0.00) drot   0 edapads  2 boardpads  2 worst 0.000 pkg SW-SMD_L3.9-W3.0-P4.45 stock 0 None 
+U1    U1     C2040      rot     0 dXY(-0.00,+0.00) drot   0 edapads 57 boardpads 57 worst 0.000 pkg LQFN-56_L7.0-W7.0-P0.4-EP stock None None 
+U2    U2     C2999380   rot     0 dXY(+0.00,+0.00) drot   0 edapads 10 boardpads 10 worst 0.000 pkg USON-8_L4.0-W3.0-P0.80-BL_WINBOND_UU stock None None 
+U3    U3     C5446      rot    90 dXY(+0.00,+0.00) drot   0 edapads  3 boardpads  3 worst 0.000 pkg SOT-23-3_L2.9-W1.6-P1.90-LS2.8-BR stock 55527 None 
+Y1    Y1     C9002      rot   180 dXY(+0.00,+0.00) drot   0 edapads  4 boardpads  4 worst 0.000 pkg CRYSTAL-SMD_4P-L3.2-W2.5-BL stock 60436 None 
+design parts missing from CPL: set()
+BOM designators not in CPL: set()

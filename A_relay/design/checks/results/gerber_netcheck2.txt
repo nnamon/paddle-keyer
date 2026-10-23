@@ -1,0 +1,2 @@
+copper islands: top 97, bottom 26; plated holes 65; intended nets 42
+RESULT: PASS

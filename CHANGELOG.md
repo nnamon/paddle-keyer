@@ -1,0 +1,31 @@
+# Changelog: paddle keyer
+
+## v0.2.1a (relay) and v0.2.1b (switch): 23 Oct 2026
+
+Renamed from v0.0.2 by the owner. Two boards kept as options; neither ordered.
+
+**v0.2.1a (relay)**
+- Top silkscreen version text `v0.0.2` → `v0.2.1a`, now printed from `design/VERSION`. No other change: BOM and CPL byte-identical to v0.0.2, every other Gerber layer unchanged.
+
+**v0.2.1b (switch)**
+- K1 Omron G6K-2F-Y relay (C47190) → SHOU HAN MST22D18G2 DPDT slide switch (C431544, Economic, Extended). Reason: a hand-set RADIO/PC mode as a fail-safe, without a relay.
+- D2 (relay-coil clamp) removed: no coil.
+- K1 nets: commons 2/5 = USB D+/D−; 1/4 = tip/ring (RADIO); 3/6 = to R3/R4 (PC). VBUS and GND no longer go to K1.
+- Re-routed (run `w3`) with "no via" zones under every label and pin-1 dot. Flower on the back 6.5 → 5.1 mm.
+- Top silkscreen: RADIO and PC labels; hidden "Designed in Singapore" removed (no room under the switch).
+- Rejected on the way: MS-22D28 (C963205, Standard assembly only); relay plus switch on one board (redundant, 68.7 mm long).
+
+**Both**
+- Added the guideline package items: schematic PDF, assembly PDF, full BOM, block diagram per board, CHECKSUMS.txt, verification record, requirements brief and acceptance tests.
+- Check scripts moved under `design/checks/` and re-run on the new order files; 3D body check results added.
+
+**Firmware v0.2.1**
+- Version strings: header, serial `"fw":"0.2.1","hw":"0.2.1"`, USB product "Paddle keyer v0.2.1". Config page subtitle names both boards.
+- Fish touch key on GP18 (added in v0.0.2 development): `set touch=`, `touch_sens`, `touch` command; settings magic `0x9A1E0005`.
+
+## v0.0.2: 21–22 Oct 2026 (never ordered)
+
+- RP2040 USB keyer with relay passthrough to the radio, buzzer sidetone, status LED, optional MCW TONE/PTT pads, BOOT button, fish touch key, back art.
+- Design review fixes: R11 overload (now 2 × 10 Ω 1206 in series), relay-coil clamp D2 added, firmware stuck-Ctrl and PWM pitch bugs, 8 unneeded parts removed.
+- Gate 2 review fixes: solder paste back to 1:1 (tscircuit shrank it to 70 %), RP2040 exposed pad split into 4 windows, firmware PTT at power-up, MIDI note-off timeout, 1 s watchdog.
+- Part-body check: relay end moved 3 mm (board 58.7 → 61.7 mm), four parts nudged, BOOT button added.

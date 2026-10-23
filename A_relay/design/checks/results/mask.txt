@@ -1,0 +1,30 @@
+== top cu flashes 246 mask items 197 paste items 188
+mask J1 pin13 expansion pad not fully exposed, uncovered area 0.000
+mask J1 pin14 expansion pad not fully exposed, uncovered area 0.000
+mask J1 pin13 expansion pad not fully exposed, uncovered area 0.000
+mask J1 pin14 expansion pad not fully exposed, uncovered area 0.000
+paste U1 pin57 paste/pad area 0.650 pad 3.10x3.10 n apertures 4
+mask opening without pad at [2.89, 24.76] area 0.385
+mask opening without pad at [-2.89, 24.76] area 0.385
+mask opening without pad at [0.0, -20.35] area 2.270
+mask opening without pad at [0.0, -27.35] area 2.270
+paste outside pad at [4.32, 24.23]
+paste outside pad at [-4.32, 24.23]
+paste outside pad at [4.32, 28.44]
+paste outside pad at [-4.32, 28.44]
+== bottom cu flashes 73 mask items 30 paste items 0
+mask J1 pin13 expansion pad not fully exposed, uncovered area 0.000
+mask J1 pin14 expansion pad not fully exposed, uncovered area 0.000
+mask J1 pin13 expansion pad not fully exposed, uncovered area 0.000
+mask J1 pin14 expansion pad not fully exposed, uncovered area 0.000
+mask TP_FISH pin1 expansion 0.478
+mask opening without pad at [2.89, 24.76] area 0.385
+mask opening without pad at [-2.89, 24.76] area 0.385
+mask opening without pad at [0.0, -20.35] area 2.270
+mask opening without pad at [0.0, -27.35] area 2.270
+mask opening without pad at [4.6, -22.52] area 1.113
+mask opening without pad at [5.22, 15.98] area 5.191
+mask opening without pad at [1.62, 16.38] area 5.196
+mask opening without pad at [5.39, 19.35] area 5.181
+mask opening without pad at [1.9, 19.48] area 5.187
+via exposed in mask (3.3598, -23.0388)
