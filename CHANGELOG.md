@@ -2,7 +2,7 @@
 
 ## v0.2.1a (relay) and v0.2.1b (switch), 23 Oct 2026
 
-Renamed from v0.0.2 by the owner. Two boards kept as options; neither ordered.
+Renumbered from v0.0.2 as pre-production. Two alternative boards; neither ordered.
 
 **v0.2.1a (relay)**
 - Top silkscreen version text `v0.0.2` → `v0.2.1a`, now printed from `design/VERSION`. No other change: BOM and CPL byte-identical to v0.0.2, every other Gerber layer unchanged.

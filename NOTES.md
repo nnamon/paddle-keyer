@@ -9,7 +9,7 @@
 | v0.2.1b (switch) | 23 Oct 2026 | Relay replaced by a RADIO/PC slide switch, re-routed. Checks PASS. Needs a Gate 2 review. Not ordered. |
 | Firmware v0.2.1 | 23 Oct 2026 | Builds; runs on both boards; not tested on hardware. |
 
-The two boards are kept side by side so either can be ordered. Version names follow the owner's choice (`0.2.1a`, `0.2.1b`), which differs from `GUIDELINES.md` in two ways: variants there are told apart by board name rather than a version suffix, and the keyer's first ordered version was to be `1.0.0`. Once one is ordered, its tag is `paddle-keyer-v0.2.1a` or `paddle-keyer-v0.2.1b`.
+The keyer is pre-production (MAJOR 0). The two boards are alternatives kept side by side so either can be ordered.
 
 ## Orders
 
