@@ -19,7 +19,7 @@ For board v0.2.3; also runs on v0.2.2 (same circuit and GPIOs). The firmware nev
 ## Versions
 
 - The serial `get` reply reports `"fw":"0.2.3","hw":"0.2.3"`. The USB product string is "Paddle keyer v0.2.3".
-- Not yet tested on hardware. It will be tagged `paddle-keyer-fw-v<x.y.z>` once it has run on a board.
+- Not yet tested on hardware. Tagged `paddle-keyer-fw-v0.2.3`.
 
 ## Defaults
 
