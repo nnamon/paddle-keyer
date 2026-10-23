@@ -4,7 +4,7 @@ import sys
 
 VARIANT, OUT = sys.argv[1], sys.argv[2]
 RELAY = VARIANT == "relay"
-VER = "0.2.1a" if RELAY else "0.2.2"
+VER = "0.2.1a" if RELAY else "0.2.3"
 W, H = 1500, 820
 o = []
 

@@ -37,6 +37,7 @@ GND,C12,2,pin2,simple_capacitor
 GND,C13,2,pin2,simple_capacitor
 GND,C14,2,pin2,simple_capacitor
 GND,C15,2,pin2,simple_capacitor
+GND,C16,2,pin2,simple_capacitor
 GND,C2,2,pin2,simple_capacitor
 GND,C3,2,pin2,simple_capacitor
 GND,C4,2,pin2,simple_capacitor
@@ -45,7 +46,6 @@ GND,C6,2,pin2,simple_capacitor
 GND,C7,2,pin2,simple_capacitor
 GND,C8,2,pin2,simple_capacitor
 GND,C9,2,pin2,simple_capacitor
-GND,C_F,2,pin2,simple_capacitor
 GND,J1,13,EH1,TYPE-C 16PIN 2MD(073)
 GND,J1,14,EH2,TYPE-C 16PIN 2MD(073)
 GND,J1,15,GND1,TYPE-C 16PIN 2MD(073)
@@ -53,11 +53,11 @@ GND,J1,26,GND2,TYPE-C 16PIN 2MD(073)
 GND,J2,1,SLEEVE,SJ-3524-SMT-TR
 GND,LED1,2,cathode,KT-0603R
 GND,Q1,2,S,AO3400A
-GND,Q_PTT,2,S,AO3400A
+GND,Q2,2,S,AO3400A
 GND,R1,2,pin2,simple_resistor
+GND,R13,2,pin2,simple_resistor
 GND,R17,2,pin2,simple_resistor
 GND,R2,2,pin2,simple_resistor
-GND,R_B,2,pin2,simple_resistor
 GND,SW1,2,pin2,TS-1088-AR02016
 GND,TP_GNDB,1,pin1,simple_test_point
 GND,TP_GNDP,1,pin1,simple_test_point
@@ -71,9 +71,9 @@ LED_A,R8,2,pin2,simple_resistor
 LED_A,U1,37,GPIO25,RP2040
 LED_R,LED1,1,anode,KT-0603R
 LED_R,R8,1,pin1,simple_resistor
-PTT,Q_PTT,3,D,AO3400A
+PTT,Q2,3,D,AO3400A
 PTT,TP_PTT,1,pin1,simple_test_point
-PTT_GATE,Q_PTT,1,G,AO3400A
+PTT_GATE,Q2,1,G,AO3400A
 PTT_GATE,U1,6,GPIO4,RP2040
 QSPI_SCLK,U1,52,QSPI_SCLK,RP2040
 QSPI_SCLK,U2,6,CLK,W25Q32JVUUIQ
@@ -98,13 +98,13 @@ SWDIO,U1,25,SWD,RP2040
 TIP,J2,2,TIP,SJ-3524-SMT-TR
 TIP,K1,1,A_RADIO,MST22D18G2
 TIP,Q3,3,D,2N7002
-TONE,C_DC,2,pin2,simple_capacitor
+TONE,C17,2,pin2,simple_capacitor
 TONE,TP_TONE,1,pin1,simple_test_point
-TONE_D,C_DC,1,pin1,simple_capacitor
-TONE_D,C_F,1,pin1,simple_capacitor
-TONE_D,R_A,2,pin2,simple_resistor
-TONE_D,R_B,1,pin1,simple_resistor
-TONE_PWM,R_A,1,pin1,simple_resistor
+TONE_D,C16,1,pin1,simple_capacitor
+TONE_D,C17,1,pin1,simple_capacitor
+TONE_D,R12,2,pin2,simple_resistor
+TONE_D,R13,1,pin1,simple_resistor
+TONE_PWM,R12,1,pin1,simple_resistor
 TONE_PWM,U1,5,GPIO3,RP2040
 TOUCH,R16,2,pin2,simple_resistor
 TOUCH,R17,1,pin1,simple_resistor

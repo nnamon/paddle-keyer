@@ -7,9 +7,11 @@
 | v0.0.2 | 21–22 Oct 2026 | Designed, two independent reviews passed. Never ordered. Predates the versioning scheme. |
 | v0.2.1a (relay) | 23 Oct 2026 | v0.0.2 with the version text changed on the top silkscreen. Checks re-run, PASS. Not ordered. |
 | v0.2.1b (switch) | 23 Oct 2026 | Relay replaced by a RADIO/PC slide switch, re-routed. Checks PASS. Needs a Gate 2 review. Not ordered. |
-| **v0.2.2** | 24 Oct 2026 | v0.2.1b chosen as the board to take forward, with "Designed in Singapore" added to the top silkscreen. Checks PASS. Needs a Gate 2 review. Not ordered. |
+| v0.2.2 | 24 Oct 2026 | v0.2.1b chosen as the board to take forward, with "Designed in Singapore" added to the top silkscreen. Checks PASS. Needs a Gate 2 review. Not ordered. |
+| **v0.2.3** | 24 Oct 2026 | Gate 2 review (two independent reviewers): no BLOCKER; 9 SHOULD-FIX and 13 NOTEs closed (README). Second GND via at the RP2040 pad, BZ_GATE via moved. Not ordered. |
 | Firmware v0.2.1 | 23 Oct 2026 | Builds; not tested on hardware. |
 | Firmware v0.2.2 | 24 Oct 2026 | Version strings only. Builds; not tested on hardware. |
+| Firmware v0.2.3 | 24 Oct 2026 | Transmit timeout, RADIO-position detection, settings clamp. Builds; not tested on hardware. |
 
 The keyer is pre-production (MAJOR 0). The relay board v0.2.1a was dropped on 24 Oct 2026: the switch removes the risks of a relay placed 180° (its coil has a polarity) and of a radio or cable that supplies 5 V. Its files are in git history at commit `4f3f602` (`paddle-keyer/A_relay/`).
 
@@ -67,3 +69,9 @@ None yet.
 - Off-grid stippling looked more natural than grid dithering on the adapter; on this board the user picked an Atkinson dither of the band photo.
 - A global stretch with clipped shadows works better than local contrast boosts.
 - Edits to the photo are add-only where possible, so neighbouring faces are not changed.
+
+### Gate 2 review (v0.2.2 → v0.2.3)
+- The RP2040's only ground is its exposed pad. Check how many vias join it to the ground pours; the router gave it one 0.22 mm trace and one via.
+- The photo on the back limits where vias can go: faces have via keepouts, so a pad under a face cannot take vias inside it. Decide via spots before placing art, or keep art away from the MCU.
+- Check the misuse cases of every mode switch (each position with each thing that can be plugged in), and give every keying output a timeout.
+- Read the buzzer's coil resistance from its datasheet before sizing the series resistor (12 Ω, not the 30 Ω assumed earlier).

@@ -1,4 +1,4 @@
-== top cu flashes 241 mask items 193 paste items 184
+== top cu flashes 242 mask items 193 paste items 184
 mask J1 pin13 expansion pad not fully exposed, uncovered area 0.000
 mask J1 pin14 expansion pad not fully exposed, uncovered area 0.000
 mask J1 pin13 expansion pad not fully exposed, uncovered area 0.000
@@ -12,7 +12,7 @@ paste outside pad at [4.32, 24.23]
 paste outside pad at [-4.32, 24.23]
 paste outside pad at [4.32, 28.44]
 paste outside pad at [-4.32, 28.44]
-== bottom cu flashes 72 mask items 30 paste items 0
+== bottom cu flashes 73 mask items 30 paste items 0
 mask J1 pin13 expansion pad not fully exposed, uncovered area 0.000
 mask J1 pin14 expansion pad not fully exposed, uncovered area 0.000
 mask J1 pin13 expansion pad not fully exposed, uncovered area 0.000

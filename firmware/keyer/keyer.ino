@@ -1,8 +1,8 @@
 /*
-  9V1NE paddle keyer firmware v0.2.2, for board v0.2.2 (RADIO/PC switch) (RP2040, Arduino-Pico core, Adafruit TinyUSB stack)
+  9V1NE paddle keyer firmware v0.2.3, for board v0.2.3 (RADIO/PC switch; also runs on v0.2.2) (RP2040, Arduino-Pico core, Adafruit TinyUSB stack)
 
-  Runs whenever the board has 5 V on USB (PC or power bank). Plugged into the radio, the board is passive and this
-  code isn't running.
+  Runs whenever the board has 5 V on USB (PC or power bank). Plugged into the radio with the switch on RADIO, the
+  board is passive and this code isn't running.
     - PC:          USB keyboard (dit = Left Ctrl, dah = Right Ctrl: VBand, Vail keyboard mode) and/or USB MIDI
                    (Vail adapter protocol: note 0 = key, 1 = dit, 2 = dah; CC0 mode, CC1 speed, CC2 pitch,
                    Program Change = keyer type). Buzzer sidetone. Settings over USB serial (config.html).
@@ -10,7 +10,7 @@
                    "standalone" keyer (iambic B by default) forms the elements so the buzzer plays real Morse.
 
   Pins: GP0 dit (tip), GP1 dah (ring)  -- active low, internal pull-ups, isolation FETs on board
-        GP2 buzzer PWM (AO3400A low side, 47 ohm from VBUS), GP25 status LED (lights with the sidetone)
+        GP2 buzzer PWM (AO3400A low side, 2 x 10 ohm 1206 from VBUS; the 25 % duty cap keeps them in rating), GP25 status LED (lights with the sidetone)
         MCW (assembled, off by default): GP3 tone PWM -> 47k/1k divider -> 1uF -> TONE pad (bottom),
         GP4 -> PTT FET gate. Enable with "set mcw=1". GP2/GP3 share PWM slice 1, so tone and sidetone share a pitch.
         Touch key (off by default): the exposed-copper fish on the back -> 2 x 10k -> GP18, 1M to GND. Capacitive:
@@ -56,7 +56,14 @@ void defaults() {
 void loadSettings() {
   EEPROM.begin(256);
   EEPROM.get(0, S);
-  if (S.magic != MAGIC) defaults();
+  if (S.magic != MAGIC) { defaults(); return; }
+  // a corrupt or hand-edited flash image must not push the buzzer past 25 % duty or select a missing mode
+  S.wpm = constrain(S.wpm, 5, 50); S.toneHz = constrain(S.toneHz, 300, 1500); S.volume = min<uint8_t>(S.volume, 100);
+  if (S.output > 2) S.output = 0;
+  S.swapPaddles = S.swapPaddles ? 1 : 0; S.mcw = S.mcw ? 1 : 0; S.touch = S.touch ? 1 : 0;
+  if (S.keyer != K_PASSTHROUGH && S.keyer != K_STRAIGHT && S.keyer != K_IAMBIC_A && S.keyer != K_IAMBIC_B) S.keyer = K_PASSTHROUGH;
+  if (S.standalone != K_STRAIGHT && S.standalone != K_IAMBIC_A && S.standalone != K_IAMBIC_B) S.standalone = K_IAMBIC_B;
+  S.pttHangMs = min<uint16_t>(S.pttHangMs, 3000); S.touchSens = constrain(S.touchSens, 5, 200);
 }
 void saveSettings() { EEPROM.put(0, S); EEPROM.commit(); }
 
@@ -211,7 +218,7 @@ void midiPoll() {
 const char *keyerName(uint8_t k) { return k == K_PASSTHROUGH ? "passthrough" : k == K_STRAIGHT ? "straight" : k == K_IAMBIC_A ? "iambicA" : "iambicB"; }
 uint8_t keyerFromName(const String &v) { return v == "straight" ? K_STRAIGHT : v == "iambicA" ? K_IAMBIC_A : v == "iambicB" ? K_IAMBIC_B : K_PASSTHROUGH; }
 void printSettings() {
-  Serial.printf("{\"fw\":\"0.2.2\",\"hw\":\"0.2.2\",\"keyer\":\"%s\",\"standalone\":\"%s\",\"wpm\":%u,\"tone\":%u,\"volume\":%u,\"output\":%u,"
+  Serial.printf("{\"fw\":\"0.2.3\",\"hw\":\"0.2.3\",\"keyer\":\"%s\",\"standalone\":\"%s\",\"wpm\":%u,\"tone\":%u,\"volume\":%u,\"output\":%u,"
                 "\"swap\":%u,\"mcw\":%u,\"ptt_hang\":%u,\"dit_mod\":%u,\"dah_mod\":%u,\"dit_code\":%u,\"dah_code\":%u,"
                 "\"touch\":%u,\"touch_sens\":%u}\n",
                 keyerName(S.keyer), keyerName(S.standalone), S.wpm, S.toneHz, S.volume, S.output, S.swapPaddles, S.mcw, S.pttHangMs,
@@ -262,8 +269,8 @@ void setup() {
   gpio_init(PIN_TOUCH); gpio_disable_pulls(PIN_TOUCH); gpio_put(PIN_TOUCH, 0); gpio_set_dir(PIN_TOUCH, GPIO_OUT);
   audioInit(); audioPitch(S.toneHz);
   TinyUSBDevice.setManufacturerDescriptor("9V1NE");
-  TinyUSBDevice.setProductDescriptor("Paddle keyer v0.2.2");
-  TinyUSBDevice.setConfigurationMaxPower(150);   // relay ~21 mA + RP2040 ~25 mA + buzzer <= ~25 mA average
+  TinyUSBDevice.setProductDescriptor("Paddle keyer v0.2.3");
+  TinyUSBDevice.setConfigurationMaxPower(150);   // RP2040 ~25 mA + buzzer <= ~40 mA average (25 % of ~160 mA peak)
   hid.setReportDescriptor(hidDesc, sizeof(hidDesc));
   hid.setPollInterval(1);
   hid.begin();
@@ -310,9 +317,24 @@ void loop() {
   }
   lastDit = dit; lastDah = dah; lastKey = keyDown; lastTouch = touch;
 
-  bool sound = keyDown || midiForcedTone;
+  // Both paddles held for 5 s with no USB host: the switch is on RADIO with a PC or power bank on the socket (the
+  // host's 15k pull-downs or a charger's D+/D- short read as both paddles), or the paddle cable is shorted.
+  // Stay silent and keep PTT off until a paddle is released; blink the LED twice a second as the hint.
+  static uint32_t bothSince = 0;
+  static bool jammed = false;
+  if (!(dit && dah)) { bothSince = millis(); jammed = false; }
+  else if (standalone && millis() - bothSince > 5000) jammed = true;
+
+  // Transmit timeout: 60 s of continuous key-down (stuck input, held straight key) drops the sidetone and PTT until
+  // every input is released, so the radio can't be left transmitting.
+  static uint32_t soundSince = 0;
+  static bool txLocked = false;
+  bool want = (keyDown || midiForcedTone) && !jammed;
+  if (!want) { soundSince = millis(); if (!(dit || dah || touch || midiForcedTone)) txLocked = false; }
+  else if (millis() - soundSince > 60000) txLocked = true;
+  bool sound = want && !txLocked;
   buzz(sound && S.volume > 0);
-  digitalWrite(PIN_STATUS, sound);
+  digitalWrite(PIN_STATUS, jammed ? (millis() / 250) & 1 : sound);
 
   // optional MCW: PTT first, tone 60 ms later (radio key-up time), PTT held for pttHangMs after the last element
   static uint32_t lastMark = 0, pttOnAt = 0;

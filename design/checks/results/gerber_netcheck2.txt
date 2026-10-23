@@ -1,2 +1,2 @@
-copper islands: top 96, bottom 26; plated holes 64; intended nets 42
+copper islands: top 96, bottom 26; plated holes 65; intended nets 42
 RESULT: PASS

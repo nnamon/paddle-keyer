@@ -1,8 +1,8 @@
 # Paddle keyer
 
-v0.2.2. A 15.0 × 61.7 mm board, 2 layers, 45 parts on the top side only, 25 BOM lines (19 Basic, 6 Extended), JLCPCB Economic assembly. A USB-C socket at one end and a 3.5 mm paddle jack at the other. On a PC it is a VBand keyboard and a Vail MIDI keyer. On a power bank it is a practice oscillator. With the switch on RADIO and a cable to a Quansheng UV-K5/K1, it passes the paddle straight through to the radio, like the [`quansheng-paddle-adapter`](../quansheng-paddle-adapter/).
+v0.2.3. A 15.0 × 61.7 mm board, 2 layers, 45 parts on the top side only, 25 BOM lines (19 Basic, 6 Extended), JLCPCB Economic assembly. A USB-C socket at one end and a 3.5 mm paddle jack at the other. On a PC it is a VBand keyboard and a Vail MIDI keyer. On a power bank it is a practice oscillator. With the switch on RADIO and a cable to a Quansheng UV-K5/K1, it passes the paddle straight through to the radio, like the [`quansheng-paddle-adapter`](../quansheng-paddle-adapter/).
 
-Status: designed and checked, **not ordered**. Needs a Gate 2 review before ordering (see "Verification"). Firmware v0.2.2 is in [`firmware/`](firmware/).
+Status: designed, checked and through the Gate 2 review (24 Oct 2026), **not ordered**. Firmware v0.2.3 is in [`firmware/`](firmware/).
 
 ![Both sides, rendered from the Gerbers](renders/both_sides_from_gerbers.png)
 
@@ -31,10 +31,10 @@ Acceptance tests (run at bring-up):
 | USB-C socket | J1, R1/R2 5.1 k | The CC pull-downs make a C-to-C cable deliver 5 V. Both D+ pads and both D− pads are bridged, so the cable goes in either way up. |
 | Mode select | K1 SHOU HAN MST22D18G2 DPDT slide switch | See "RADIO/PC switch". |
 | Paddle isolation | Q3/Q4 2N7002 (gates on 3V3) | Powered: they pass a closed contact to GP0/GP1, which have internal pull-ups. Unpowered: they disconnect the MCU, so the radio's pull-ups don't see an unpowered RP2040's protection diodes as a stuck key. |
-| MCU | U1 RP2040, U2 W25Q32 4 MB flash, Y1 12 MHz (CL 20 pF) + C14/C15 33 pF + R5 1 k | Minimum design from the RP2040 hardware guide. RUN uses its internal pull-up, as on the Raspberry Pi Pico. |
+| MCU | U1 RP2040, U2 W25Q32 4 MB flash, Y1 12 MHz YXC X322512MSB4SI (CL 20 pF, ESR ≤ 80 Ω) + C14/C15 33 pF + R5 1 k | Minimum design from the RP2040 hardware guide, except the crystal: the guide's ABM8-272-T3 (CL 10 pF, ESR 50 Ω) is not a Basic part, and this one gives the oscillator less gain margin. The Arduino-Pico core builds with `PICO_XOSC_STARTUP_DELAY_MULTIPLIER=64`, the guide's mitigation; bring-up step 4 tests start-up. RUN uses its internal pull-up, as on the Raspberry Pi Pico. |
 | Power | U3 XC6206 3.3 V (pad 3 VIN, pad 2 VOUT, per the Torex datasheet), C2 4.7 µF, C3 10 µF | |
 | Decoupling | C4–C6, C8–C10 100 nF (one per IOVDD), C13 100 nF (flash), C7/C11 1 µF (DVDD, VREG_VOUT), C12 1 µF (VREG_IN) | As the hardware guide asks. |
-| Buzzer | BZ1 KLJ-5018, Q1 AO3400A, R11 + R14 2 × 10 Ω 1206 ¼ W in series, D1 1N4148W | 20 Ω total: about 100 mA and 3 V across the buzzer, its rated point. Held fully on, each resistor dissipates about 0.1 W. The firmware caps the duty at 25 % and a 1 s watchdog drops the gate if it hangs. |
+| Buzzer | BZ1 KLJ-5018 (coil 12 ± 3 Ω, rated 3 Vp-p at ½ duty), Q1 AO3400A, R11 + R14 2 × 10 Ω 1206 ¼ W in series, D1 1N4148W | About 156 mA peak, 1.9 V across the coil. The firmware caps the duty at 25 %, so each resistor averages 60–80 mW (≤ 33 % of rating). Held fully on they would dissipate 0.24–0.33 W each, at or over rating: only the duty cap, the settings clamp and the 1 s watchdog prevent that. |
 | MCW out | R12 47 k, R13 1 k, C17 1 µF, C16 100 nF, Q2 AO3400A | See "MCW output". |
 | Status LED | LED1 + R8 1 k on GP25 | Blinks 3 times at power-up, then lights with the sidetone. |
 | Touch key | Exposed-copper fish on the back, R15 + R16 2 × 10 k in series, R17 1 M to GND, GP18 | See "Fish touch key". |
@@ -53,7 +53,8 @@ K1 is a SHOU HAN MST22D18G2 DPDT slide switch (C431544, Economic-eligible, Exten
 
 - It replaces the 5 V relay of v0.2.1a, which picked the mode from USB power. That relay stops passthrough in two cases the switch does not have: placed 180° its polarised coil never pulls in, and a radio or cable that supplies 5 V pulls it in and cuts the paddle off from the radio.
 - **Use PC on a power bank.** In RADIO the bank's D+/D− sit on the paddle lines; some banks short or bias them to signal their charge mode.
-- In RADIO on a PC, the RP2040 still runs from the PC's 5 V but has no USB data, so it acts as the standalone practice keyer and the PC sees the paddle on its D+/D− lines (harmless, nothing enumerates).
+- **Wrong position, RADIO on a PC or power bank:** the RP2040 runs from the 5 V but gets no USB data. The host's 15 kΩ pull-downs (or a charger's D+/D− short) read as both paddles held. After 5 s of both paddles held with no host, the firmware stays silent, keeps PTT off and blinks the LED twice a second until a paddle is released. Nothing is damaged.
+- **Wrong position, PC on the radio:** the paddle is disconnected from the radio, so nothing keys. The radio's D+/D− see the unpowered RP2040 through R3/R4 (µA-level at most).
 - No JLCPCB slide or DIP switch is Basic (checked on the parts API, 22 Oct 2026). The MS-22D28 (C963205) was rejected as Standard-assembly only.
 
 ### Bottom pads
@@ -78,6 +79,7 @@ Assembled by JLCPCB (all Basic parts), off by default. Turn it on and pick a bui
 
 - **Tone:** GP3 PWM → R12 47 k → R13 1 k to GND, about 70 mV peak (mic level) → C17 1 µF DC block → TONE pad. C16 100 nF across R13 rolls off above about 1.6 kHz.
 - **PTT:** GP4 → Q2 gate, source on GND, drain on the PTT pad (open drain).
+- **Transmit timeout:** 60 s of continuous key-down drops the tone and PTT until every input is released.
 - **Sequence:** PTT first, tone 60 ms later, PTT held for the "PTT hang" time after the last element.
 - **Level:** too loud at the other station → raise R12 (68–100 k). Too quiet → raise R13 (2.2 k).
 - **Kenwood two-pin radios (e.g. AnyTone AT-D878UV II Plus),** per Miklor's pinout: TONE → 3.5 mm ring (mic +), PTT → 3.5 mm sleeve (mic − / PTT), GND → 2.5 mm sleeve. Confirm with a meter first: touching the two sleeves together should key the radio (low power, dummy load).
@@ -85,27 +87,27 @@ Assembled by JLCPCB (all Basic parts), off by default. Turn it on and pick a bui
 ### Back art and markings
 
 - **Back:** the band photo as an Atkinson dither in the bottom silkscreen (0.15 mm dots), the fish (touch key) and flower (ground) in exposed copper, "9V1NE" and "cwfren" at the USB-C end with "9V1NE" and "BLUSH" in Morse between them, and "MCW" beside the MCW pads.
-- **Top:** 9V1NE, `v0.2.2` and "CW NR7Y" at the USB-C end; PC and RADIO beside the switch; "Designed in Singapore" (0.5 mm) along the edge, centred on C4, C5 and C6; BOOT, T=DIT and R=DAH at the jack; pin-1 dots at U1 and U2.
+- **Top:** 9V1NE, `v0.2.3` and "CW NR7Y" at the USB-C end; PC and RADIO beside the switch; "Designed in Singapore" (0.5 mm) along the edge, centred on C4, C5 and C6; BOOT, T=DIT and R=DAH at the jack; pin-1 dots at U1 and U2.
 - **Hidden under parts:** "9V1NE" and "73" in Morse under the jack, a fish under the buzzer, and "HI" under the BOOT button.
 
 ## Files
 
 | Path | What |
 |---|---|
-| `order/paddle-keyer_v0.2.2_gerbers.zip` | Upload to JLCPCB |
-| `order/paddle-keyer_v0.2.2_BOM.csv`, `order/paddle-keyer_v0.2.2_CPL.csv` | Assembly files, top side |
-| `docs/paddle-keyer_v0.2.2_schematic.pdf` | Schematic |
-| `docs/paddle-keyer_v0.2.2_assembly.pdf` | Top and bottom drawings with designators, pad-1 marks and the placement table |
-| `docs/paddle-keyer_v0.2.2_BOM_full.csv` | Manufacturer, MPN, LCSC, Basic/Extended, Economic eligibility and stock per line |
+| `order/paddle-keyer_v0.2.3_gerbers.zip` | Upload to JLCPCB |
+| `order/paddle-keyer_v0.2.3_BOM.csv`, `order/paddle-keyer_v0.2.3_CPL.csv` | Assembly files, top side |
+| `docs/paddle-keyer_v0.2.3_schematic.pdf` | Schematic |
+| `docs/paddle-keyer_v0.2.3_assembly.pdf` | Top and bottom drawings with designators, pad-1 marks and the placement table |
+| `docs/paddle-keyer_v0.2.3_BOM_full.csv` | Manufacturer, MPN, LCSC, Basic/Extended, Economic eligibility and stock per line |
 | `renders/` | Both sides rendered from the Gerbers; block diagram |
 | `source/` | Readable tscircuit source, pad-level netlist, KiCad schematic (see `source/README.md`) |
 | `design/` | Scripts that regenerate the order files, the art, and the checks with their results (see `design/README.md`) |
-| `firmware/` | Firmware v0.2.2 and the settings page |
+| `firmware/` | Firmware v0.2.3 and the settings page |
 
 ## Ordering from JLCPCB
 
-1. Upload `order/paddle-keyer_v0.2.2_gerbers.zip`. 2 layers, 1.6 mm, HASL, green, tented vias. Everything else default.
-2. PCB Assembly: **Economic, top side**. Upload `order/paddle-keyer_v0.2.2_BOM.csv` and `order/paddle-keyer_v0.2.2_CPL.csv`.
+1. Upload `order/paddle-keyer_v0.2.3_gerbers.zip`. 2 layers, 1.6 mm, HASL, green, tented vias. Everything else default.
+2. PCB Assembly: **Economic, top side**. Upload `order/paddle-keyer_v0.2.3_BOM.csv` and `order/paddle-keyer_v0.2.3_CPL.csv`.
 3. Re-check stock at order time. Thinnest on 24 Oct 2026: J2 jack 915, BZ1 buzzer 1,469, U2 flash 2,366. K1 switch 41,334.
 4. Keep **parts-placement confirmation** on and check in the preview:
    - K1 switch: pad 1 (tip, RADIO side) towards the RADIO label. The part is symmetric in shape, so a 180° turn would swap RADIO and PC.
@@ -113,7 +115,7 @@ Assembled by JLCPCB (all Basic parts), off by default. Turn it on and pick a bui
    - J1 opening at the board edge.
 5. The CPL rotations were solved against JLCPCB's own footprints (`design/checks/results/cpl.txt`). Don't use tscircuit's pick-and-place file.
 
-Remarks to paste: "Top-side assembly only. The fish and flower on the bottom are intentional exposed copper (mask openings). K1 slide switch: pin 1 on the side marked RADIO."
+Remarks to paste: "Top-side assembly only. The fish and flower on the bottom are intentional exposed copper (mask openings). K1 slide switch: pin 1 on the side marked RADIO. J2 (audio jack) overhangs the board end by 2.5 mm by design; J1 sits flush with the other end."
 
 ## Fabrication notes
 
@@ -127,7 +129,7 @@ FR-4 TG135, 2 layers, 1.6 mm, 1 oz outer copper, HASL, green mask, white silkscr
 
 ## First use
 
-1. Set the switch to PC and plug into a PC. A blank RP2040 shows up as the **RPI-RP2** drive. Drag `firmware/paddle-keyer_fw_v0.2.2.uf2` onto it.
+1. Set the switch to PC and plug into a PC. A blank RP2040 shows up as the **RPI-RP2** drive. Drag `firmware/paddle-keyer_fw_v0.2.3.uf2` onto it.
 2. It comes back as keyboard + MIDI + serial. Open `firmware/config.html` in Chrome or Edge and click **Connect**.
 3. Set the keyer, the standalone keyer, speed, swap, output, keys, sidetone, MCW and touch key, then **Save to keyer**.
 4. To update later: **Update firmware…** on the page, or hold BOOT while plugging in.
@@ -138,13 +140,13 @@ Cables: a stereo TRS plug for the paddle (a mono plug grounds the ring, which re
 
 ## Verification
 
-Record for v0.2.2, 24 Oct 2026. Results files are in `design/checks/results/`.
+Record for v0.2.3, 24 Oct 2026. Results files are in `design/checks/results/`.
 
 | Check | Result |
 |---|---|
 | JLCPCB DFM (`jlc_dfm.py`) | PASS, 0 errors, 0 warnings. Known: the USB-C peg holes are 0.171 mm from pads, as in JLCPCB's footprint. |
 | Gerber connectivity (`conn.py`, `gerber_netcheck2.py`) | 42 nets, each one copper group; no opens, shorts or floating copper. PASS. |
-| Clearances (`clear.py`) | Copper gaps ≥0.150 mm, copper to edge ≥0.40 mm, no thin necks. Holes of different nets ≥0.501 mm: inside JLCPCB's 0.50 mm rule with 0.001 mm to spare (DAH and BZ_GATE vias beside U1). |
+| Clearances (`clear.py`) | Copper gaps ≥0.150 mm, copper to edge ≥0.40 mm, no thin necks. Holes of different nets ≥0.564 mm (rule 0.50 mm, project target 0.56 mm). |
 | Mask and paste (`mask.py`) | Only intended openings plus the via in the debug GND pad (above); RP2040 exposed pad 4 paste windows, 65 %. |
 | CPL vs footprints (`cpl.py`) | Every pad lands on its board pad; polarised parts and K1 0.000 mm. |
 | 3D bodies (`bodies3d.py`) | 45 bodies, all ≥0.35 mm apart, none over another part's pads. |
@@ -152,17 +154,52 @@ Record for v0.2.2, 24 Oct 2026. Results files are in `design/checks/results/`.
 | Parts (JLCPCB API) | 25 lines, all Economic-eligible and in stock. |
 | Firmware | Builds reproducibly (see `firmware/README.md`). Not tested on hardware. |
 
-- **Changes since v0.2.1b:** top silkscreen only ("Designed in Singapore" and the version). Every other Gerber layer, the BOM and the CPL are identical. The new text survives a 0.15 mm erosion (JLCPCB's minimum stroke) and sits clear of pads, vias, holes and part bodies.
-- **Waiver: small text.** "Designed in Singapore" is 0.5 mm tall and BOOT, PC, RADIO, T=DIT and R=DAH are 0.6 mm, below JLCPCB's 0.8 mm minimum character height (1.0 mm recommended, [JLCPCB character design specifications](https://jlcpcb.com/blog/character-design-specifications)). Strokes meet the 0.15 mm minimum. Acceptable because none of them is needed to assemble the board: if letters print soft or merge, building and using it are unchanged. It would be unacceptable for a polarity or assembly mark.
-- **Since v0.0.2:** the relay became a slide switch, D2 was removed, and the board was re-routed (run `w3`) with "no via" zones under every label and pin-1 dot. The flower on the back is 5.1 mm across (6.5 mm before). One GND stitching via sits inside the bottom debug GND pad (same net); it takes some solder when a wire is soldered there.
+- **Changes since v0.2.2 (Gate 2 fixes):** one GND via added beside the RP2040 exposed pad, joined to it by a 0.3 mm trace and sitting inside both GND pours; the BZ_GATE via moved 0.12 mm away from the DAH via (hole gap 0.501 → 0.564 mm); both pours recomputed. BOM and CPL are unchanged. Source designators now match the order files.
+- **Since v0.0.2:** the relay became a slide switch, D2 was removed, and the board was re-routed (run `w3`) with "no via" zones under every label and pin-1 dot. The flower on the back is 5.1 mm across (6.5 mm before).
 
-**Not yet done: Gate 2 independent review.** The switch block, the re-route and the pin map have only been checked by the scripts above, written by the v0.0.2 reviewer. Run a fresh independent review before ordering.
+### Gate 2 review, 24 Oct 2026
+
+Two fresh reviewers who had not seen the design reasoning, each with their own scripts: one checked every pin and block against the datasheets and the firmware against the netlist; the other rebuilt connectivity from the Gerbers and drills, checked DFM, paste and mechanical clearances, and placed JLCPCB's own footprint at each CPL position. No BLOCKER. Their scripts are not in this repo.
+
+Confirmed by the reviewers: every pad-to-function mapping against its datasheet; Gerber copper matches `source/netlist.csv` (38 multi-pad nets, no opens, shorts or floating copper); every CPL part lands pad n on pad n with 0.000 mm error on ICs, transistors, diodes, connectors and K1; K1 rotation puts pad 1 (RADIO, tip) on the RADIO side, and the datasheet drawing shows the slider joining the common to the throw on its side; all 25 BOM lines Economic-eligible and in stock.
+
+| # | Severity | Finding | Closed by |
+|---|---|---|---|
+| 1 | SHOULD-FIX | RP2040 ground (exposed pad only) reached the bottom pour through one 0.22 mm trace and one via | Added a second GND via at (−1.95, −4.90) mm, inside both pours, with a 0.3 mm trace to the pad. Vias inside the pad were not used: that area on the back is a face in the photo, and vias there would also sit under the paste windows. The top pour now also joins the pad through the new trace. |
+| 2 | SHOULD-FIX | DAH and BZ_GATE vias 0.501 mm apart (rule 0.50 mm) | BZ_GATE via moved 0.12 mm; 0.564 mm now |
+| 3 | SHOULD-FIX | Crystal (CL 20 pF, ESR 80 Ω) outside the RP2040 guide's reference | Waiver below; start-up tested at bring-up |
+| 4 | SHOULD-FIX | Buzzer drive numbers wrong in the docs; R11/R14 only safe because of the firmware duty cap | Docs and source comment corrected; firmware 0.2.3 clamps every saved setting on load; waiver below |
+| 5 | SHOULD-FIX | Switch on RADIO with a PC or power bank reads as both paddles held: endless squeeze, PTT keyed if MCW is on | Firmware 0.2.3: silent, PTT off, LED blinking after 5 s of both paddles with no host |
+| 6 | SHOULD-FIX | No transmit timeout on PTT | Firmware 0.2.3: 60 s limit, reset when every input is released |
+| 7 | SHOULD-FIX | Source and schematic used R_A, R_B, C_F, C_DC, Q_PTT; order files use R12, R13, C16, C17, Q2; Y1 had no LCSC code in the source | Source renamed, Y1 given C9002; `compare_netlist.py` maps the routed design's names |
+| 8 | SHOULD-FIX | Labels below JLCPCB's character height | Waiver below |
+| 9 | SHOULD-FIX | Silkscreen under part bodies: fish and +/− under BZ1, Morse under J2, "HI" under SW1, K1's own outline | Waiver below |
+| 10 | NOTE | R3/R4 are 22 Ω; the guide uses 27 Ω | Kept: 22 Ω is Basic, 27 Ω (C25100) is Extended; full-speed USB works with either |
+| 11 | NOTE | RUN floats on the internal pull-up | Kept: the datasheet allows it; the Pico does the same |
+| 12 | NOTE | Default sidetone (650 Hz) is far below the buzzer's 4 kHz peak | Bring-up checks loudness; pitch goes to 1500 Hz on the config page |
+| 13 | NOTE | No external gate pull-downs on Q1 and Q2 | Kept: RP2040 GPIOs reset with pull-downs |
+| 14 | NOTE | No ESD parts on VBUS, D+/D−, tip/ring, TONE, PTT or the fish | Accepted for a hobby device; the 2N7002s and 20 kΩ protect the GPIOs |
+| 15 | NOTE | XC6206 is rated 6 V in, 7 V absolute | No PD negotiation; QC entry is blocked by the D+/D− levels in both positions |
+| 16 | NOTE | K1 land pattern (1.2 × 2.0 mm pads) differs from the datasheet's (1.0 mm wide) | Kept: JLCPCB's own footprint, placed with 0.000 mm error |
+| 17 | NOTE | Mask openings have zero expansion | Accepted: smallest dam 0.150 mm |
+| 18 | NOTE | Vias open on the bottom inside the debug GND pad and the fish | Accepted: same net; the GND one takes some solder when that pad is soldered |
+| 19 | NOTE | Traces, gaps and top silk lines at exactly 0.150 mm; J1 peg holes 0.171 mm from pads | Accepted: inside JLCPCB limits; the peg holes match JLCPCB's footprint |
+| 20 | NOTE | About 1.8 % of the bottom photo's silk is thinner than 0.15 mm | Cosmetic |
+| 21 | NOTE | J2 overhangs the board end by 2.5 mm | Added to the assembly remark |
+| 22 | NOTE | `design/final.circuit.json` says 1.4 mm thick | Not in the Gerbers; order 1.6 mm |
+
+### Waivers
+
+- **Crystal.** The YXC X322512MSB4SI (C9002, Basic) has ESR ≤ 80 Ω and CL 20 pF; the RP2040 guide is tuned for CL 10 pF, ESR 50 Ω. Acceptable because the core waits 64 ms for the oscillator (the guide's mitigation) and bring-up step 4 tests start-up over 20 power cycles, cold and warm. It would be unacceptable if any of those starts fail; then change to a CL 10–12 pF, ESR ≤ 50 Ω crystal with 15 pF caps.
+- **Buzzer resistors.** R11/R14 are in rating only at the firmware's 25 % duty cap. Acceptable because the cap is in `buzzLevel()`, every saved setting is clamped on load, and the 1 s watchdog drops the gate if the firmware hangs. It would be unacceptable for firmware that drives GP2 without the cap.
+- **Small text.** "Designed in Singapore" is 0.5 mm tall and BOOT, PC, RADIO, T=DIT and R=DAH are 0.6 mm, below JLCPCB's 0.8 mm minimum character height (1.0 mm recommended, [JLCPCB character design specifications](https://jlcpcb.com/blog/character-design-specifications)). Strokes meet the 0.15 mm minimum. Acceptable because none of them is needed to assemble the board: if letters print soft or merge, building and using it are unchanged. It would be unacceptable for a polarity or assembly mark.
+- **Silkscreen under parts.** The fish under BZ1, the Morse under J2 and "HI" under SW1 are hidden on purpose; K1's outline is part of its footprint. BZ1's +/− marks are hidden too; its orientation is checked by the CPL (0.000 mm) and the placement preview instead. It would be unacceptable for a mark someone needs after assembly.
 
 **Known: JLCPCB online DFM "THT to SMD" flags (expected, not run on this board).** J1's four plated shell legs are 0.3–0.4 mm from J1's own GND pins and 1.1 mm from its VBUS pins (fixed by the footprint, same as JLCPCB's own), 1.72 mm from K1 pads 1 and 3, and 1.45 mm from the PTT pad on the bottom. v0.2.1a showed the same J1 flags. J1 is placed by JLCPCB as a surface-mount part.
 
 ## Assumptions only the board can confirm
 
-- Which end of the slide is RADIO is inferred from the part's usual action (the slider joins the common to the throw on the side it is pushed towards). Bring-up step 1 confirms it.
+- Which end of the slide is RADIO comes from the datasheet drawing, which shows the knob and the closed contacts together; it has no written switching table. Bring-up step 1 confirms it.
 - The buzzer is loud enough at 20 Ω and up to 1500 Hz.
 - The fish touch key threshold works through HASL and a dry finger.
 - The MCW level suits the target radio.
@@ -173,8 +210,10 @@ Record for v0.2.2, 24 Oct 2026. Results files are in `design/checks/results/`.
 1. **Switch sides,** before plugging into anything. With no cable, set the switch to RADIO and measure: K1 pad 2 to pad 1 (D+ to tip) and pad 5 to pad 4 (D− to ring) read 0 Ω. If they read open and pads 2–3 / 5–6 read 0 Ω instead, the labels are swapped: record it in the errata and use the switch the other way.
 2. Before power: acceptance test 1, and VBUS to GND > 1 kΩ, 3V3 to GND > 1 kΩ.
 3. First power from a current-limited 5 V supply at 200 mA, switch on PC. Idle current about 25–40 mA. 3V3 = 3.3 V ± 3 %.
-4. Flash the firmware, then run acceptance tests 2 to 5.
-5. Record results and any errata in `NOTES.md` and below.
+4. **Crystal start-up.** Flash the firmware. Power-cycle 20 times from the PC and check it enumerates every time; repeat with the board cold (from a fridge) and warm (about 50 °C). Any failure: see the crystal waiver.
+5. Run acceptance tests 2 to 5. Check the buzzer is loud enough at 650 Hz and at 1500 Hz.
+6. **Misuse.** Switch on RADIO, plug into a PC: no sound after 5 s, LED blinking. Set MCW on, hold a straight key 60 s: PTT drops.
+7. Record results and any errata in `NOTES.md` and below.
 
 ## Known issues (errata)
 

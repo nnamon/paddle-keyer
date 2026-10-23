@@ -1,5 +1,20 @@
 # Paddle keyer changelog
 
+## v0.2.3, 24 Oct 2026
+
+Fixes from the Gate 2 review (two independent reviewers, no BLOCKER):
+- Added a GND via at (−1.95, −4.90) mm with a 0.3 mm trace to the RP2040 exposed pad; the pad reached the pours through one via and a 0.22 mm trace.
+- Moved the BZ_GATE via 0.12 mm; its hole was 0.501 mm from the DAH via (rule 0.50 mm), now 0.564 mm.
+- Pours recomputed; photo art area recomputed around the new via. BOM and CPL unchanged.
+- Source: MCW parts renamed R12, R13, C16, C17, Q2 to match the order files; Y1 given its LCSC code C9002; buzzer comment corrected (coil 12 Ω, 156 mA peak).
+- Waivers recorded for the crystal, the buzzer resistors, small labels and silkscreen under parts.
+
+Firmware v0.2.3:
+- 60 s transmit timeout on sidetone and PTT.
+- Both paddles held 5 s with no USB host (switch on RADIO with a PC or power bank plugged in): silent, PTT off, LED blinks.
+- Every saved setting clamped on load, so a corrupt volume can't exceed the 25 % buzzer duty.
+- Reports `"fw":"0.2.3","hw":"0.2.3"`; stale comments fixed (relay, 47 Ω).
+
 ## v0.2.2, 24 Oct 2026
 
 - Promoted v0.2.1b (switch) as the one board; dropped v0.2.1a (relay) (a relay placed 180° or a 5 V source on the radio side would stop passthrough).

@@ -1,4 +1,4 @@
-# Electrical source for paddle keyer v0.2.2
+# Electrical source for paddle keyer v0.2.3
 
 This folder is for checking the circuit. The ordered board is in `../order/`. The copper was routed outside tscircuit,
 so the Gerbers are the record of the copper. The source here carries the parts, placement and connectivity.
@@ -12,7 +12,7 @@ so the Gerbers are the record of the copper. The source here carries the parts, 
 | `netlist.csv` | One row per pad: net, ref, **pad number**, pin function, part. Pads that are deliberately unconnected are listed as `(not connected)`. |
 | `schematic.svg` / `.png` | Schematic auto-drawn by tscircuit from the source. It is grouped by section, but tscircuit draws some long wires, so read it alongside `netlist.csv`. |
 | `kicad/` | KiCad schematic exported by tscircuit, if you'd rather review in KiCad. Schematic only: tscircuit's KiCad PCB export has no routed copper. It has not been opened in KiCad here. |
-| `compare_netlist.py` | Proves this source connects exactly the pads the board was routed from (`../design/design.json`). Result: **42 nets, IDENTICAL**. |
+| `compare_netlist.py` | Proves this source connects exactly the pads the board was routed from (`../design/design.json`). The routed design names the MCW parts R_A, R_B, C_F, C_DC and Q_PTT; the script maps them to R12, R13, C16, C17 and Q2, the names used here and in the order files. Result: **42 nets, IDENTICAL**. |
 
 ## How the source is tied to the board being ordered
 

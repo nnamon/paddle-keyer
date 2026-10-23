@@ -6,16 +6,16 @@ JLCPCB DFM check (standard 2-layer, no-surcharge limits)
   bottom copper: 26 islands, thinnest drawn line 0.150 mm
   bottom copper: smallest gap between islands 0.152 mm
   bottom copper: closest to board edge 0.425 mm
-  drills: 60 plated, 4 non-plated; sizes [0.3, 0.6, 0.7, 1.7] mm
+  drills: 61 plated, 4 non-plated; sizes [0.3, 0.6, 0.7, 1.7] mm
   annular ring: minimum 0.150 mm at (-2.60, 22.64)
-  hole-to-hole: minimum 0.501 mm (-1.91, -1.04) / (-2.45, -0.45)
+  hole-to-hole: minimum 0.564 mm (-1.79, -1.01) / (-2.45, -0.45)
   NPTH to copper: minimum 0.171 mm (top at (-2.89, 24.76))
   top mask: 185 openings
   top mask: narrowest dam between openings 0.150 mm at (3.53, 1.30)
-  top mask: 56 of 56 vias tented
+  top mask: 57 of 57 vias tented
   bottom mask: 20 openings
   bottom mask: narrowest dam between openings 9.000 mm at 
-  bottom mask: 54 of 56 vias tented
+  bottom mask: 55 of 57 vias tented
   top silk: thinnest line 0.150 mm
   top silk: character size (glyph bounding box, median) 0.69 x 0.54 mm
   bottom silk: no stroked lines (text is filled regions, checked by erosion)

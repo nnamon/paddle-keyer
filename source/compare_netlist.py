@@ -24,6 +24,11 @@ for pid, name in port.items():
     groups.setdefault(find(pid), set()).add(name)
 src_nets = {frozenset(g) for g in groups.values() if len(g) > 1}
 D = json.load(open(design))
+# the routed design names the MCW parts R_A, R_B, C_F, C_DC, Q_PTT; the source and the order files use these names
+RENAME = {"R_A": "R12", "R_B": "R13", "C_F": "C16", "C_DC": "C17", "Q_PTT": "Q2"}
+ren = lambda p: (lambda a, b: RENAME.get(a, a) + "." + b)(*p.split(".", 1)) if "." in p else p
+D["nets"] = {k: [ren(p) for p in v] for k, v in D["nets"].items()}
+D["pads"] = [[a, x, y, ren(n)] for a, x, y, n in D["pads"]]
 want = {k: set(v) for k, v in D["nets"].items()}
 for pname, x, y, net in D["pads"]:
     tp = f"TP_{pname}.pin1"

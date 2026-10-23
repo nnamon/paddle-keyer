@@ -35,7 +35,7 @@ import { TS_1088_AR02016 } from "./parts/TS_1088_AR02016"
 
 const lcsc = (code: string) => ({ jlcpcb: [code] })
 
-// 15 x 58.7 mm, 1 mm corner radius
+// 15 x 61.7 mm, 1 mm corner radius
 const W = 15
 const L = 61.7
 const R = 1
@@ -179,7 +179,7 @@ export default () => (
     <trace from=".U1 > .USB_DM" to="net.USB_DM" />
 
     {/* 12 MHz crystal: 33 pF load caps (~20 pF with stray, the crystal's CL), 1k series on XOUT (RP2040 hardware design guide) */}
-    <X322512MSB4SI name="Y1" schX={-7} schY={-4} loadCapacitance="20pF" pcbX="-3.2mm" pcbY="-10.65mm" pcbRotation={180} />
+    <X322512MSB4SI name="Y1" schX={-7} schY={-4} loadCapacitance="20pF" pcbX="-3.2mm" pcbY="-10.65mm" pcbRotation={180} supplierPartNumbers={lcsc("C9002")} />
     <capacitor name="C14" schX={-9} schY={-6} capacitance="33pF" footprint="0402" pcbX="-3.4mm" pcbY="-7.85mm" pcbRotation={90} supplierPartNumbers={lcsc("C1562")} />
     <capacitor name="C15" schX={-5} schY={-6} capacitance="33pF" footprint="0402" pcbX="-5.6mm" pcbY="-11.45mm" pcbRotation={90} supplierPartNumbers={lcsc("C1562")} />
     <resistor name="R5" schX={-5} schY={-2} resistance="1k" footprint="0402" pcbX="-2.4mm" pcbY="-7.85mm" pcbRotation={90} supplierPartNumbers={lcsc("C11702")} />
@@ -221,8 +221,10 @@ export default () => (
     <trace from=".U1 > .GPIO1" to="net.DAH" />
 
     {/* ======================= sidetone buzzer ======================= */}
-    {/* KLJ-5018 magnetic buzzer from VBUS via 2 x 10 R 1206 1/4 W in series (20 R: ~100 mA, 3 V across the 3 V-rated buzzer; within rating even if held fully on),
-        low-side AO3400A on GPIO2 (PWM, duty <= 25 % in firmware). The resistors sit between the MCW parts and the switch. */}
+    {/* KLJ-5018 magnetic buzzer (coil 12 +/- 3 R, rated 3 Vp-p at 1/2 duty) from VBUS via 2 x 10 R 1206 1/4 W in series:
+        about 156 mA peak, 1.9 V across the coil. Low-side AO3400A on GPIO2, PWM duty capped at 25 % in firmware, so each
+        resistor averages 60-80 mW. Held fully on they would dissipate 0.24-0.33 W each, at or over rating: only the
+        firmware cap and its 1 s watchdog protect them. The resistors sit between the MCW parts and the switch. */}
     <KLJ_5018 name="BZ1" schX={12} schY={-4} pcbX="2.6mm" pcbY="-10.95mm" pcbRotation={270} supplierPartNumbers={lcsc("C201045")} />
     <resistor name="R14" schX={10.5} schY={-1} resistance="10" footprint="1206" pcbX="2.6mm" pcbY="11.35mm" pcbRotation={0} supplierPartNumbers={lcsc("C17903")} />
     <resistor name="R11" schX={12} schY={-1} resistance="10" footprint="1206" pcbX="-2.6mm" pcbY="11.35mm" pcbRotation={0} supplierPartNumbers={lcsc("C17903")} />
@@ -252,23 +254,23 @@ export default () => (
 
     {/* ======================= MCW out (tone + PTT, off by default) ======================= */}
     {/* tone: GPIO3 PWM -> 47k / 1k divider (~70 mV, mic level) -> 1 uF DC block -> TONE pad; 100 nF softens the edges */}
-    <resistor name="R_A" schX={18} schY={3} resistance="47k" footprint="0402" pcbX="-2.5mm" pcbY="7.55mm" pcbRotation={90} supplierPartNumbers={lcsc("C25792")} />
-    <resistor name="R_B" schX={20} schY={1} resistance="1k" footprint="0402" pcbX="-1.3mm" pcbY="7.55mm" pcbRotation={90} supplierPartNumbers={lcsc("C11702")} />
-    <capacitor name="C_F" schX={21.5} schY={1} capacitance="100nF" footprint="0402" pcbX="-0.3mm" pcbY="5.75mm" pcbRotation={0} supplierPartNumbers={lcsc("C1525")} />
-    <capacitor name="C_DC" schX={22} schY={3} capacitance="1uF" footprint="0402" pcbX="-1.9mm" pcbY="9.35mm" pcbRotation={0} supplierPartNumbers={lcsc("C52923")} />
+    <resistor name="R12" schX={18} schY={3} resistance="47k" footprint="0402" pcbX="-2.5mm" pcbY="7.55mm" pcbRotation={90} supplierPartNumbers={lcsc("C25792")} />
+    <resistor name="R13" schX={20} schY={1} resistance="1k" footprint="0402" pcbX="-1.3mm" pcbY="7.55mm" pcbRotation={90} supplierPartNumbers={lcsc("C11702")} />
+    <capacitor name="C16" schX={21.5} schY={1} capacitance="100nF" footprint="0402" pcbX="-0.3mm" pcbY="5.75mm" pcbRotation={0} supplierPartNumbers={lcsc("C1525")} />
+    <capacitor name="C17" schX={22} schY={3} capacitance="1uF" footprint="0402" pcbX="-1.9mm" pcbY="9.35mm" pcbRotation={0} supplierPartNumbers={lcsc("C52923")} />
     <trace from=".U1 > .GPIO3" to="net.TONE_PWM" />
-    <trace from=".R_A > .pin1" to="net.TONE_PWM" />
-    <trace from=".R_A > .pin2" to="net.TONE_D" />
-    <trace from=".R_B > .pin1" to="net.TONE_D" />
-    <trace from=".C_F > .pin1" to="net.TONE_D" />
-    <trace from=".C_DC > .pin1" to="net.TONE_D" />
-    <trace from=".R_B > .pin2" to="net.GND" />
-    <trace from=".C_F > .pin2" to="net.GND" />
+    <trace from=".R12 > .pin1" to="net.TONE_PWM" />
+    <trace from=".R12 > .pin2" to="net.TONE_D" />
+    <trace from=".R13 > .pin1" to="net.TONE_D" />
+    <trace from=".C16 > .pin1" to="net.TONE_D" />
+    <trace from=".C17 > .pin1" to="net.TONE_D" />
+    <trace from=".R13 > .pin2" to="net.GND" />
+    <trace from=".C16 > .pin2" to="net.GND" />
     {/* PTT: GPIO4 -> AO3400A, open drain to the PTT pad (pulls the radio's PTT line to ground) */}
-    <AO3400A name="Q_PTT" schX={18} schY={7} pcbX="1.3mm" pcbY="8.75mm" pcbRotation={90} supplierPartNumbers={lcsc("C20917")} />
+    <AO3400A name="Q2" schX={18} schY={7} pcbX="1.3mm" pcbY="8.75mm" pcbRotation={90} supplierPartNumbers={lcsc("C20917")} />
     <trace from=".U1 > .GPIO4" to="net.PTT_GATE" />
-    <trace from=".Q_PTT > .G" to="net.PTT_GATE" />
-    <trace from=".Q_PTT > .S" to="net.GND" />
+    <trace from=".Q2 > .G" to="net.PTT_GATE" />
+    <trace from=".Q2 > .S" to="net.GND" />
 
     {/* ======================= fish touch key (off by default in firmware) ======================= */}
     {/* the exposed-copper fish on the back is a capacitive touch pad: fish -> 2 x 10k (static limiting) -> GPIO18; */}
@@ -292,10 +294,10 @@ export default () => (
     <testpoint name="TP_GNDP" schX={26} schY={1.5} layer="bottom" footprintVariant="pad" padDiameter="1.6mm" pcbX="-5mm" pcbY="18.69mm" doNotPlace />
     <testpoint name="TP_PTT" schX={26} schY={7} layer="bottom" footprintVariant="pad" padDiameter="1.6mm" pcbX="-5mm" pcbY="21.23mm" doNotPlace />
     <trace from=".TP_TONE > .pin1" to="net.TONE" />
-    <trace from=".C_DC > .pin2" to="net.TONE" />
+    <trace from=".C17 > .pin2" to="net.TONE" />
     <trace from=".TP_GNDP > .pin1" to="net.GND" />
     <trace from=".TP_PTT > .pin1" to="net.PTT" />
-    <trace from=".Q_PTT > .D" to="net.PTT" />
+    <trace from=".Q2 > .D" to="net.PTT" />
     {/* BOOT: bridge to GND while plugging in -> QSPI_SS low -> RP2040 USB bootloader. 1k so a bridge can't fight the flash CS. */}
     <resistor name="R7" schX={22} schY={-9} resistance="1k" footprint="0402" pcbX="-6.3mm" pcbY="2.85mm" pcbRotation={90} supplierPartNumbers={lcsc("C11702")} />
     <trace from=".R7 > .pin2" to="net.QSPI_SS" />

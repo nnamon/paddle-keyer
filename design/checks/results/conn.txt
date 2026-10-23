@@ -1,4 +1,4 @@
-F islands 96 B islands 26 PTH 60 NPTH 4
+F islands 96 B islands 26 PTH 61 NPTH 4
 pad without design net ('J1', 'pin17') group size 1
 pad without design net ('J1', 'pin23') group size 1
 pad without design net ('J2', 'pin4') group size 1
