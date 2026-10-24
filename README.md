@@ -2,7 +2,7 @@
 
 v1.0.0. A 15.0 × 61.7 mm board, 2 layers, 48 parts on the top side only, 26 BOM lines (20 Basic, 6 Extended), JLCPCB Economic assembly. A USB-C socket at one end and a 3.5 mm paddle jack at the other. On a PC it is a VBand keyboard and a Vail MIDI keyer. On a power bank it is a practice oscillator. With the switch on RADIO and a cable to a Quansheng UV-K5/K1, it passes the paddle through to the radio with no power, like the [`quansheng-paddle-adapter`](../quansheng-paddle-adapter/), through ferrite beads.
 
-Status: v1.0.0, the first spin, released for ordering at JLCPCB on 25 Oct 2026 after Gate 1, Gate 2 and a final review. It is v0.3.0 with the version text changed. Firmware v1.0.0 is in [`firmware/`](firmware/).
+Status: v1.0.0, the first spin, **ordered** from JLCPCB on 25 Oct 2026 (W2026102506498740) after Gate 1, Gate 2 and a final review. v1.0.0 is now frozen; any change starts v2.0.0. It is v0.3.0 with the version text changed. Firmware v1.0.0 is in [`firmware/`](firmware/).
 
 ![Both sides, rendered from the Gerbers](renders/both_sides_from_gerbers.png)
 

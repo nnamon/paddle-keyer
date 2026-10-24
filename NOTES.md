@@ -10,7 +10,7 @@
 | v0.2.2 | 24 Oct 2026 | v0.2.1b chosen as the board to take forward, with "Designed in Singapore" added to the top silkscreen. Checks PASS. Needs a Gate 2 review. Not ordered. |
 | **v0.2.3** | 24 Oct 2026 | Gate 2 review (two independent reviewers): no BLOCKER; 9 SHOULD-FIX and 13 NOTEs closed (README). Second GND via at the RP2040 pad, BZ_GATE via moved. Not ordered. |
 | **v0.3.0** | 24 Oct 2026 | Beads on the RADIO path (tip, ring, sleeve), no capacitors there; re-routed. Gate 1 and Gate 2 passed (no BLOCKER; findings closed in the README), checks PASS. Not ordered. |
-| **v1.0.0** | 25 Oct 2026 | v0.3.0 with the version text changed; first spin, released for ordering. Order record below once placed. |
+| **v1.0.0** | 25 Oct 2026 | v0.3.0 with the version text changed; first spin. **Ordered** 25 Oct 2026 (W2026102506498740). |
 | Firmware v0.2.1 | 23 Oct 2026 | Builds; not tested on hardware. |
 | Firmware v0.2.2 | 24 Oct 2026 | Version strings only. Builds; not tested on hardware. |
 | Firmware v0.2.3 | 24 Oct 2026 | Transmit timeout, RADIO-position detection, settings clamp. Builds; not tested on hardware. |
@@ -24,7 +24,7 @@ The keyer is pre-production (MAJOR 0). The relay board v0.2.1a was dropped on 24
 
 | Version | Placed | Received | Options |
 |---|---|---|---|
-| v1.0.0 | (to fill in) | | 2 layers, 1.6 mm, HASL, green, standard (ink-jet) silkscreen, tented vias; Economic assembly, top side |
+| v1.0.0 | 25 Oct 2026, order W2026102506498740 | | 5 boards; FR-4, 2 layers, 1.6 mm, HASL, green, white standard (ink-jet) silkscreen, tented vias, Remove Mark; Economic assembly, top side, 5 boards, placement confirmation on; LED1 matched from the parts library (C2286) |
 
 ## Bring-up logs
 
