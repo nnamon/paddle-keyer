@@ -94,6 +94,12 @@ if os.path.exists(_fk):
         for lay in ("F.Cu", "B.Cu"):
             keep.append(f'    (via_keepout "face" (rect {lay} {f["x0"] * UM:.1f} {f["y0"] * UM:.1f} {f["x1"] * UM:.1f} {f["y1"] * UM:.1f}))')
     print(f"face via keepouts: {len(json.load(open(_fk)))}")
+# reserved spots (env RESERVE="x/y/dia+x/y/dia"): no copper of any net on either layer, so a GND via can go there after the
+# pour (the second RP2040 exposed-pad via, Gate 2 finding 1 of v0.2.2)
+for _r in filter(None, os.environ.get("RESERVE", "").split("+")):
+    _x, _y, _dia = map(float, _r.split("/"))
+    for lay in ("F.Cu", "B.Cu"):
+        keep.append(f'    (keepout "reserve" (circle {lay} {_dia * UM:.1f} {_x * UM:.1f} {_y * UM:.1f}))')
 s = s.replace("    (via ", "\n".join(keep) + "\n    (via ", 1)
 
 # plated slots: find outer sizes from circuit json, map by hole size

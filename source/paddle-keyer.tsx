@@ -1,12 +1,13 @@
 /**
- * 9V1NE paddle keyer v0.2.2, readable tscircuit source.
+ * 9V1NE paddle keyer v0.3.0, readable tscircuit source.
  *
  * RP2040 USB keyer for a morse paddle: VBand (USB keyboard, L/R Ctrl) and Vail (USB MIDI),
  * buzzer sidetone, standalone iambic practice oscillator on a USB power bank, optional MCW tone + PTT out.
  *
  * One USB-C receptacle (J1). A DPDT slide switch (K1, SHOU HAN MST22D18G2) picks the mode by hand:
  *   - PC: USB D+/D- go to the RP2040 (keyboard / MIDI keyer, or standalone on a power bank).
- *   - RADIO: USB D+/D- are wired straight to the paddle jack tip/ring, fully passive, like the v1.0.0 adapter.
+ *   - RADIO: USB D+/D- reach the paddle jack tip/ring through ferrite beads (one in the sleeve too), fully passive,
+ *     with as little capacitance as possible (see the RF beads section).
  *   v0.2.1a, kept in git history, did the same job with a 5 V relay that switched on USB power.
  *
  * Board: 15.0 x 61.7 mm, 2 layers, all assembled parts on top. Coordinates are centred on the board
@@ -91,17 +92,35 @@ export default () => (
     <MST22D18G2 name="K1" schX={-11} schY={8} pcbX="0mm" pcbY="17.85mm" pcbRotation={0} supplierPartNumbers={lcsc("C431544")} />
     <trace from=".K1 > .COM_A" to="net.USB_DP_C" /> {/* common A = USB D+ */}
     <trace from=".K1 > .COM_B" to="net.USB_DM_C" /> {/* common B = USB D- */}
-    <trace from=".K1 > .A_RADIO" to="net.TIP" /> {/* RADIO: D+ = paddle tip */}
-    <trace from=".K1 > .B_RADIO" to="net.RING" /> {/* RADIO: D- = paddle ring */}
+    <trace from=".K1 > .A_RADIO" to="net.TIP_K" /> {/* RADIO: D+ = paddle tip, through FB1 */}
+    <trace from=".K1 > .B_RADIO" to="net.RING_K" /> {/* RADIO: D- = paddle ring, through FB2 */}
     <trace from=".K1 > .A_PC" to="net.DP_NO" /> {/* PC: to the RP2040 via R3 */}
     <trace from=".K1 > .B_PC" to="net.DM_NO" /> {/* PC: to the RP2040 via R4 */}
+
+    {/* ======================= RF beads on the RADIO path (v0.3.0) ======================= */}
+    {/* The radio's own transmission couples into the paddle and USB-C cables. Per line, a ferrite bead in series
+        (Sunlord GZ1608D601TF, 600 ohm at 100 MHz, 0.45 ohm DC, Basic) between the jack and the switch's RADIO throw.
+        Deliberately no capacitors: the NR7Y firmware drives D+/D- low for 20 us, then samples them (dah first, no settle
+        delay) while they charge back through the MCU's ~40 k internal pull-up. Added capacitance makes a released paddle
+        read "indeterminate", and the firmware then keeps the last (pressed) state. Keying is DC. PC mode bypasses both. */}
+    <resistor name="FB1" schX={-16} schY={14} resistance="600" footprint="0603" pcbX="-0.9mm" pcbY="13.05mm" pcbRotation={0} supplierPartNumbers={lcsc("C1002")} />
+    <trace from=".FB1 > .pin1" to="net.TIP" /> {/* jack side */}
+    <trace from=".FB1 > .pin2" to="net.TIP_K" /> {/* switch side */}
+    <resistor name="FB2" schX={-16} schY={11} resistance="600" footprint="0603" pcbX="-5.8mm" pcbY="13.05mm" pcbRotation={0} supplierPartNumbers={lcsc("C1002")} />
+    <trace from=".FB2 > .pin1" to="net.RING" /> {/* jack side */}
+    <trace from=".FB2 > .pin2" to="net.RING_K" /> {/* switch side */}
 
     {/* ======================= paddle jack + isolation ======================= */}
     {/* CUI SJ-3524-SMT 3.5 mm: tip = dit, ring = dah, sleeve = GND. */}
     <SJ_3524_SMT_TR name="J2" schX={-22} schY={-9} pcbX="0mm" pcbY="-21.65mm" pcbRotation={90} supplierPartNumbers={lcsc("C20182907")} />
     <trace from=".J2 > .TIP" to="net.TIP" />
     <trace from=".J2 > .RING" to="net.RING" />
-    <trace from=".J2 > .SLEEVE" to="net.GND" />
+    <trace from=".J2 > .SLEEVE" to="net.SLEEVE" /> {/* to GND through FB3 */}
+    {/* FB3: a third bead in the sleeve, so all three paddle conductors are behind beads and common-mode RF on the
+        paddle cable can't flow onto the board's GND and out along the USB-C cable (v0.3.0). */}
+    <resistor name="FB3" schX={-19} schY={-12} resistance="600" footprint="0603" pcbX="6.1mm" pcbY="-28.2mm" pcbRotation={90} supplierPartNumbers={lcsc("C1002")} />
+    <trace from=".FB3 > .pin1" to="net.SLEEVE" />
+    <trace from=".FB3 > .pin2" to="net.GND" />
     {/* 2N7002 pass FETs, gate on 3V3 (bidirectional level-shifter connection):
         powered: paddle pulls the drain low -> FET conducts -> GPIO (internal pull-up) reads low.
         unpowered (radio mode): gate at 0 V -> FET off, the GPIOs don't load the radio's tip/ring lines. */}
@@ -151,7 +170,7 @@ export default () => (
     <capacitor name="C6" schX={-1} schY={-10} capacitance="100nF" footprint="0402" pcbX="-5.2mm" pcbY="-6.95mm" pcbRotation={90} supplierPartNumbers={lcsc("C1525")} />
     <capacitor name="C8" schX={0.5} schY={-10} capacitance="100nF" footprint="0402" pcbX="5.2mm" pcbY="-3.95mm" pcbRotation={90} supplierPartNumbers={lcsc("C1525")} />
     <capacitor name="C9" schX={2} schY={-10} capacitance="100nF" footprint="0402" pcbX="5.2mm" pcbY="-0.35mm" pcbRotation={90} supplierPartNumbers={lcsc("C1525")} />
-    <capacitor name="C10" schX={3.5} schY={-10} capacitance="100nF" footprint="0402" pcbX="3.9mm" pcbY="1.55mm" pcbRotation={90} supplierPartNumbers={lcsc("C1525")} />
+    <capacitor name="C10" schX={3.5} schY={-10} capacitance="100nF" footprint="0402" pcbX="4mm" pcbY="1.55mm" pcbRotation={90} supplierPartNumbers={lcsc("C1525")} />
     <capacitor name="C12" schX={5} schY={-10} capacitance="1uF" footprint="0402" pcbX="3mm" pcbY="3.15mm" pcbRotation={90} supplierPartNumbers={lcsc("C52923")} />
     <trace from=".C4 > .pin1" to="net.V3V3" /> {/* IOVDD6 */}
     <trace from=".C5 > .pin1" to="net.V3V3" /> {/* IOVDD5 */}

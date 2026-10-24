@@ -93,10 +93,10 @@ minx, miny, maxx, maxy = f.bounds
 k = 3.0 / (maxx - minx)
 f = scale(translate(f, -(minx + maxx) / 2, -(miny + maxy) / 2), k, k, origin=(0, 0))
 f = affine_transform(f, [0, 1, -1, 0, 0, 0])          # top view, landscape: image right = board -y, image up = board +x
-f = translate(f, 2.6, -10.95)
 f = f.buffer(-0.08, join_style=1).buffer(0.08, join_style=1).simplify(0.01)   # nothing thinner than ~0.16 mm
 f = unary_union([p for p in getattr(f, "geoms", [f]) if p.area > 0.03])
-check("fish", "BZ1", f)
+# nominal spot (2.6, -10.95); slide within the body if a via has landed under it after a re-route
+fit("fish", "BZ1", f, np.arange(1.6, 3.61, 0.05), np.arange(-12.2, -9.69, 0.05))
 
 # SW1: "HI"
 hi = st.label_geo("HI", -5.05, -15.75 - st.YO, 1.2, 270, False)

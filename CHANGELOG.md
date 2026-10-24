@@ -1,5 +1,18 @@
 # Paddle keyer changelog
 
+## v0.3.0, 24 Oct 2026
+
+- FB1/FB2 ferrite beads (Sunlord GZ1608D601TF, C1002, Basic) between the jack and K1's RADIO throws, and FB3 in the jack sleeve. Reason: the v1.0.0 adapter latches the radio's dah input at 5 W; beads cut the paddle cable off from the board at RF without adding capacitance.
+- No capacitors on the RADIO lines. The first v0.3.0 circuit had 100 pF C18/C19 to GND on the switch side; they were removed before layout after reading the NR7Y firmware, which discharges D+/D− for 20 µs and samples them while they recharge through the MCU's internal pull-up, so added capacitance holds a released dah pressed.
+- Re-routed (run `t1`); a spot was kept clear during routing for the second RP2040 exposed-pad GND via, added after the pour as in v0.2.3. Pours, art area and the hidden fish under BZ1 recomputed.
+- Top silkscreen: `v0.3.0`; T=DIT and R=DAH together in the jack-end corner (FB3 took R=DAH's place); version label moved 0.5 mm.
+- README: requirement 4 and acceptance test 6 (5 W tap-dah, hold-dit), "RADIO lines" section with the firmware's read sequence and a capacitance estimate, Gate 1 record, bring-up checks for the beads.
+- Gate 1 review: no BLOCKER; findings closed in the README. BOM 26 lines (20 Basic, 6 Extended), 48 parts.
+- Gate 2 (two reviewers): no BLOCKER. C10 moved 0.1 mm for a 0.25 mm mask dam to C11 (was 0.150 mm, JLCPCB green needs 0.2 mm); KiCad schematic re-exported; README capacitance estimate and timing budget corrected; J1 described as 0.2 mm past the edge.
+
+Firmware v0.2.5:
+- Version strings only: `"fw":"0.2.5","hw":"0.3.0"`, USB product "Paddle keyer v0.3.0 fw 0.2.5", config page subtitle (Gate 2 finding P1).
+
 ## Firmware v0.2.4, 24 Oct 2026 (board stays v0.2.3)
 
 - Outputs (keys, MIDI, buzzer, PTT) arm only after both paddle inputs read open for 200 ms after power-up; with the switch on RADIO and a host plugged in, the buzzer and PTT could run for up to 5 s before the both-paddles guard tripped (second review, R1).

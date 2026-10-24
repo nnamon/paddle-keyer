@@ -1,4 +1,4 @@
-# Electrical source for paddle keyer v0.2.3
+# Electrical source for paddle keyer v0.3.0
 
 This folder is for checking the circuit. The ordered board is in `../order/`. The copper was routed outside tscircuit,
 so the Gerbers are the record of the copper. The source here carries the parts, placement and connectivity.
@@ -12,13 +12,13 @@ so the Gerbers are the record of the copper. The source here carries the parts, 
 | `netlist.csv` | One row per pad: net, ref, **pad number**, pin function, part. Pads that are deliberately unconnected are listed as `(not connected)`. |
 | `schematic.svg` / `.png` | Schematic auto-drawn by tscircuit from the source. It is grouped by section, but tscircuit draws some long wires, so read it alongside `netlist.csv`. |
 | `kicad/` | KiCad schematic exported by tscircuit, if you'd rather review in KiCad. Schematic only: tscircuit's KiCad PCB export has no routed copper. It has not been opened in KiCad here. |
-| `compare_netlist.py` | Proves this source connects exactly the pads the board was routed from (`../design/design.json`). The routed design names the MCW parts R_A, R_B, C_F, C_DC and Q_PTT; the script maps them to R12, R13, C16, C17 and Q2, the names used here and in the order files. Result: **42 nets, IDENTICAL**. |
+| `compare_netlist.py` | Proves this source connects exactly the pads the board was routed from (`../design/design.json`). The routed design names the MCW parts R_A, R_B, C_F, C_DC and Q_PTT; the script maps them to R12, R13, C16, C17 and Q2, the names used here and in the order files. Result: **45 nets, IDENTICAL**. |
 
 ## How the source is tied to the board being ordered
 
-1. **Source = routed design.** `compare_netlist.py` compares connectivity pad by pad. Result: identical, 42 nets.
+1. **Source = routed design.** `compare_netlist.py` compares connectivity pad by pad. Result: identical, 45 nets.
 2. **Routed design = Gerber copper.** A separate reviewer wrote their own extraction from the Gerber copper and drill
-   files, with clear-polarity pour holes handled. Re-run on the final routing: all 42 nets each one copper group,
+   files, with clear-polarity pour holes handled. Re-run on the final routing: all 45 nets each one copper group,
    0 opens, 0 shorts, no floating copper.
 3. **CPL = footprints.** Each EasyEDA footprint was placed at the CPL X/Y and rotation, and every numbered pad landed
    on the same-numbered board pad. All polarised parts matched with 0.000 mm error.

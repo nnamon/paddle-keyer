@@ -67,6 +67,8 @@ def jlc_info(code):
 
 
 def comment(c):
+    if c["name"].startswith("FB"):   # ferrite beads are drawn as 0603 resistors; name the real part
+        return "600R@100MHz bead"
     if c.get("resistance"):
         v = c["resistance"]
         return (f"{v / 1000:g}k" if v >= 1000 else f"{v:g}R")

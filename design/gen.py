@@ -53,6 +53,19 @@ part("K1", "MST22D18G2", 0.0, 45.7, 0, "", "C431544")
 part("Q3", "A_2N7002", -5.2, 39.3, 0, "", "C8545")    # tip isolation (gate on 3V3)
 part("Q4", "A_2N7002", 5.2, 39.3, 0, "", "C8545")     # ring isolation
 
+# ---------------- RF beads on the RADIO path (v0.3.0). The radio's own transmission couples into the paddle and USB-C
+# cables. Each RADIO throw gets a 600 ohm @ 100 MHz bead in series (Sunlord GZ1608D601TF, Basic C1002), between the jack
+# and K1. No capacitors: the NR7Y firmware discharges D+/D- for 20 us and then samples them while they charge back up
+# through the MCU's ~40 k internal pull-up, with no settle delay (dah first), so any added capacitance turns a released
+# paddle into an indeterminate read that keeps its last (pressed) state. PC mode does not pass through the beads.
+# One row in the free strip between R11/R14 and K1 (board y 13.05 mm centred).
+FY = 43.9
+part("FB2", "resistor", -5.8, FY, 0, 'resistance="600" footprint="0603"', "C1002")   # ring bead: pin1 jack side, pin2 switch side
+part("FB1", "resistor", -0.9, FY, 0, 'resistance="600" footprint="0603"', "C1002")   # tip bead
+# third bead in the jack sleeve: with all three paddle conductors behind beads, common-mode RF on the paddle cable
+# can't flow onto the board's GND and out along the USB-C cable. In the corner right of the jack's sleeve pad.
+part("FB3", "resistor", 6.1, 2.65, 90, 'resistance="600" footprint="0603"', "C1002")   # pin1 sleeve, pin2 GND
+
 # ---------------- passives (0402 unless noted)
 R("R1", "5.1k", 6.1, 47.0, 90, LC["5.1k"])    # CC1
 R("R2", "5.1k", -6.1, 47.0, 90, LC["5.1k"])   # CC2
@@ -66,7 +79,7 @@ C("C6", "100nF", -5.2, 23.9, 90, LC["100nF"])    # IOVDD4
 C("C7", "1uF", 5.2, 23.9, 90, LC["1uF"])        # DVDD2
 C("C8", "100nF", 5.2, 26.9, 90, LC["100nF"])    # IOVDD3
 C("C9", "100nF", 5.2, 30.5, 90, LC["100nF"])    # IOVDD2
-C("C10", "100nF", 3.9, 32.4, 90, LC["100nF"])  # IOVDD1 / USB_VDD
+C("C10", "100nF", 4.0, 32.4, 90, LC["100nF"])  # IOVDD1 / USB_VDD
 C("C11", "1uF", 2.65, 32.4, 0, LC["1uF"])       # VREG_VOUT / DVDD1
 C("C12", "1uF", 3.0, 34.0, 90, LC["1uF"])       # VREG_IN / ADC_AVDD
 C("C13", "100nF", -6.1, 36.8, 90, LC["100nF"])   # flash VCC
@@ -126,9 +139,12 @@ N = {
     "XIN": ["U1.pin20", "Y1.pin1", "C14.pin1"],
     "XOUT_R": ["U1.pin21", "R5.pin1"],
     "XOUT": ["R5.pin2", "Y1.pin3", "C15.pin1"],
-    "TIP": ["J2.pin2", "K1.pin1", "Q3.pin3"],
+    "TIP": ["J2.pin2", "FB1.pin1", "Q3.pin3"],
+    "SLEEVE": ["J2.pin1", "FB3.pin1"],
+    "TIP_K": ["FB1.pin2", "K1.pin1"],
     "DIT": ["Q3.pin2", "U1.pin2"],
-    "RING": ["J2.pin3", "K1.pin4", "Q4.pin3"],
+    "RING": ["J2.pin3", "FB2.pin1", "Q4.pin3"],
+    "RING_K": ["FB2.pin2", "K1.pin4"],
     "DAH": ["Q4.pin2", "U1.pin3"],
     "BZ_GATE": ["U1.pin4", "Q1.pin1"],
     "TONE_PWM": ["U1.pin5", "R_A.pin1"],
@@ -142,7 +158,7 @@ N = {
     "GND": ["J1.pin15", "J1.pin26", "J1.pin13", "J1.pin14", "U3.pin1", "C2.pin2", "C3.pin2",
             "U1.pin57", "U1.pin19", "U2.pin4", "Y1.pin2", "Y1.pin4", "C4.pin2", "C5.pin2", "C6.pin2", "C7.pin2",
             "C8.pin2", "C9.pin2", "C10.pin2", "C11.pin2", "C12.pin2", "C13.pin2", "C14.pin2", "C15.pin2",
-            "R1.pin2", "R2.pin2", "J2.pin1", "Q1.pin2", "LED1.pin2", 
+            "R1.pin2", "R2.pin2", "FB3.pin2", "Q1.pin2", "LED1.pin2", 
             "R_B.pin2", "C_F.pin2", "Q_PTT.pin2", "SW1.pin2"],
 }
 # flyback diode: cathode (pin1) to VBUS side of the buzzer (BZ_POS), anode (pin2) to BZ_NEG
