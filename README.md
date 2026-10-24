@@ -2,7 +2,7 @@
 
 v0.3.0. A 15.0 × 61.7 mm board, 2 layers, 48 parts on the top side only, 26 BOM lines (20 Basic, 6 Extended), JLCPCB Economic assembly. A USB-C socket at one end and a 3.5 mm paddle jack at the other. On a PC it is a VBand keyboard and a Vail MIDI keyer. On a power bank it is a practice oscillator. With the switch on RADIO and a cable to a Quansheng UV-K5/K1, it passes the paddle through to the radio with no power, like the [`quansheng-paddle-adapter`](../quansheng-paddle-adapter/), through ferrite beads.
 
-Status: designed, checked and through the Gate 2 review (24 Oct 2026), **not ordered**. Firmware v0.2.4 is in [`firmware/`](firmware/).
+Status: v0.3.0 designed and checked (24 Oct 2026), Gate 2 review pending, **not ordered**. Firmware v0.2.4 is in [`firmware/`](firmware/); it runs unchanged on v0.3.0 (same GPIOs) and still reports `"hw":"0.2.3"`.
 
 ![Both sides, rendered from the Gerbers](renders/both_sides_from_gerbers.png)
 
@@ -73,7 +73,7 @@ Added in v0.3.0 after the v1.0.0 adapter's dah latch (adapter `NOTES.md`): on th
 So after every discharge the line must charge back through a pull-up of tens of kΩ fast enough for the sampling window. Capacitance on the line, a weaker pull-up when warm, or RF on the line all push a released paddle into "indeterminate", where it stays pressed. With dah stuck and dit held, iambic keying alternates until dit is released. D− is the one affected because it is sampled first; D+ gets D−'s window as settle time. The adapter has 1 nF and an ESD diode (32 pF) on each line, a time constant of about 40 µs against the pull-up.
 
 **Rules for this board's RADIO path:**
-- **As little capacitance as possible.** No capacitors on TIP, TIP_K, RING or RING_K. What remains: K1, traces, the Q3/Q4 2N7002 drains (tens of pF) and the cables. Well under the adapter's 1 nF.
+- **As little capacitance as possible.** No capacitors on TIP, TIP_K, RING or RING_K. Estimate per line on the board: Q3/Q4 2N7002 drain up to about 30 pF (output plus reverse-transfer capacitance at low voltage), traces about 5 pF over the ground pours, K1, J2 and the bead pads a few pF: about 40 pF. The KI6CR "NR7Y USB" adapter, which has only the two connectors, adds close to nothing; our v1.0.0 adapter adds about 1030 pF. The cables add 50–100 pF per metre in every case. Q3/Q4 are the one difference from the reference; removing them from the RADIO path would need a 4-pole switch.
 - **No leakage.** No ESD diodes. The Q3/Q4 drains are switched off with the board unpowered (nanoamps).
 - **Beads on all three paddle conductors.** FB1 (tip) and FB2 (ring) sit between the jack and K1's RADIO throws; FB3 sits between the jack sleeve and GND. At about 700 Ω at 145 MHz they cut the paddle cable off from the board at RF, common-mode as well as differential, without adding capacitance. Keying is DC; each bead adds 0.45 Ω.
 - **PC mode** does not pass through FB1/FB2: USB runs from K1's commons through pads 3/6 to R3/R4.
@@ -117,11 +117,11 @@ Assembled by JLCPCB (all Basic parts), off by default. Turn it on and pick a bui
 
 | Path | What |
 |---|---|
-| `order/paddle-keyer_v0.2.3_gerbers.zip` | Upload to JLCPCB |
-| `order/paddle-keyer_v0.2.3_BOM.csv`, `order/paddle-keyer_v0.2.3_CPL.csv` | Assembly files, top side |
-| `docs/paddle-keyer_v0.2.3_schematic.pdf` | Schematic |
-| `docs/paddle-keyer_v0.2.3_assembly.pdf` | Top and bottom drawings with designators, pad-1 marks and the placement table |
-| `docs/paddle-keyer_v0.2.3_BOM_full.csv` | Manufacturer, MPN, LCSC, Basic/Extended, Economic eligibility and stock per line |
+| `order/paddle-keyer_v0.3.0_gerbers.zip` | Upload to JLCPCB |
+| `order/paddle-keyer_v0.3.0_BOM.csv`, `order/paddle-keyer_v0.3.0_CPL.csv` | Assembly files, top side |
+| `docs/paddle-keyer_v0.3.0_schematic.pdf` | Schematic |
+| `docs/paddle-keyer_v0.3.0_assembly.pdf` | Top and bottom drawings with designators, pad-1 marks and the placement table |
+| `docs/paddle-keyer_v0.3.0_BOM_full.csv` | Manufacturer, MPN, LCSC, Basic/Extended, Economic eligibility and stock per line |
 | `renders/` | Both sides rendered from the Gerbers; block diagram |
 | `source/` | Readable tscircuit source, pad-level netlist, KiCad schematic (see `source/README.md`) |
 | `design/` | Scripts that regenerate the order files, the art, and the checks with their results (see `design/README.md`) |
@@ -129,12 +129,13 @@ Assembled by JLCPCB (all Basic parts), off by default. Turn it on and pick a bui
 
 ## Ordering from JLCPCB
 
-1. Upload `order/paddle-keyer_v0.2.3_gerbers.zip`. 2 layers, 1.6 mm, HASL, green, tented vias. Everything else default.
-2. PCB Assembly: **Economic, top side**. Upload `order/paddle-keyer_v0.2.3_BOM.csv` and `order/paddle-keyer_v0.2.3_CPL.csv`.
-3. Re-check stock at order time. Thinnest on 24 Oct 2026: J2 jack 915, BZ1 buzzer 1,469, U2 flash 2,366. K1 switch 41,334.
+1. Upload `order/paddle-keyer_v0.3.0_gerbers.zip`. 2 layers, 1.6 mm, HASL, green, tented vias. Everything else default.
+2. PCB Assembly: **Economic, top side**. Upload `order/paddle-keyer_v0.3.0_BOM.csv` and `order/paddle-keyer_v0.3.0_CPL.csv`.
+3. Re-check stock at order time. Thinnest on 24 Oct 2026: J2 jack 895, BZ1 buzzer 1,469, U2 flash 2,256. K1 switch 41,090.
 4. Keep **parts-placement confirmation** on and check in the preview:
    - K1 switch: pad 1 (tip, RADIO side) towards the RADIO label. The part is symmetric in shape, so a 180° turn would swap RADIO and PC.
    - BZ1 pad 1 = +; D1 pad 1 = cathode; LED1 pad 1 = anode.
+   - FB1–FB3 are ferrite beads (C1002), not resistors; they have no polarity.
    - J1 opening at the board edge.
 5. The CPL rotations were solved against JLCPCB's own footprints (`design/checks/results/cpl.txt`). Don't use tscircuit's pick-and-place file.
 
@@ -163,24 +164,39 @@ Cables: a stereo TRS plug for the paddle (a mono plug grounds the ring, which re
 
 ## Verification
 
-Record for v0.2.3, 24 Oct 2026. Results files are in `design/checks/results/`.
+Record for v0.3.0, 24 Oct 2026. Results files are in `design/checks/results/`.
 
 | Check | Result |
 |---|---|
 | JLCPCB DFM (`jlc_dfm.py`) | PASS, 0 errors, 0 warnings. Known: the USB-C peg holes are 0.171 mm from pads, as in JLCPCB's footprint. |
-| Gerber connectivity (`conn.py`, `gerber_netcheck2.py`) | 42 nets, each one copper group; no opens, shorts or floating copper. PASS. |
-| Clearances (`clear.py`) | Copper gaps ≥0.150 mm, copper to edge ≥0.40 mm, no thin necks. Holes of different nets ≥0.564 mm (rule 0.50 mm, project target 0.56 mm). |
-| Mask and paste (`mask.py`) | Only intended openings plus the via in the debug GND pad (above); RP2040 exposed pad 4 paste windows, 65 %. |
-| CPL vs footprints (`cpl.py`) | Every pad lands on its board pad; polarised parts and K1 0.000 mm. |
-| 3D bodies (`bodies3d.py`) | 45 bodies, all ≥0.35 mm apart, none over another part's pads. |
-| Source vs routed design (`source/compare_netlist.py`) | 42 nets, IDENTICAL. |
-| Parts (JLCPCB API) | 25 lines, all Economic-eligible and in stock. |
+| Gerber connectivity (`conn.py`, `gerber_netcheck2.py`) | 45 nets, each one copper group; no opens, shorts or floating copper. PASS. |
+| Clearances (`clear.py`) | Copper gaps ≥0.150 mm, copper to edge ≥0.40 mm, no thin necks. Holes of different nets ≥0.563 mm (rule 0.50 mm, project target 0.56 mm). |
+| Mask and paste (`mask.py`) | Only intended openings (fish, flower, bottom pads). One DIT via sits 0.13 mm from Q3 pad 2, its own net; tented. RP2040 exposed pad 4 paste windows, 65 %. |
+| CPL vs footprints (`cpl.py`) | Every pad lands on its board pad; polarised parts and K1 0.000 mm; FB1–FB3 (JLCPCB's L0603 footprint) within 0.125 mm, like the other passives. |
+| 3D bodies (`bodies3d.py`) | 48 bodies, all ≥0.35 mm apart, none over another part's pads. |
+| Source vs routed design (`source/compare_netlist.py`) | 45 nets, IDENTICAL. |
+| Parts (JLCPCB API) | 26 lines, all Economic-eligible and in stock. |
+| RP2040 ground | Exposed pad joins the bottom pour through two GND vias: (−0.87, −5.41) from the router and (−1.95, −4.90) with a 0.3 mm trace, on a spot kept clear during routing (`RESERVE` in `dsn_fix.py`). |
 | Firmware | Builds reproducibly (see `firmware/README.md`). Not tested on hardware. |
 
-- **Changes since v0.2.2 (Gate 2 fixes):** one GND via added beside the RP2040 exposed pad, joined to it by a 0.3 mm trace and sitting inside both GND pours; the BZ_GATE via moved 0.12 mm away from the DAH via (hole gap 0.501 → 0.564 mm); both pours recomputed. BOM and CPL are unchanged. Source designators now match the order files.
-- **Since v0.0.2:** the relay became a slide switch, D2 was removed, and the board was re-routed (run `w3`) with "no via" zones under every label and pin-1 dot. The flower on the back is 5.1 mm across (6.5 mm before).
+- **Changes since v0.2.3:** FB1/FB2 beads between the jack and K1's RADIO throws, FB3 in the jack sleeve; re-routed (run `t1`), pours and art area recomputed; T=DIT and R=DAH moved together into the jack-end corner (FB3 took R=DAH's spot); the version label moved 0.5 mm to clear FB2.
+- **Since v0.0.2:** the relay became a slide switch, D2 was removed, and the board was re-routed with "no via" zones under every label and pin-1 dot. The flower on the back is 5.1 mm across (6.5 mm before).
 
-### Gate 2 review, 24 Oct 2026
+### Gate 1 review of v0.3.0, 24 Oct 2026
+
+A fresh reviewer checked the first v0.3.0 circuit (beads FB1/FB2 plus 100 pF C18/C19 on the switch side) against checks 1–6, with its own scripts. No BLOCKER. Reading the NR7Y firmware afterwards showed the capacitors would slow the radio's dah read, so C18/C19 were removed before layout; the Gate 2 pins reviewer re-checks the final circuit.
+
+| # | Severity | Finding | Closed by |
+|---|---|---|---|
+| G1 | SHOULD-FIX | Nothing shows the filter cures the latch: the adapter already had 1 nF and an ESD diode at the radio's port and still latched | Requirement 4, acceptance test 6 and an assumption added; the firmware reading changed the design to low capacitance (see "RADIO lines") |
+| G2 | SHOULD-FIX | README still described v0.2.3 | Updated |
+| G3 | NOTE | Common-mode current on the paddle cable not blocked; a bead in the sleeve would | FB3 added |
+| G4 | NOTE | The shunt 100 pF can resonate with the radio cable at 145 MHz | Moot: capacitors removed |
+| G5 | NOTE | A kV discharge could crack a 50 V 0402 capacitor | Moot: capacitors removed |
+| G6 | NOTE | Beads are drawn as 600 Ω resistors; a BOM reader could substitute a resistor | BOM comment "600R@100MHz bead", full BOM and ordering notes name the part |
+| G7 | NOTE | Bring-up should check the new parts with a meter | Bring-up step 1 |
+
+### Gate 2 review of v0.2.2, 24 Oct 2026
 
 Two fresh reviewers who had not seen the design reasoning, each with their own scripts: one checked every pin and block against the datasheets and the firmware against the netlist; the other rebuilt connectivity from the Gerbers and drills, checked DFM, paste and mechanical clearances, and placed JLCPCB's own footprint at each CPL position. No BLOCKER. Their scripts are not in this repo.
 
@@ -211,7 +227,7 @@ Confirmed by the reviewers: every pad-to-function mapping against its datasheet;
 | 21 | NOTE | J2 overhangs the board end by 2.5 mm | Added to the assembly remark |
 | 22 | NOTE | `design/final.circuit.json` says 1.4 mm thick | Not in the Gerbers; order 1.6 mm |
 
-### Second review, 24 Oct 2026
+### Second review of v0.2.3, 24 Oct 2026
 
 An outside reviewer audited the v0.2.3 package (source, footprints, firmware, archived check outputs; they could not run the Gerber geometry checks themselves). No wiring defect found.
 

@@ -1,1 +1,1 @@
-45 bodies; 0 problems (gap < 0.35 mm)
+48 bodies; 0 problems (gap < 0.35 mm)

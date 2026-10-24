@@ -1,4 +1,4 @@
-designators in CPL 45 in BOM 45 parts in design 45
+designators in CPL 48 in BOM 48 parts in design 48
 BZ1   BZ1    C201045    rot   270 dXY(+0.00,+0.00) drot   0 edapads  3 boardpads  3 worst 0.000 pkg BUZ-SMD_4P-L5.0-W5.0-P4.00-BR stock 127 None 
 C2    C2     C23733     rot    90 dXY(+0.00,+0.00) drot   0 edapads  2 boardpads  2 worst 0.090 pkg C0402 stock 100 None 
        pad 2 off by 0.090 (eda->(6.100,16.570) board (6.100,16.660))
@@ -81,6 +81,21 @@ C17   C_DC   C52923     rot     0 dXY(+0.00,-0.00) drot   0 edapads  2 boardpads
        pad 1 off by 0.090 (eda->(-2.320,9.350) board (-2.410,9.350))
        pad 1 size eda 0.50x0.54 board 0.54x0.64
 D1    D1     C81598     rot    90 dXY(+0.00,+0.00) drot   0 edapads  2 boardpads  2 worst 0.000 pkg SOD-123F_L2.7-W1.6-LS3.8-RD stock 28950 None 
+FB1   FB1    C1002      rot     0 dXY(+0.00,+0.00) drot   0 edapads  2 boardpads  2 worst 0.125 pkg L0603 stock 107060 None 
+       pad 1 off by 0.125 (eda->(-1.600,13.050) board (-1.725,13.050))
+       pad 1 size eda 0.80x0.86 board 0.80x0.95
+       pad 2 off by 0.125 (eda->(-0.200,13.050) board (-0.075,13.050))
+       pad 2 size eda 0.80x0.86 board 0.80x0.95
+FB2   FB2    C1002      rot     0 dXY(+0.00,+0.00) drot   0 edapads  2 boardpads  2 worst 0.125 pkg L0603 stock 107060 None 
+       pad 1 off by 0.125 (eda->(-6.500,13.050) board (-6.625,13.050))
+       pad 1 size eda 0.80x0.86 board 0.80x0.95
+       pad 2 off by 0.125 (eda->(-5.100,13.050) board (-4.975,13.050))
+       pad 2 size eda 0.80x0.86 board 0.80x0.95
+FB3   FB3    C1002      rot    90 dXY(+0.00,+0.00) drot   0 edapads  2 boardpads  2 worst 0.125 pkg L0603 stock 107060 None 
+       pad 1 off by 0.125 (eda->(6.100,-28.900) board (6.100,-29.025))
+       pad 1 size eda 0.86x0.80 board 0.95x0.80
+       pad 2 off by 0.125 (eda->(6.100,-27.500) board (6.100,-27.375))
+       pad 2 size eda 0.86x0.80 board 0.95x0.80
 J1    J1     C2765186   rot   180 dXY(-0.00,+0.25) drot   0 edapads 16 boardpads 16 worst 0.000 pkg USB-C-SMD_TYPE-C-16PIN-2MD-073 stock None None EXTRA board pads ['pin15', 'pin16', 'pin17', 'pin18', 'pin19', 'pin20', 'pin21', 'pin22', 'pin23', 'pin24', 'pin25', 'pin26']
        eda pad A1B12 has no board pad
        eda pad A4B9 has no board pad
