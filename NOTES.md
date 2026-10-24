@@ -9,6 +9,7 @@
 | v0.2.1b (switch) | 23 Oct 2026 | Relay replaced by a RADIO/PC slide switch, re-routed. Checks PASS. Needs a Gate 2 review. Not ordered. |
 | v0.2.2 | 24 Oct 2026 | v0.2.1b chosen as the board to take forward, with "Designed in Singapore" added to the top silkscreen. Checks PASS. Needs a Gate 2 review. Not ordered. |
 | **v0.2.3** | 24 Oct 2026 | Gate 2 review (two independent reviewers): no BLOCKER; 9 SHOULD-FIX and 13 NOTEs closed (README). Second GND via at the RP2040 pad, BZ_GATE via moved. Not ordered. |
+| **v0.3.0** | 24 Oct 2026 | Beads on the RADIO path (tip, ring, sleeve), no capacitors there; re-routed. Gate 1 passed (no BLOCKER), checks PASS, Gate 2 pending. Not ordered. |
 | Firmware v0.2.1 | 23 Oct 2026 | Builds; not tested on hardware. |
 | Firmware v0.2.2 | 24 Oct 2026 | Version strings only. Builds; not tested on hardware. |
 | Firmware v0.2.3 | 24 Oct 2026 | Transmit timeout, RADIO-position detection, settings clamp. Builds; not tested on hardware. |
@@ -78,3 +79,9 @@ None yet.
 - Read the buzzer's coil resistance from its datasheet before sizing the series resistor (12 Ω, not the 30 Ω assumed earlier).
 - A timeout guard against a wrong switch position still lets the outputs run until it trips. Arm keying outputs only after every input has read idle since power-up.
 - Don't assume a host's USB pull-downs read as a logic low through a pass FET: 14.25–24.8 kΩ against 50–80 kΩ internal pull-ups lands either side of VIL.
+
+### RADIO path (v0.3.0)
+- The v1.0.0 adapter's dah latch looked like RFI (worse at 5 W, rarer at 20 mW, worse warm). A ferrite on the paddle cable did not cure it. Reading the radio's firmware explained it: NR7Y discharges D+/D− for 20 µs, then samples them while they charge through the MCU's internal pull-up, dah first and with no settle delay, and an ambiguous read keeps the last state. Capacitance on the line, a warm (weaker) pull-up and RF all push a released dah into that state.
+- First step on a misbehaving input of another device: read its firmware. RF capacitors, the textbook fix, would have made this one worse.
+- The KI6CR adapter silkscreened "NR7Y USB" has only the two connectors: a useful reference for what the radio expects.
+- A multimeter on its 200 µA range across D− didn't key the radio and read 0.0 µA, while the fuse tested good. Either that range is damaged or the radio reads the pin in a way a meter shunt doesn't disturb; unresolved.
