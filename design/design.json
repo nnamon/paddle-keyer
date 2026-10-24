@@ -120,14 +120,6 @@
    "resistance=\"600\" footprint=\"0603\"",
    "C1002"
   ],
-  "C19": [
-   "capacitor",
-   -3.6,
-   43.9,
-   0,
-   "capacitance=\"100pF\" footprint=\"0402\"",
-   "C1546"
-  ],
   "FB1": [
    "resistor",
    -0.9,
@@ -135,14 +127,6 @@
    0,
    "resistance=\"600\" footprint=\"0603\"",
    "C1002"
-  ],
-  "C18": [
-   "capacitor",
-   1.4,
-   43.9,
-   0,
-   "capacitance=\"100pF\" footprint=\"0402\"",
-   "C1546"
   ],
   "FB3": [
    "resistor",
@@ -528,7 +512,6 @@
   ],
   "TIP_K": [
    "FB1.pin2",
-   "C18.pin1",
    "K1.pin1"
   ],
   "DIT": [
@@ -542,7 +525,6 @@
   ],
   "RING_K": [
    "FB2.pin2",
-   "C19.pin1",
    "K1.pin4"
   ],
   "DAH": [
@@ -623,8 +605,6 @@
    "C_F.pin2",
    "Q_PTT.pin2",
    "SW1.pin2",
-   "C18.pin2",
-   "C19.pin2",
    "R17.pin2"
   ],
   "FISH": [

@@ -38,8 +38,6 @@ GND,C13,2,pin2,simple_capacitor
 GND,C14,2,pin2,simple_capacitor
 GND,C15,2,pin2,simple_capacitor
 GND,C16,2,pin2,simple_capacitor
-GND,C18,2,pin2,simple_capacitor
-GND,C19,2,pin2,simple_capacitor
 GND,C2,2,pin2,simple_capacitor
 GND,C3,2,pin2,simple_capacitor
 GND,C4,2,pin2,simple_capacitor
@@ -93,7 +91,6 @@ QSPI_SS,U2,1,N_CS,W25Q32JVUUIQ
 RING,FB2,1,pin1,simple_resistor
 RING,J2,3,RING,SJ-3524-SMT-TR
 RING,Q4,3,D,2N7002
-RING_K,C19,1,pin1,simple_capacitor
 RING_K,FB2,2,pin2,simple_resistor
 RING_K,K1,4,B_RADIO,MST22D18G2
 SLEEVE,FB3,1,pin1,simple_resistor
@@ -105,7 +102,6 @@ SWDIO,U1,25,SWD,RP2040
 TIP,FB1,1,pin1,simple_resistor
 TIP,J2,2,TIP,SJ-3524-SMT-TR
 TIP,Q3,3,D,2N7002
-TIP_K,C18,1,pin1,simple_capacitor
 TIP_K,FB1,2,pin2,simple_resistor
 TIP_K,K1,1,A_RADIO,MST22D18G2
 TONE,C17,2,pin2,simple_capacitor
