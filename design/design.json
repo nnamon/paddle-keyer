@@ -112,6 +112,46 @@
    "",
    "C8545"
   ],
+  "FB2": [
+   "resistor",
+   -5.8,
+   43.9,
+   0,
+   "resistance=\"600\" footprint=\"0603\"",
+   "C1002"
+  ],
+  "C19": [
+   "capacitor",
+   -3.6,
+   43.9,
+   0,
+   "capacitance=\"100pF\" footprint=\"0402\"",
+   "C1546"
+  ],
+  "FB1": [
+   "resistor",
+   -0.9,
+   43.9,
+   0,
+   "resistance=\"600\" footprint=\"0603\"",
+   "C1002"
+  ],
+  "C18": [
+   "capacitor",
+   1.4,
+   43.9,
+   0,
+   "capacitance=\"100pF\" footprint=\"0402\"",
+   "C1546"
+  ],
+  "FB3": [
+   "resistor",
+   6.1,
+   2.65,
+   90,
+   "resistance=\"600\" footprint=\"0603\"",
+   "C1002"
+  ],
   "R1": [
    "resistor",
    6.1,
@@ -479,8 +519,17 @@
   ],
   "TIP": [
    "J2.pin2",
-   "K1.pin1",
+   "FB1.pin1",
    "Q3.pin3"
+  ],
+  "SLEEVE": [
+   "J2.pin1",
+   "FB3.pin1"
+  ],
+  "TIP_K": [
+   "FB1.pin2",
+   "C18.pin1",
+   "K1.pin1"
   ],
   "DIT": [
    "Q3.pin2",
@@ -488,8 +537,13 @@
   ],
   "RING": [
    "J2.pin3",
-   "K1.pin4",
+   "FB2.pin1",
    "Q4.pin3"
+  ],
+  "RING_K": [
+   "FB2.pin2",
+   "C19.pin1",
+   "K1.pin4"
   ],
   "DAH": [
    "Q4.pin2",
@@ -562,13 +616,15 @@
    "C15.pin2",
    "R1.pin2",
    "R2.pin2",
-   "J2.pin1",
+   "FB3.pin2",
    "Q1.pin2",
    "LED1.pin2",
    "R_B.pin2",
    "C_F.pin2",
    "Q_PTT.pin2",
    "SW1.pin2",
+   "C18.pin2",
+   "C19.pin2",
    "R17.pin2"
   ],
   "FISH": [
