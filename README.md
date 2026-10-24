@@ -1,6 +1,6 @@
 # Paddle keyer
 
-v0.2.3. A 15.0 × 61.7 mm board, 2 layers, 45 parts on the top side only, 25 BOM lines (19 Basic, 6 Extended), JLCPCB Economic assembly. A USB-C socket at one end and a 3.5 mm paddle jack at the other. On a PC it is a VBand keyboard and a Vail MIDI keyer. On a power bank it is a practice oscillator. With the switch on RADIO and a cable to a Quansheng UV-K5/K1, it passes the paddle straight through to the radio, like the [`quansheng-paddle-adapter`](../quansheng-paddle-adapter/).
+v0.3.0. A 15.0 × 61.7 mm board, 2 layers, 50 parts on the top side only, 27 BOM lines (21 Basic, 6 Extended), JLCPCB Economic assembly. A USB-C socket at one end and a 3.5 mm paddle jack at the other. On a PC it is a VBand keyboard and a Vail MIDI keyer. On a power bank it is a practice oscillator. With the switch on RADIO and a cable to a Quansheng UV-K5/K1, it passes the paddle through to the radio with no power, like the [`quansheng-paddle-adapter`](../quansheng-paddle-adapter/), through an RF filter.
 
 Status: designed, checked and through the Gate 2 review (24 Oct 2026), **not ordered**. Firmware v0.2.4 is in [`firmware/`](firmware/).
 
@@ -11,8 +11,9 @@ Status: designed, checked and through the Gate 2 review (24 Oct 2026), **not ord
 1. **PC:** the paddle works with VBand (Left Ctrl = dit, Right Ctrl = dah) and Vail (USB MIDI), with buzzer sidetone and a settings page.
 2. **Power bank:** a practice oscillator with a built-in iambic keyer and the buzzer.
 3. **Quansheng radio (C-to-C data cable):** the paddle's tip and ring reach the radio's USB D+ and D− with no power, as on the v1.0.0 adapter. The radio gives no 5 V on its USB-C port (tested with a phone and a USB power meter as sinks).
-4. **Optional MCW out:** a mic-level tone and a PTT switch on bottom pads, for an FM radio's mic input. Off by default.
-5. **JLCPCB Economic assembly,** all parts on the top, no hand-soldered parts needed for 1–3.
+4. **RADIO path tolerates the radio's own transmission.** The v1.0.0 adapter latches the radio's dah input at 5 W (see its `NOTES.md`). On the RADIO lines: series ferrite beads on tip, ring and sleeve, 100 pF C0G to GND on the switch side, and no part that leaks more than nanoamps (no ESD diodes), because the radio's paddle inputs look weakly pulled up.
+5. **Optional MCW out:** a mic-level tone and a PTT switch on bottom pads, for an FM radio's mic input. Off by default.
+6. **JLCPCB Economic assembly,** all parts on the top, no hand-soldered parts needed for 1–4.
 
 Acceptance tests (run at bring-up):
 
@@ -23,6 +24,7 @@ Acceptance tests (run at bring-up):
 | 3 | Power bank (switch on PC): iambic keying in the buzzer | Clean dits and dahs |
 | 4 | Quansheng with NR7Y CW firmware (switch on RADIO): radio keys from the paddle | Radio sends CW |
 | 5 | Config page: change speed, save, unplug, replug | Setting kept |
+| 6 | Quansheng at 5 W, NR7Y iambic A, ~18 WPM (switch on RADIO): tap dah, release, hold dit; 50 tries, radio warm | No dah/dit loop. Record the count against the v1.0.0 adapter on the same radio and cables. |
 
 ## Circuit
 
@@ -30,6 +32,7 @@ Acceptance tests (run at bring-up):
 |---|---|---|
 | USB-C socket | J1, R1/R2 5.1 k | The CC pull-downs make a C-to-C cable deliver 5 V. Both D+ pads and both D− pads are bridged, so the cable goes in either way up. |
 | Mode select | K1 SHOU HAN MST22D18G2 DPDT slide switch | See "RADIO/PC switch". |
+| RF filter (RADIO path) | FB1/FB2 in tip/ring, FB3 in the sleeve: Sunlord GZ1608D601TF 0603 beads (600 Ω at 100 MHz, about 690 Ω at 145 MHz and 330 Ω at 435 MHz, 0.45 Ω DC); C18/C19 100 pF C0G 50 V from the switch side of FB1/FB2 to GND | See "RF filter". |
 | Paddle isolation | Q3/Q4 2N7002 (gates on 3V3) | Powered: they pass a closed contact to GP0/GP1, which have internal pull-ups. Unpowered: they disconnect the MCU, so the radio's pull-ups don't see an unpowered RP2040's protection diodes as a stuck key. |
 | MCU | U1 RP2040, U2 W25Q32 4 MB flash, Y1 12 MHz YXC X322512MSB4SI (CL 20 pF, ESR ≤ 80 Ω) + C14/C15 33 pF + R5 1 k | Minimum design from the RP2040 hardware guide, except the crystal: the guide's ABM8-272-T3 (CL 10 pF, ESR 50 Ω) is not a Basic part, and this one gives the oscillator less gain margin. The Arduino-Pico core builds with `PICO_XOSC_STARTUP_DELAY_MULTIPLIER=64`, the guide's mitigation; bring-up step 4 tests start-up. RUN uses its internal pull-up, as on the Raspberry Pi Pico. |
 | Power | U3 XC6206 3.3 V (pad 3 VIN, pad 2 VOUT, per the Torex datasheet), C2 4.7 µF, C3 10 µF | |
@@ -49,13 +52,23 @@ K1 is a SHOU HAN MST22D18G2 DPDT slide switch (C431544, Economic-eligible, Exten
 | Switch | USB D+/D− go to | Use for |
 |---|---|---|
 | PC | R3/R4 22 Ω → RP2040 USB | PC (VBand, Vail, config page) and USB power banks |
-| RADIO | Paddle tip and ring, fully passive | Quansheng radio |
+| RADIO | Paddle tip and ring through FB1/FB2, fully passive | Quansheng radio |
 
 - It replaces the 5 V relay of v0.2.1a, which picked the mode from USB power. That relay stops passthrough in two cases the switch does not have: placed 180° its polarised coil never pulls in, and a radio or cable that supplies 5 V pulls it in and cuts the paddle off from the radio.
 - **Use PC on a power bank.** In RADIO the bank's D+/D− sit on the paddle lines; some banks short or bias them to signal their charge mode.
 - **Wrong position, RADIO on a PC or power bank:** the RP2040 runs from the 5 V but gets no USB data, and the host's D+/D− pull-downs (14.25–24.8 kΩ in the USB spec) sit on the paddle lines. Against the RP2040's 50–80 kΩ pull-ups that gives 0.5–1.1 V at the inputs, either side of the 0.8 V low threshold, so depending on the host the paddles read open or held. Read open: nothing keys. Read held: from firmware 0.2.4 nothing keys either, because no output (keys, MIDI, buzzer, PTT) arms until both paddle inputs have read open for 200 ms after power-up; the LED blinks instead. If the lines start open and later read held, the 5 s both-paddles guard silences the buzzer and PTT. Nothing is damaged.
 - **Wrong position, PC on the radio:** the paddle is disconnected from the radio, so nothing keys. The radio's D+/D− see the unpowered RP2040 through R3/R4 (µA-level at most).
 - No JLCPCB slide or DIP switch is Basic (checked on the parts API, 22 Oct 2026). The MS-22D28 (C963205) was rejected as Standard-assembly only.
+
+### RF filter
+
+Added in v0.3.0 after the v1.0.0 adapter's dah latch (adapter `NOTES.md`): on the Quansheng at 5 W, tapping dah then holding dit makes the radio alternate dah and dit for as long as dit is held. It is rarer at 20 mW and worse with the radio warm.
+
+- **Beads on all three paddle conductors.** FB1 (tip) and FB2 (ring) sit between the jack and K1's RADIO throws; FB3 sits between the jack sleeve and GND. With all three behind about 700 Ω at 145 MHz, the paddle cable is cut off from the board at RF, common-mode as well as differential. Keying is DC; each bead adds 0.45 Ω.
+- **100 pF C0G on the switch side** (C18 on TIP_K, C19 on RING_K) to GND, so RF picked up by the paddle cable meets an L-section. Gate 1's estimate: 31 dB at 145 MHz and 52 dB at 435 MHz into 50 Ω, with a worst case near 0 dB if the radio cable happens to resonate with the capacitor at 145 MHz.
+- **What it can't do:** RF picked up by the USB-C cable itself reaches the radio directly. The adapter already had 1 nF and an ESD diode per line at the radio's port and still latched, so a shunt at the radio does not cure it on its own. A clip-on ferrite on the adapter's paddle cable did not cure it either (24 Oct 2026, one cheap ferrite).
+- **Leakage.** The radio's dah input reads 2.3 V idle on a meter and an extender on its USB-C port causes a dah loop, which suggests a weak pull-up (hundreds of kΩ or more; not yet measured). On such a line, microamps of diode leakage or RF rectified in a diode read as a held key, and diode leakage rises steeply with temperature. So nothing on TIP_K, RING_K, TIP or RING may leak: the parts there are the beads, the C0G capacitors and the Q3/Q4 2N7002 drains (switched off, nanoamps at 2–3 V). No ESD diodes.
+- **PC mode** does not pass through FB1/FB2 or C18/C19: USB runs from K1's commons through pads 3/6 to R3/R4. The extra 100 pF on TIP and RING slows paddle release at GP0/GP1 to about 20 µs.
 
 ### Bottom pads
 
@@ -87,7 +100,7 @@ Assembled by JLCPCB (all Basic parts), off by default. Turn it on and pick a bui
 ### Back art and markings
 
 - **Back:** the band photo as an Atkinson dither in the bottom silkscreen (0.15 mm dots), the fish (touch key) and flower (ground) in exposed copper, "9V1NE" and "cwfren" at the USB-C end with "9V1NE" and "BLUSH" in Morse between them, and "MCW" beside the MCW pads.
-- **Top:** 9V1NE, `v0.2.3` and "CW NR7Y" at the USB-C end; PC and RADIO beside the switch; "Designed in Singapore" (0.5 mm) along the edge, centred on C4, C5 and C6; BOOT, T=DIT and R=DAH at the jack; pin-1 dots at U1 and U2.
+- **Top:** 9V1NE, `v0.3.0` and "CW NR7Y" at the USB-C end; PC and RADIO beside the switch; "Designed in Singapore" (0.5 mm) along the edge, centred on C4, C5 and C6; BOOT at the jack and T=DIT, R=DAH together in the jack-end corner; pin-1 dots at U1 and U2.
 - **Hidden under parts:** "9V1NE" and "73" in Morse under the jack, a fish under the buzzer, and "HI" under the BOOT button.
 
 ## Files
@@ -216,10 +229,12 @@ An outside reviewer audited the v0.2.3 package (source, footprints, firmware, ar
 - The fish touch key threshold works through HASL and a dry finger.
 - The MCW level suits the target radio.
 - The USB-C plug's overmould clears the switch knob.
+- The RF filter reduces or removes the dah latch (acceptance test 6). Its cause is not proven: RF on the paddle cable, RF on the USB-C cable, leakage on a weakly pulled-up input, or the radio's firmware are all open.
 
 ## Bring-up
 
 1. **Switch sides,** before plugging into anything. With no cable, set the switch to RADIO and measure: K1 pad 2 to pad 1 (D+ to tip) and pad 5 to pad 4 (D− to ring) read 0 Ω. If they read open and pads 2–3 / 5–6 read 0 Ω instead, the labels are swapped: record it in the errata and use the switch the other way.
+   **Filter parts:** jack tip to K1 pad 1, ring to pad 4 and sleeve to GND each read under 1 Ω (FB1, FB2, FB3 fitted; open = missing bead). TIP_K and RING_K to GND read open on the Ω range (a short = cracked C18/C19) and about 100 pF on a capacitance range.
 2. Before power: acceptance test 1, and VBUS to GND > 1 kΩ, 3V3 to GND > 1 kΩ.
 3. First power from a current-limited 5 V supply at 200 mA, switch on PC. Idle current about 25–40 mA. 3V3 = 3.3 V ± 3 %.
 4. **Crystal start-up.** Flash the firmware. Power-cycle 20 times from the PC and check it enumerates every time; repeat with the board cold (from a fridge) and warm (about 50 °C). Any failure: see the crystal waiver.
