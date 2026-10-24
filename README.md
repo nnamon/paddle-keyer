@@ -133,7 +133,7 @@ Assembled by JLCPCB (all Basic parts), off by default. Turn it on and pick a bui
 
 ## Ordering from JLCPCB
 
-1. Upload `order/paddle-keyer_v0.3.0_gerbers.zip`. 2 layers, 1.6 mm, HASL, green, tented vias. Everything else default.
+1. Upload `order/paddle-keyer_v0.3.0_gerbers.zip`. 2 layers, 1.6 mm, HASL, green, tented vias, standard (ink-jet) silkscreen. Everything else default. High-precision silkscreen isn't needed: on the v1.0.0 adapter, ink-jet printed separate dots from 0.12 mm, and this board's finest silk is the photo's 0.15 mm dots and 0.5–0.6 mm text (adapter `NOTES.md`, silkscreen resolution).
 2. PCB Assembly: **Economic, top side**. Upload `order/paddle-keyer_v0.3.0_BOM.csv` and `order/paddle-keyer_v0.3.0_CPL.csv`.
 3. Re-check stock at order time. Thinnest on 24 Oct 2026: J2 jack 895, BZ1 buzzer 1,469, U2 flash 2,256. K1 switch 41,090.
 4. Keep **parts-placement confirmation** on and check in the preview:
