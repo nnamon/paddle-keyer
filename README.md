@@ -1,8 +1,8 @@
 # Paddle keyer
 
-v0.3.0. A 15.0 × 61.7 mm board, 2 layers, 48 parts on the top side only, 26 BOM lines (20 Basic, 6 Extended), JLCPCB Economic assembly. A USB-C socket at one end and a 3.5 mm paddle jack at the other. On a PC it is a VBand keyboard and a Vail MIDI keyer. On a power bank it is a practice oscillator. With the switch on RADIO and a cable to a Quansheng UV-K5/K1, it passes the paddle through to the radio with no power, like the [`quansheng-paddle-adapter`](../quansheng-paddle-adapter/), through ferrite beads.
+v1.0.0. A 15.0 × 61.7 mm board, 2 layers, 48 parts on the top side only, 26 BOM lines (20 Basic, 6 Extended), JLCPCB Economic assembly. A USB-C socket at one end and a 3.5 mm paddle jack at the other. On a PC it is a VBand keyboard and a Vail MIDI keyer. On a power bank it is a practice oscillator. With the switch on RADIO and a cable to a Quansheng UV-K5/K1, it passes the paddle through to the radio with no power, like the [`quansheng-paddle-adapter`](../quansheng-paddle-adapter/), through ferrite beads.
 
-Status: v0.3.0 designed, checked and through Gate 1 and Gate 2 (24 Oct 2026), **not ordered**. Firmware v0.2.5 is in [`firmware/`](firmware/).
+Status: v1.0.0, the first spin, released for ordering at JLCPCB on 25 Oct 2026 after Gate 1, Gate 2 and a final review. It is v0.3.0 with the version text changed. Firmware v1.0.0 is in [`firmware/`](firmware/).
 
 ![Both sides, rendered from the Gerbers](renders/both_sides_from_gerbers.png)
 
@@ -114,36 +114,36 @@ Assembled by JLCPCB (all Basic parts), off by default. Turn it on and pick a bui
 ### Back art and markings
 
 - **Back:** the band photo as an Atkinson dither in the bottom silkscreen (0.15 mm dots), the fish (touch key) and flower (ground) in exposed copper, "9V1NE" and "cwfren" at the USB-C end with "9V1NE" and "BLUSH" in Morse between them, and "MCW" beside the MCW pads.
-- **Top:** 9V1NE, `v0.3.0` and "CW NR7Y" at the USB-C end; PC and RADIO beside the switch; "Designed in Singapore" (0.5 mm) along the edge, centred on C4, C5 and C6; BOOT at the jack and T=DIT, R=DAH together in the jack-end corner; pin-1 dots at U1 and U2.
+- **Top:** 9V1NE, `v1.0.0` and "CW NR7Y" at the USB-C end; PC and RADIO beside the switch; "Designed in Singapore" (0.5 mm) along the edge, centred on C4, C5 and C6; BOOT at the jack and T=DIT, R=DAH together in the jack-end corner; pin-1 dots at U1 and U2.
 - **Hidden under parts:** "9V1NE" and "73" in Morse under the jack, a fish under the buzzer, and "HI" under the BOOT button.
 
 ## Files
 
 | Path | What |
 |---|---|
-| `order/paddle-keyer_v0.3.0_gerbers.zip` | Upload to JLCPCB |
-| `order/paddle-keyer_v0.3.0_BOM.csv`, `order/paddle-keyer_v0.3.0_CPL.csv` | Assembly files, top side |
-| `docs/paddle-keyer_v0.3.0_schematic.pdf` | Schematic |
-| `docs/paddle-keyer_v0.3.0_assembly.pdf` | Top and bottom drawings with designators, pad-1 marks and the placement table |
-| `docs/paddle-keyer_v0.3.0_BOM_full.csv` | Manufacturer, MPN, LCSC, Basic/Extended, Economic eligibility and stock per line |
+| `order/paddle-keyer_v1.0.0_gerbers.zip` | Upload to JLCPCB |
+| `order/paddle-keyer_v1.0.0_BOM.csv`, `order/paddle-keyer_v1.0.0_CPL.csv` | Assembly files, top side |
+| `docs/paddle-keyer_v1.0.0_schematic.pdf` | Schematic |
+| `docs/paddle-keyer_v1.0.0_assembly.pdf` | Top and bottom drawings with designators, pad-1 marks and the placement table |
+| `docs/paddle-keyer_v1.0.0_BOM_full.csv` | Manufacturer, MPN, LCSC, Basic/Extended, Economic eligibility and stock per line |
 | `renders/` | Both sides rendered from the Gerbers; block diagram |
 | `source/` | Readable tscircuit source, pad-level netlist, KiCad schematic (see `source/README.md`) |
 | `design/` | Scripts that regenerate the order files, the art, and the checks with their results (see `design/README.md`) |
-| `firmware/` | Firmware v0.2.5 and the settings page |
+| `firmware/` | Firmware v1.0.0 and the settings page |
 
 ## Ordering from JLCPCB
 
-1. Upload `order/paddle-keyer_v0.3.0_gerbers.zip`. 2 layers, 1.6 mm, HASL, green, tented vias, standard (ink-jet) silkscreen. Everything else default. High-precision silkscreen isn't needed: on the v1.0.0 adapter, ink-jet printed separate dots from 0.12 mm, and this board's finest silk is the photo's 0.15 mm dots and 0.5–0.6 mm text (adapter `NOTES.md`, silkscreen resolution).
-2. PCB Assembly: **Economic, top side**. Upload `order/paddle-keyer_v0.3.0_BOM.csv` and `order/paddle-keyer_v0.3.0_CPL.csv`.
-3. Re-check stock at order time. Thinnest on 24 Oct 2026: J2 jack 895, BZ1 buzzer 1,469, U2 flash 2,256. K1 switch 41,090.
-4. Keep **parts-placement confirmation** on and check in the preview:
-   - K1 switch: pad 1 (tip, RADIO side) towards the RADIO label. The part is symmetric in shape, so a 180° turn would swap RADIO and PC.
+1. Upload `order/paddle-keyer_v1.0.0_gerbers.zip` on its own. JLCPCB should detect 2 layers and 15.0 × 61.7 mm. Settings: FR-4, 1.6 mm, 5 pcs, single PCB, HASL, green, tented vias, standard (ink-jet) silkscreen, **Remove Mark**. Everything else default. High-precision silkscreen isn't needed: on the v1.0.0 adapter, ink-jet printed separate dots from 0.12 mm, and this board's finest silk is the photo's 0.15 mm dots and 0.5–0.6 mm text (adapter `NOTES.md`, silkscreen resolution).
+2. PCB remark: "The fish and flower on the bottom are intentional exposed copper (mask openings), and the bottom silkscreen photo is intentional artwork; please keep as designed. Please do not add tooling holes, order numbers or marks inside the board outline."
+3. PCB Assembly: **Economic, top side**, 5 boards. Upload `order/paddle-keyer_v1.0.0_BOM.csv` and `order/paddle-keyer_v1.0.0_CPL.csv`. Assembly remark: "Top-side assembly only. K1 slide switch: pin 1 on the side marked RADIO. FB1–FB3 are ferrite beads. J2 (audio jack) overhangs the board end by 2.5 mm and J1's front sits about 0.2 mm past the other end, both by design. If edge rails are needed, please add them outside the board outline; no tooling holes or marks inside it."
+4. Re-check stock at order time. Thinnest on 25 Oct 2026: J2 jack 895, BZ1 buzzer 1,469, U2 flash 2,256. K1 switch 41,085.
+5. Keep **parts-placement confirmation** on and check in the preview:
+   - K1 switch: pad 1 (tip) on the RADIO-label side. K1 is symmetric, so a 180° turn would still work electrically; which slider position is RADIO is set by the part itself and measured at bring-up step 1.
    - BZ1 pad 1 = +; D1 pad 1 = cathode; LED1 pad 1 = anode.
    - FB1–FB3 are ferrite beads (C1002), not resistors; they have no polarity.
    - J1 opening at the board edge.
-5. The CPL rotations were solved against JLCPCB's own footprints (`design/checks/results/cpl.txt`). Don't use tscircuit's pick-and-place file.
-
-Remarks to paste: "Top-side assembly only. The fish and flower on the bottom are intentional exposed copper (mask openings). K1 slide switch: pin 1 on the side marked RADIO. J2 (audio jack) overhangs the board end by 2.5 mm by design; J1's front sits about 0.2 mm past the other end by design."
+6. The CPL rotations were solved against JLCPCB's own footprints (`design/checks/results/cpl.txt`). Don't use tscircuit's pick-and-place file.
+7. Record the order (date, options) in `NOTES.md`.
 
 ## Fabrication notes
 
@@ -157,7 +157,7 @@ FR-4 TG135, 2 layers, 1.6 mm, 1 oz outer copper, HASL, green mask, white silkscr
 
 ## First use
 
-1. Set the switch to PC and plug into a PC. A blank RP2040 shows up as the **RPI-RP2** drive. Drag `firmware/paddle-keyer_fw_v0.2.5.uf2` onto it.
+1. Set the switch to PC and plug into a PC. A blank RP2040 shows up as the **RPI-RP2** drive. Drag `firmware/paddle-keyer_fw_v1.0.0.uf2` onto it.
 2. It comes back as keyboard + MIDI + serial. Open `firmware/config.html` in Chrome or Edge and click **Connect**.
 3. Set the keyer, the standalone keyer, speed, swap, output, keys, sidetone, MCW and touch key, then **Save to keyer**.
 4. To update later: **Update firmware…** on the page, or hold BOOT while plugging in.
@@ -168,7 +168,7 @@ Cables: a stereo TRS plug for the paddle (a mono plug grounds the ring, which re
 
 ## Verification
 
-Record for v0.3.0, 24 Oct 2026. Results files are in `design/checks/results/`.
+Record for v1.0.0, 25 Oct 2026, re-run on the v1.0.0 order files. Results files are in `design/checks/results/`. v1.0.0 differs from v0.3.0 only in the top silkscreen version text (and every file's creation timestamp); BOM and CPL are identical.
 
 | Check | Result |
 |---|---|
@@ -176,7 +176,7 @@ Record for v0.3.0, 24 Oct 2026. Results files are in `design/checks/results/`.
 | Gerber connectivity (`conn.py`, `gerber_netcheck2.py`) | 45 nets, each one copper group; no opens, shorts or floating copper. PASS. |
 | Clearances (`clear.py`) | Copper gaps ≥0.150 mm, copper to edge ≥0.40 mm, no thin necks. Holes of different nets ≥0.563 mm (rule 0.50 mm, project target 0.56 mm). |
 | Mask and paste (`mask.py`) | Only intended openings (fish, flower, bottom pads). One DIT via sits 0.13 mm from Q3 pad 2, its own net; tented. RP2040 exposed pad 4 paste windows, 65 %. |
-| Mask dams | Every dam between pads of different nets ≥ 0.20 mm (JLCPCB green: 0.2 mm). The tightest are the 0.4 mm-pitch IC and USB-C pins, set by their footprints. |
+| Mask dams | Every dam between pads of different nets ≥ 0.20 mm (JLCPCB green: 0.2 mm), except 0.1998 mm between the 0.4 mm-pitch RP2040 and USB-C pins, set by JLCPCB's own footprints. |
 | CPL vs footprints (`cpl.py`) | Every pad lands on its board pad; polarised parts and K1 0.000 mm; FB1–FB3 (JLCPCB's L0603 footprint) within 0.125 mm, like the other passives. |
 | 3D bodies (`bodies3d.py`) | 48 bodies, all ≥0.35 mm apart, none over another part's pads. |
 | Source vs routed design (`source/compare_netlist.py`) | 45 nets, IDENTICAL. |
@@ -186,6 +186,21 @@ Record for v0.3.0, 24 Oct 2026. Results files are in `design/checks/results/`.
 
 - **Changes since v0.2.3:** FB1/FB2 beads between the jack and K1's RADIO throws, FB3 in the jack sleeve; re-routed (run `t1`), pours and art area recomputed; C10 moved 0.1 mm so its mask dam to C11 is 0.25 mm (Gate 2); T=DIT and R=DAH moved together into the jack-end corner (FB3 took R=DAH's spot); the version label moved 0.5 mm to clear FB2. Placed automatically around the new copper: the flower's mask opening (5.6 mm wide, 14.5 mm², was 5.3 mm and 13.2 mm²), the hidden fish under BZ1 (0.35 mm), the Morse under J2 (0.3 mm) and a few small top marks. BOM and CPL differ only by the FB1–FB3 line and placements and C10's position.
 - **Since v0.0.2:** the relay became a slide switch, D2 was removed, and the board was re-routed with "no via" zones under every label and pin-1 dot. The flower on the back is 5.1 mm across (6.5 mm before).
+
+### Final review of v1.0.0, 25 Oct 2026
+
+A fresh reviewer with its own scripts checked the order files end to end before ordering: checksums, connectivity from the Gerbers (45 nets, 0 opens, 0 shorts), DFM, every CPL placement against JLCPCB's live footprints, all 26 BOM lines against the parts API, the circuit against datasheets, the firmware against the netlist, and the difference from v0.3.0 (top silkscreen version text only). Verdict: send the order files as they are.
+
+| # | Severity | Finding | Closed by |
+|---|---|---|---|
+| V1 | SHOULD-FIX | Ordering steps didn't select Remove Mark or carry the no-marks remark | Steps 1–3 rewritten: Remove Mark, a PCB remark and an assembly remark |
+| V2 | SHOULD-FIX | No v1.0.0 lines in `TAGS.tsv` | Added |
+| V3 | NOTE | "A 180° turn would swap RADIO and PC" is wrong: K1 is symmetric | Step 5 corrected |
+| V4 | NOTE | Every file's timestamp changed, not only the drill files' | Verification corrected |
+| V5 | NOTE | Tightest mask dams 0.1998 mm (fine-pitch footprints) | Verification corrected |
+| V6 | NOTE | EasyEDA's XC6206 symbol names pins 2/3 the other way; the board follows Torex's SOT-23 table | No change; JLCPCB places by pad |
+| V7 | NOTE | J2 peg hole 0.285 mm from SWCLK copper on the bottom | Accepted |
+| V8 | NOTE | Buzzer peak about 156 mA against 100 mA rated (about 40 mA average at the 25 % duty cap) | Bring-up step 5 checks it for heat |
 
 ### Gate 2 review of v0.3.0, 24 Oct 2026
 
@@ -291,7 +306,7 @@ An outside reviewer audited the v0.2.3 package (source, footprints, firmware, ar
 2. Before power: acceptance test 1, and VBUS to GND > 1 kΩ, 3V3 to GND > 1 kΩ.
 3. First power from a current-limited 5 V supply at 200 mA, switch on PC. Idle current about 25–40 mA. 3V3 = 3.3 V ± 3 %.
 4. **Crystal start-up.** Flash the firmware. Power-cycle 20 times from the PC and check it enumerates every time; repeat with the board cold (from a fridge) and warm (about 50 °C). Any failure: see the crystal waiver.
-5. Run acceptance tests 2 to 5. Check the buzzer is loud enough at 650 Hz and at 1500 Hz.
+5. Run acceptance tests 2 to 5. Check the buzzer is loud enough at 650 Hz and at 1500 Hz, and that it and R11/R14 are only warm after a minute of continuous sidetone at full volume.
 6. **Misuse.** Switch on RADIO, plug into a PC: no sound and no PTT at any time, LED blinking if the paddles read held. Set MCW on, hold a straight key 60 s: PTT drops.
 7. Record results and any errata in `NOTES.md` and below.
 

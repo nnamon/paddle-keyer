@@ -1,4 +1,4 @@
-# Electrical source for paddle keyer v0.3.0
+# Electrical source for paddle keyer v1.0.0
 
 This folder is for checking the circuit. The ordered board is in `../order/`. The copper was routed outside tscircuit,
 so the Gerbers are the record of the copper. The source here carries the parts, placement and connectivity.
