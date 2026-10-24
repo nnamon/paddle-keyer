@@ -10,17 +10,21 @@
 | v0.2.2 | 24 Oct 2026 | v0.2.1b chosen as the board to take forward, with "Designed in Singapore" added to the top silkscreen. Checks PASS. Needs a Gate 2 review. Not ordered. |
 | **v0.2.3** | 24 Oct 2026 | Gate 2 review (two independent reviewers): no BLOCKER; 9 SHOULD-FIX and 13 NOTEs closed (README). Second GND via at the RP2040 pad, BZ_GATE via moved. Not ordered. |
 | **v0.3.0** | 24 Oct 2026 | Beads on the RADIO path (tip, ring, sleeve), no capacitors there; re-routed. Gate 1 and Gate 2 passed (no BLOCKER; findings closed in the README), checks PASS. Not ordered. |
+| **v1.0.0** | 25 Oct 2026 | v0.3.0 with the version text changed; first spin, released for ordering. Order record below once placed. |
 | Firmware v0.2.1 | 23 Oct 2026 | Builds; not tested on hardware. |
 | Firmware v0.2.2 | 24 Oct 2026 | Version strings only. Builds; not tested on hardware. |
 | Firmware v0.2.3 | 24 Oct 2026 | Transmit timeout, RADIO-position detection, settings clamp. Builds; not tested on hardware. |
 | Firmware v0.2.4 | 24 Oct 2026 | Outputs arm only after the paddle inputs read open (second review). Builds; not tested on hardware. |
 | Firmware v0.2.5 | 24 Oct 2026 | Version strings for board v0.3.0. Builds; not tested on hardware. |
+| Firmware v1.0.0 | 25 Oct 2026 | Version strings for board v1.0.0. Builds; not tested on hardware. |
 
 The keyer is pre-production (MAJOR 0). The relay board v0.2.1a was dropped on 24 Oct 2026: the switch removes the risks of a relay placed 180° (its coil has a polarity) and of a radio or cable that supplies 5 V. Its files are in git history at commit `4f3f602` (`paddle-keyer/A_relay/`).
 
 ## Orders
 
-None yet.
+| Version | Placed | Received | Options |
+|---|---|---|---|
+| v1.0.0 | (to fill in) | | 2 layers, 1.6 mm, HASL, green, standard (ink-jet) silkscreen, tented vias; Economic assembly, top side |
 
 ## Bring-up logs
 

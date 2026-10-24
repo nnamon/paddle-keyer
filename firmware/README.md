@@ -1,10 +1,10 @@
-# Paddle keyer firmware v0.2.5
+# Paddle keyer firmware v1.0.0
 
-For board v0.3.0; also runs on v0.2.2 and v0.2.3 (same GPIOs). The firmware never sees the RADIO/PC switch; it runs whenever the board has 5 V.
+For board v1.0.0; also runs on v0.2.2 to v0.3.0 (same GPIOs). Its major version follows the board spin. The firmware never sees the RADIO/PC switch; it runs whenever the board has 5 V.
 
 | File | What it is |
 |---|---|
-| `paddle-keyer_fw_v0.2.5.uf2` | Build of `keyer/keyer.ino`. Drag it onto the RPI-RP2 drive. |
+| `paddle-keyer_fw_v1.0.0.uf2` | Build of `keyer/keyer.ino`. Drag it onto the RPI-RP2 drive. |
 | `keyer/keyer.ino` | Source. USB keyboard (VBand), USB MIDI (Vail), serial settings, built-in iambic A/B keyer, buzzer sidetone, MCW tone and PTT, fish touch key. |
 | `config.html` | Settings page. Open it in Chrome or Edge (Web Serial) with the keyer plugged in. |
 
@@ -13,13 +13,13 @@ For board v0.3.0; also runs on v0.2.2 and v0.2.3 (same GPIOs). The firmware neve
 - arduino-cli 1.1.1, Arduino-Pico core (earlephilhower) 6.3.0, Adafruit TinyUSB stack (bundled with the core).
 - FQBN: `rp2040:rp2040:generic:flash=4194304_3145728,boot2=boot2_w25q080_2_padded_checksum,usbstack=tinyusb,freq=133`
 - `arduino-cli compile --fqbn <FQBN> --output-dir out keyer`, then rename `out/keyer.ino.uf2`.
-- The build is reproducible: rebuilt twice on 24 Oct 2026, the UF2 matched byte for byte
-  (SHA-256 `36c1e5daf49ab0abaf897470fee89a6e186602e49bdfe694e5cfeb242a2ca05b`). It uses 89,092 bytes of flash.
+- The build is reproducible: rebuilt twice on 25 Oct 2026, the UF2 matched byte for byte
+  (SHA-256 `604cb1a3b20b9cb7af691ccc87333498901f8c5497f37a827a823118932b88ad`). It uses 89,092 bytes of flash.
 
 ## Versions
 
-- The serial `get` reply reports `"fw":"0.2.5","hw":"0.3.0"`. The USB product string is "Paddle keyer v0.3.0 fw 0.2.5".
-- Not yet tested on hardware. Recorded as `paddle-keyer-fw-v0.2.5` in `TAGS.tsv`.
+- The serial `get` reply reports `"fw":"1.0.0","hw":"1.0.0"`. The USB product string is "Paddle keyer v1.0.0 fw 1.0.0".
+- Same code as v0.2.5 apart from the version strings. Not yet tested on hardware. Recorded as `paddle-keyer-fw-v1.0.0` in `TAGS.tsv`.
 
 ## Defaults
 

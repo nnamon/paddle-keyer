@@ -1,5 +1,14 @@
 # Paddle keyer changelog
 
+## v1.0.0, 25 Oct 2026 (first spin, released for ordering)
+
+- v0.3.0 renumbered as the first fabrication spin: top silkscreen `v0.3.0` → `v1.0.0`, order files renamed. Copper, mask, paste, drills, bottom silkscreen, BOM and CPL unchanged.
+- Ordered with standard (ink-jet) silkscreen; the adapter's resolution test showed it is enough.
+- Final independent review before ordering (README).
+
+Firmware v1.0.0:
+- v0.2.5 with version strings only: `"fw":"1.0.0","hw":"1.0.0"`, USB product "Paddle keyer v1.0.0 fw 1.0.0". Major version follows the board spin.
+
 ## v0.3.0, 24 Oct 2026
 
 - FB1/FB2 ferrite beads (Sunlord GZ1608D601TF, C1002, Basic) between the jack and K1's RADIO throws, and FB3 in the jack sleeve. Reason: the v1.0.0 adapter latches the radio's dah input at 5 W; beads cut the paddle cable off from the board at RF without adding capacitance.

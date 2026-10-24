@@ -1,5 +1,5 @@
 /**
- * 9V1NE paddle keyer v0.3.0, readable tscircuit source.
+ * 9V1NE paddle keyer v1.0.0, readable tscircuit source.
  *
  * RP2040 USB keyer for a morse paddle: VBand (USB keyboard, L/R Ctrl) and Vail (USB MIDI),
  * buzzer sidetone, standalone iambic practice oscillator on a USB power bank, optional MCW tone + PTT out.

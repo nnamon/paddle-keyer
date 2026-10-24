@@ -1,8 +1,8 @@
 # Paddle keyer
 
-v0.3.0. A 15.0 × 61.7 mm board, 2 layers, 48 parts on the top side only, 26 BOM lines (20 Basic, 6 Extended), JLCPCB Economic assembly. A USB-C socket at one end and a 3.5 mm paddle jack at the other. On a PC it is a VBand keyboard and a Vail MIDI keyer. On a power bank it is a practice oscillator. With the switch on RADIO and a cable to a Quansheng UV-K5/K1, it passes the paddle through to the radio with no power, like the [`quansheng-paddle-adapter`](../quansheng-paddle-adapter/), through ferrite beads.
+v1.0.0. A 15.0 × 61.7 mm board, 2 layers, 48 parts on the top side only, 26 BOM lines (20 Basic, 6 Extended), JLCPCB Economic assembly. A USB-C socket at one end and a 3.5 mm paddle jack at the other. On a PC it is a VBand keyboard and a Vail MIDI keyer. On a power bank it is a practice oscillator. With the switch on RADIO and a cable to a Quansheng UV-K5/K1, it passes the paddle through to the radio with no power, like the [`quansheng-paddle-adapter`](../quansheng-paddle-adapter/), through ferrite beads.
 
-Status: v0.3.0 designed, checked and through Gate 1 and Gate 2 (24 Oct 2026), **not ordered**. Firmware v0.2.5 is in [`firmware/`](firmware/).
+Status: v1.0.0, the first spin, released for ordering at JLCPCB on 25 Oct 2026 after Gate 1, Gate 2 and a final review. It is v0.3.0 with the version text changed. Firmware v1.0.0 is in [`firmware/`](firmware/).
 
 ![Both sides, rendered from the Gerbers](renders/both_sides_from_gerbers.png)
 
@@ -114,27 +114,27 @@ Assembled by JLCPCB (all Basic parts), off by default. Turn it on and pick a bui
 ### Back art and markings
 
 - **Back:** the band photo as an Atkinson dither in the bottom silkscreen (0.15 mm dots), the fish (touch key) and flower (ground) in exposed copper, "9V1NE" and "cwfren" at the USB-C end with "9V1NE" and "BLUSH" in Morse between them, and "MCW" beside the MCW pads.
-- **Top:** 9V1NE, `v0.3.0` and "CW NR7Y" at the USB-C end; PC and RADIO beside the switch; "Designed in Singapore" (0.5 mm) along the edge, centred on C4, C5 and C6; BOOT at the jack and T=DIT, R=DAH together in the jack-end corner; pin-1 dots at U1 and U2.
+- **Top:** 9V1NE, `v1.0.0` and "CW NR7Y" at the USB-C end; PC and RADIO beside the switch; "Designed in Singapore" (0.5 mm) along the edge, centred on C4, C5 and C6; BOOT at the jack and T=DIT, R=DAH together in the jack-end corner; pin-1 dots at U1 and U2.
 - **Hidden under parts:** "9V1NE" and "73" in Morse under the jack, a fish under the buzzer, and "HI" under the BOOT button.
 
 ## Files
 
 | Path | What |
 |---|---|
-| `order/paddle-keyer_v0.3.0_gerbers.zip` | Upload to JLCPCB |
-| `order/paddle-keyer_v0.3.0_BOM.csv`, `order/paddle-keyer_v0.3.0_CPL.csv` | Assembly files, top side |
-| `docs/paddle-keyer_v0.3.0_schematic.pdf` | Schematic |
-| `docs/paddle-keyer_v0.3.0_assembly.pdf` | Top and bottom drawings with designators, pad-1 marks and the placement table |
-| `docs/paddle-keyer_v0.3.0_BOM_full.csv` | Manufacturer, MPN, LCSC, Basic/Extended, Economic eligibility and stock per line |
+| `order/paddle-keyer_v1.0.0_gerbers.zip` | Upload to JLCPCB |
+| `order/paddle-keyer_v1.0.0_BOM.csv`, `order/paddle-keyer_v1.0.0_CPL.csv` | Assembly files, top side |
+| `docs/paddle-keyer_v1.0.0_schematic.pdf` | Schematic |
+| `docs/paddle-keyer_v1.0.0_assembly.pdf` | Top and bottom drawings with designators, pad-1 marks and the placement table |
+| `docs/paddle-keyer_v1.0.0_BOM_full.csv` | Manufacturer, MPN, LCSC, Basic/Extended, Economic eligibility and stock per line |
 | `renders/` | Both sides rendered from the Gerbers; block diagram |
 | `source/` | Readable tscircuit source, pad-level netlist, KiCad schematic (see `source/README.md`) |
 | `design/` | Scripts that regenerate the order files, the art, and the checks with their results (see `design/README.md`) |
-| `firmware/` | Firmware v0.2.5 and the settings page |
+| `firmware/` | Firmware v1.0.0 and the settings page |
 
 ## Ordering from JLCPCB
 
-1. Upload `order/paddle-keyer_v0.3.0_gerbers.zip`. 2 layers, 1.6 mm, HASL, green, tented vias, standard (ink-jet) silkscreen. Everything else default. High-precision silkscreen isn't needed: on the v1.0.0 adapter, ink-jet printed separate dots from 0.12 mm, and this board's finest silk is the photo's 0.15 mm dots and 0.5–0.6 mm text (adapter `NOTES.md`, silkscreen resolution).
-2. PCB Assembly: **Economic, top side**. Upload `order/paddle-keyer_v0.3.0_BOM.csv` and `order/paddle-keyer_v0.3.0_CPL.csv`.
+1. Upload `order/paddle-keyer_v1.0.0_gerbers.zip`. 2 layers, 1.6 mm, HASL, green, tented vias, standard (ink-jet) silkscreen. Everything else default. High-precision silkscreen isn't needed: on the v1.0.0 adapter, ink-jet printed separate dots from 0.12 mm, and this board's finest silk is the photo's 0.15 mm dots and 0.5–0.6 mm text (adapter `NOTES.md`, silkscreen resolution).
+2. PCB Assembly: **Economic, top side**. Upload `order/paddle-keyer_v1.0.0_BOM.csv` and `order/paddle-keyer_v1.0.0_CPL.csv`.
 3. Re-check stock at order time. Thinnest on 24 Oct 2026: J2 jack 895, BZ1 buzzer 1,469, U2 flash 2,256. K1 switch 41,090.
 4. Keep **parts-placement confirmation** on and check in the preview:
    - K1 switch: pad 1 (tip, RADIO side) towards the RADIO label. The part is symmetric in shape, so a 180° turn would swap RADIO and PC.
@@ -157,7 +157,7 @@ FR-4 TG135, 2 layers, 1.6 mm, 1 oz outer copper, HASL, green mask, white silkscr
 
 ## First use
 
-1. Set the switch to PC and plug into a PC. A blank RP2040 shows up as the **RPI-RP2** drive. Drag `firmware/paddle-keyer_fw_v0.2.5.uf2` onto it.
+1. Set the switch to PC and plug into a PC. A blank RP2040 shows up as the **RPI-RP2** drive. Drag `firmware/paddle-keyer_fw_v1.0.0.uf2` onto it.
 2. It comes back as keyboard + MIDI + serial. Open `firmware/config.html` in Chrome or Edge and click **Connect**.
 3. Set the keyer, the standalone keyer, speed, swap, output, keys, sidetone, MCW and touch key, then **Save to keyer**.
 4. To update later: **Update firmware…** on the page, or hold BOOT while plugging in.
@@ -168,7 +168,7 @@ Cables: a stereo TRS plug for the paddle (a mono plug grounds the ring, which re
 
 ## Verification
 
-Record for v0.3.0, 24 Oct 2026. Results files are in `design/checks/results/`.
+Record for v1.0.0, 25 Oct 2026, re-run on the v1.0.0 order files. Results files are in `design/checks/results/`. v1.0.0 differs from v0.3.0 only in the top silkscreen version text (and the drill files' timestamps); BOM and CPL are identical.
 
 | Check | Result |
 |---|---|

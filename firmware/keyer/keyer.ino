@@ -1,5 +1,5 @@
 /*
-  9V1NE paddle keyer firmware v0.2.5, for board v0.3.0 (RADIO/PC switch; also runs on v0.2.2 and v0.2.3) (RP2040, Arduino-Pico core, Adafruit TinyUSB stack)
+  9V1NE paddle keyer firmware v1.0.0, for board v1.0.0 (RADIO/PC switch; also runs on v0.2.2 to v0.3.0) (RP2040, Arduino-Pico core, Adafruit TinyUSB stack)
 
   Runs whenever the board has 5 V on USB (PC or power bank). Plugged into the radio with the switch on RADIO, the
   board is passive and this code isn't running.
@@ -218,7 +218,7 @@ void midiPoll() {
 const char *keyerName(uint8_t k) { return k == K_PASSTHROUGH ? "passthrough" : k == K_STRAIGHT ? "straight" : k == K_IAMBIC_A ? "iambicA" : "iambicB"; }
 uint8_t keyerFromName(const String &v) { return v == "straight" ? K_STRAIGHT : v == "iambicA" ? K_IAMBIC_A : v == "iambicB" ? K_IAMBIC_B : K_PASSTHROUGH; }
 void printSettings() {
-  Serial.printf("{\"fw\":\"0.2.5\",\"hw\":\"0.3.0\",\"keyer\":\"%s\",\"standalone\":\"%s\",\"wpm\":%u,\"tone\":%u,\"volume\":%u,\"output\":%u,"
+  Serial.printf("{\"fw\":\"1.0.0\",\"hw\":\"1.0.0\",\"keyer\":\"%s\",\"standalone\":\"%s\",\"wpm\":%u,\"tone\":%u,\"volume\":%u,\"output\":%u,"
                 "\"swap\":%u,\"mcw\":%u,\"ptt_hang\":%u,\"dit_mod\":%u,\"dah_mod\":%u,\"dit_code\":%u,\"dah_code\":%u,"
                 "\"touch\":%u,\"touch_sens\":%u}\n",
                 keyerName(S.keyer), keyerName(S.standalone), S.wpm, S.toneHz, S.volume, S.output, S.swapPaddles, S.mcw, S.pttHangMs,
@@ -269,7 +269,7 @@ void setup() {
   gpio_init(PIN_TOUCH); gpio_disable_pulls(PIN_TOUCH); gpio_put(PIN_TOUCH, 0); gpio_set_dir(PIN_TOUCH, GPIO_OUT);
   audioInit(); audioPitch(S.toneHz);
   TinyUSBDevice.setManufacturerDescriptor("9V1NE");
-  TinyUSBDevice.setProductDescriptor("Paddle keyer v0.3.0 fw 0.2.5");
+  TinyUSBDevice.setProductDescriptor("Paddle keyer v1.0.0 fw 1.0.0");
   TinyUSBDevice.setConfigurationMaxPower(150);   // RP2040 ~25 mA + buzzer <= ~40 mA average (25 % of ~160 mA peak)
   hid.setReportDescriptor(hidDesc, sizeof(hidDesc));
   hid.setPollInterval(1);

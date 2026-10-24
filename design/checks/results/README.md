@@ -1,6 +1,6 @@
-# Check outputs on the v0.3.0 order files (24 Oct 2026)
+# Check outputs on the v1.0.0 order files (24 Oct 2026)
 
-Every script in `design/checks/` was run on `order/paddle-keyer_v0.3.0_gerbers.zip`, the order BOM and CPL, and
+Every script in `design/checks/` was run on `order/paddle-keyer_v1.0.0_gerbers.zip`, the order BOM and CPL, and
 `design/final.circuit.json`. The full output of each is saved here.
 
 | File | Result |
