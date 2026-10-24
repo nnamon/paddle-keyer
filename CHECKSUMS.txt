@@ -1,3 +1,3 @@
 7146587e5a99e6b309c4ba829ec95a676ce06224d31a3bd9a14c84a86e4ed5bd  order/paddle-keyer_v0.3.0_BOM.csv
-f3bb3993a007a81d4e4d80d0b6a798fb53c28103ba9d7f1c2394d0d2c2dd0eb3  order/paddle-keyer_v0.3.0_CPL.csv
-344229e6886c818db00ee4c9bcb3589f843ec6657a8143189903afe9566bd7e7  order/paddle-keyer_v0.3.0_gerbers.zip
+183857668b6def745c0ff45aa3a9edf3da8bd0ceece6d6f2adcc39554a1f99eb  order/paddle-keyer_v0.3.0_CPL.csv
+fde410a4f0e9b65cb0b22619e9f6d09113456f7b50c6c97abd7cb101adcd44b9  order/paddle-keyer_v0.3.0_gerbers.zip

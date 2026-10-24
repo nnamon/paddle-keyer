@@ -8,7 +8,10 @@
 - Top silkscreen: `v0.3.0`; T=DIT and R=DAH together in the jack-end corner (FB3 took R=DAH's place); version label moved 0.5 mm.
 - README: requirement 4 and acceptance test 6 (5 W tap-dah, hold-dit), "RADIO lines" section with the firmware's read sequence and a capacitance estimate, Gate 1 record, bring-up checks for the beads.
 - Gate 1 review: no BLOCKER; findings closed in the README. BOM 26 lines (20 Basic, 6 Extended), 48 parts.
-- Firmware unchanged (v0.2.4); it runs on v0.3.0 and reports `"hw":"0.2.3"`.
+- Gate 2 (two reviewers): no BLOCKER. C10 moved 0.1 mm for a 0.25 mm mask dam to C11 (was 0.150 mm, JLCPCB green needs 0.2 mm); KiCad schematic re-exported; README capacitance estimate and timing budget corrected; J1 described as 0.2 mm past the edge.
+
+Firmware v0.2.5:
+- Version strings only: `"fw":"0.2.5","hw":"0.3.0"`, USB product "Paddle keyer v0.3.0 fw 0.2.5", config page subtitle (Gate 2 finding P1).
 
 ## Firmware v0.2.4, 24 Oct 2026 (board stays v0.2.3)
 

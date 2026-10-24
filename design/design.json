@@ -234,7 +234,7 @@
   ],
   "C10": [
    "capacitor",
-   3.9,
+   4.0,
    32.4,
    90,
    "capacitance=\"100nF\" footprint=\"0402\"",

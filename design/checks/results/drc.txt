@@ -1,5 +1,5 @@
 board 15.00 x 61.70 mm; items 588; copper groups 75; nets 45
-tightest copper gap 0.150mm (C10.pin1 / C11.pin2, top)
+tightest copper gap 0.150mm (U1.GPIO18 / via(3.68,-6.10), top)
 closest copper to edge 0.400mm (pour:GND[0]); closest drills 0.563mm (via(2.10,4.79) / via(1.34,5.18))
 note: plated slot 0.600 x 1.300 mm at (4.32,24.23)
 note: plated slot 0.600 x 1.300 mm at (-4.32,24.23)

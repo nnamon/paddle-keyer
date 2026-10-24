@@ -11,7 +11,7 @@ JLCPCB DFM check (standard 2-layer, no-surcharge limits)
   hole-to-hole: minimum 0.563 mm (2.10, 4.79) / (1.34, 5.18)
   NPTH to copper: minimum 0.171 mm (top at (-2.89, 24.76))
   top mask: 191 openings
-  top mask: narrowest dam between openings 0.150 mm at (3.53, 1.30)
+  top mask: narrowest dam between openings 9.000 mm at 
   top mask: 57 of 57 vias tented
   bottom mask: 20 openings
   bottom mask: narrowest dam between openings 9.000 mm at 

@@ -41,9 +41,9 @@ C9    C9     C1525      rot    90 dXY(+0.00,+0.00) drot   0 edapads  2 boardpads
        pad 1 off by 0.090 (eda->(5.200,-0.770) board (5.200,-0.860))
        pad 1 size eda 0.54x0.50 board 0.64x0.54
 C10   C10    C1525      rot    90 dXY(+0.00,+0.00) drot   0 edapads  2 boardpads  2 worst 0.090 pkg C0402 stock 869375 None 
-       pad 2 off by 0.090 (eda->(3.900,1.970) board (3.900,2.060))
+       pad 2 off by 0.090 (eda->(4.000,1.970) board (4.000,2.060))
        pad 2 size eda 0.54x0.50 board 0.64x0.54
-       pad 1 off by 0.090 (eda->(3.900,1.130) board (3.900,1.040))
+       pad 1 off by 0.090 (eda->(4.000,1.130) board (4.000,1.040))
        pad 1 size eda 0.54x0.50 board 0.64x0.54
 C11   C11    C52923     rot     0 dXY(+0.00,+0.00) drot   0 edapads  2 boardpads  2 worst 0.090 pkg C0402 stock 100 None 
        pad 2 off by 0.090 (eda->(3.070,1.550) board (3.160,1.550))

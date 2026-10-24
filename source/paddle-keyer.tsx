@@ -170,7 +170,7 @@ export default () => (
     <capacitor name="C6" schX={-1} schY={-10} capacitance="100nF" footprint="0402" pcbX="-5.2mm" pcbY="-6.95mm" pcbRotation={90} supplierPartNumbers={lcsc("C1525")} />
     <capacitor name="C8" schX={0.5} schY={-10} capacitance="100nF" footprint="0402" pcbX="5.2mm" pcbY="-3.95mm" pcbRotation={90} supplierPartNumbers={lcsc("C1525")} />
     <capacitor name="C9" schX={2} schY={-10} capacitance="100nF" footprint="0402" pcbX="5.2mm" pcbY="-0.35mm" pcbRotation={90} supplierPartNumbers={lcsc("C1525")} />
-    <capacitor name="C10" schX={3.5} schY={-10} capacitance="100nF" footprint="0402" pcbX="3.9mm" pcbY="1.55mm" pcbRotation={90} supplierPartNumbers={lcsc("C1525")} />
+    <capacitor name="C10" schX={3.5} schY={-10} capacitance="100nF" footprint="0402" pcbX="4mm" pcbY="1.55mm" pcbRotation={90} supplierPartNumbers={lcsc("C1525")} />
     <capacitor name="C12" schX={5} schY={-10} capacitance="1uF" footprint="0402" pcbX="3mm" pcbY="3.15mm" pcbRotation={90} supplierPartNumbers={lcsc("C52923")} />
     <trace from=".C4 > .pin1" to="net.V3V3" /> {/* IOVDD6 */}
     <trace from=".C5 > .pin1" to="net.V3V3" /> {/* IOVDD5 */}

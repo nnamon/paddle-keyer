@@ -24,7 +24,7 @@ def R(name, val, x, y, rot=0, lcsc="", fp="0402"):
 def C(name, val, x, y, rot=0, lcsc="", fp="0402"):
     part(name, "capacitor", x, y, rot, f'capacitance="{val}" footprint="{fp}"', lcsc)
 
-LC = {"100pF": "C1546", "22": "C25092", "47": "C17714", "5.1k": "C25905", "1k": "C11702", "10k": "C25744", "47k": "C25792", "100k": "C25741",
+LC = {"22": "C25092", "47": "C17714", "5.1k": "C25905", "1k": "C11702", "10k": "C25744", "47k": "C25792", "100k": "C25741",
       "100nF": "C1525", "1uF": "C52923", "4.7uF": "C23733", "10uF": "C19702", "27pF": "C1557", "33pF": "C1562", "1nF": "C1523", "22nF": "C1532"}
 
 UY = 27.9   # RP2040 centre
@@ -79,7 +79,7 @@ C("C6", "100nF", -5.2, 23.9, 90, LC["100nF"])    # IOVDD4
 C("C7", "1uF", 5.2, 23.9, 90, LC["1uF"])        # DVDD2
 C("C8", "100nF", 5.2, 26.9, 90, LC["100nF"])    # IOVDD3
 C("C9", "100nF", 5.2, 30.5, 90, LC["100nF"])    # IOVDD2
-C("C10", "100nF", 3.9, 32.4, 90, LC["100nF"])  # IOVDD1 / USB_VDD
+C("C10", "100nF", 4.0, 32.4, 90, LC["100nF"])  # IOVDD1 / USB_VDD
 C("C11", "1uF", 2.65, 32.4, 0, LC["1uF"])       # VREG_VOUT / DVDD1
 C("C12", "1uF", 3.0, 34.0, 90, LC["1uF"])       # VREG_IN / ADC_AVDD
 C("C13", "100nF", -6.1, 36.8, 90, LC["100nF"])   # flash VCC

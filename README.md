@@ -2,7 +2,7 @@
 
 v0.3.0. A 15.0 × 61.7 mm board, 2 layers, 48 parts on the top side only, 26 BOM lines (20 Basic, 6 Extended), JLCPCB Economic assembly. A USB-C socket at one end and a 3.5 mm paddle jack at the other. On a PC it is a VBand keyboard and a Vail MIDI keyer. On a power bank it is a practice oscillator. With the switch on RADIO and a cable to a Quansheng UV-K5/K1, it passes the paddle through to the radio with no power, like the [`quansheng-paddle-adapter`](../quansheng-paddle-adapter/), through ferrite beads.
 
-Status: v0.3.0 designed and checked (24 Oct 2026), Gate 2 review pending, **not ordered**. Firmware v0.2.4 is in [`firmware/`](firmware/); it runs unchanged on v0.3.0 (same GPIOs) and still reports `"hw":"0.2.3"`.
+Status: v0.3.0 designed, checked and through Gate 1 and Gate 2 (24 Oct 2026), **not ordered**. Firmware v0.2.5 is in [`firmware/`](firmware/).
 
 ![Both sides, rendered from the Gerbers](renders/both_sides_from_gerbers.png)
 
@@ -11,7 +11,7 @@ Status: v0.3.0 designed and checked (24 Oct 2026), Gate 2 review pending, **not 
 1. **PC:** the paddle works with VBand (Left Ctrl = dit, Right Ctrl = dah) and Vail (USB MIDI), with buzzer sidetone and a settings page.
 2. **Power bank:** a practice oscillator with a built-in iambic keyer and the buzzer.
 3. **Quansheng radio (C-to-C data cable):** the paddle's tip and ring reach the radio's USB D+ and D− with no power, as on the v1.0.0 adapter. The radio gives no 5 V on its USB-C port (tested with a phone and a USB power meter as sinks).
-4. **RADIO path tolerates the radio's own transmission.** The v1.0.0 adapter latches the radio's dah input at 5 W (see its `NOTES.md`). On the RADIO lines: series ferrite beads on tip, ring and sleeve, **as little capacitance as possible** (no capacitors), and nothing that leaks (no ESD diodes). See "RADIO lines".
+4. **RADIO path tolerates the radio's own transmission.** The v1.0.0 adapter latches the radio's dah input at 5 W ("RADIO path" in this project's `NOTES.md`; the adapter's bring-up notes are on PR #3). On the RADIO lines: series ferrite beads on tip, ring and sleeve, **as little capacitance as possible** (no capacitors), and nothing that leaks (no ESD diodes). See "RADIO lines".
 5. **Optional MCW out:** a mic-level tone and a PTT switch on bottom pads, for an FM radio's mic input. Off by default.
 6. **JLCPCB Economic assembly,** all parts on the top, no hand-soldered parts needed for 1–4.
 
@@ -62,7 +62,7 @@ K1 is a SHOU HAN MST22D18G2 DPDT slide switch (C431544, Economic-eligible, Exten
 
 ### RADIO lines
 
-Added in v0.3.0 after the v1.0.0 adapter's dah latch (adapter `NOTES.md`): on the Quansheng at 5 W, tapping dah then holding dit makes the radio alternate dah and dit for as long as dit is held. It is rarer at 20 mW and worse with the radio warm.
+Added in v0.3.0 after the v1.0.0 adapter's dah latch: on the Quansheng at 5 W, tapping dah then holding dit makes the radio alternate dah and dit for as long as dit is held. It is rarer at 20 mW and worse with the radio warm.
 
 **How the radio reads the paddle.** NR7Y firmware for the UV-K1/K5 V3 (`App/app/cwhardware.c`, `CW_ReadUSBPaddleRaw`, briand/uv-k1-k5v3-firmware-custom at commit bd01465):
 1. D+ (PA12, dit) and D− (PA11, dah) are driven low as outputs for 20 µs.
@@ -73,10 +73,14 @@ Added in v0.3.0 after the v1.0.0 adapter's dah latch (adapter `NOTES.md`): on th
 So after every discharge the line must charge back through a pull-up of tens of kΩ fast enough for the sampling window. Capacitance on the line, a weaker pull-up when warm, or RF on the line all push a released paddle into "indeterminate", where it stays pressed. With dah stuck and dit held, iambic keying alternates until dit is released. D− is the one affected because it is sampled first; D+ gets D−'s window as settle time. The adapter has 1 nF and an ESD diode (32 pF) on each line, a time constant of about 40 µs against the pull-up.
 
 **Rules for this board's RADIO path:**
-- **As little capacitance as possible.** No capacitors on TIP, TIP_K, RING or RING_K. Estimate per line on the board: Q3/Q4 2N7002 drain up to about 30 pF (output plus reverse-transfer capacitance at low voltage), traces about 5 pF over the ground pours, K1, J2 and the bead pads a few pF: about 40 pF. The KI6CR "NR7Y USB" adapter, which has only the two connectors, adds close to nothing; our v1.0.0 adapter adds about 1030 pF. The cables add 50–100 pF per metre in every case. Q3/Q4 are the one difference from the reference; removing them from the RADIO path would need a 4-pole switch.
+- **As little capacitance as possible.** No capacitors on TIP, TIP_K, RING or RING_K. Estimate per line on the board: the Q3/Q4 2N7002 drain is the largest part, typically about 25–30 pF near 0 V (the datasheet gives Coss ≤ 25 pF at 25 V and no curve; junction capacitance rises at low voltage, up to 2–3 times that as a worst case); traces about 5 pF over the ground pours (measured from the copper: 24 mm² per line); K1, J2 and the bead pads a few pF. Typical total about 35–40 pF, worst case about 80 pF. The KI6CR "NR7Y USB" adapter, which has only the two connectors, adds close to nothing; our v1.0.0 adapter adds about 1030 pF. The cables add 50–100 pF per metre in every case. Q3/Q4 are the one difference from the reference; removing them from the RADIO path would need a 4-pole switch.
 - **No leakage.** No ESD diodes. The Q3/Q4 drains are switched off with the board unpowered (nanoamps).
 - **Beads on all three paddle conductors.** FB1 (tip) and FB2 (ring) sit between the jack and K1's RADIO throws; FB3 sits between the jack sleeve and GND. At about 700 Ω at 145 MHz they cut the paddle cable off from the board at RF, common-mode as well as differential, without adding capacitance. Keying is DC; each bead adds 0.45 Ω.
 - **PC mode** does not pass through FB1/FB2: USB runs from K1's commons through pads 3/6 to R3/R4.
+
+**Timing budget (estimate).** The sampling loop has no delay between samples; compiled for the radio's Cortex-M0+ at 48 MHz it takes roughly 1 µs per sample (Gate 2 reviewer's build, clang, not the radio's own GCC build). To read open, D− must be above the input-high threshold by about the 8th sample, so within about 8 µs of the pull-up turning on. With a 40 kΩ pull-up that allows about 170–290 pF in total on the line. The board's 35–40 pF is 10–25 % of that; the USB-C and paddle cables are likely larger.
+
+**What this doesn't explain.** The same estimate says the v1.0.0 adapter (about 1.06 nF) would leave dah indeterminate on nearly every read, not only now and then. So the radio's pull-up, threshold or loop speed differ from these figures, and the mechanism is unproven until acceptance test 6 runs on hardware. The design choice holds either way: the less capacitance on the line, the more margin.
 
 RF picked up by the USB-C cable itself still reaches the radio. A short USB-C cable helps.
 
@@ -125,7 +129,7 @@ Assembled by JLCPCB (all Basic parts), off by default. Turn it on and pick a bui
 | `renders/` | Both sides rendered from the Gerbers; block diagram |
 | `source/` | Readable tscircuit source, pad-level netlist, KiCad schematic (see `source/README.md`) |
 | `design/` | Scripts that regenerate the order files, the art, and the checks with their results (see `design/README.md`) |
-| `firmware/` | Firmware v0.2.4 and the settings page |
+| `firmware/` | Firmware v0.2.5 and the settings page |
 
 ## Ordering from JLCPCB
 
@@ -139,7 +143,7 @@ Assembled by JLCPCB (all Basic parts), off by default. Turn it on and pick a bui
    - J1 opening at the board edge.
 5. The CPL rotations were solved against JLCPCB's own footprints (`design/checks/results/cpl.txt`). Don't use tscircuit's pick-and-place file.
 
-Remarks to paste: "Top-side assembly only. The fish and flower on the bottom are intentional exposed copper (mask openings). K1 slide switch: pin 1 on the side marked RADIO. J2 (audio jack) overhangs the board end by 2.5 mm by design; J1 sits flush with the other end."
+Remarks to paste: "Top-side assembly only. The fish and flower on the bottom are intentional exposed copper (mask openings). K1 slide switch: pin 1 on the side marked RADIO. J2 (audio jack) overhangs the board end by 2.5 mm by design; J1's front sits about 0.2 mm past the other end by design."
 
 ## Fabrication notes
 
@@ -153,7 +157,7 @@ FR-4 TG135, 2 layers, 1.6 mm, 1 oz outer copper, HASL, green mask, white silkscr
 
 ## First use
 
-1. Set the switch to PC and plug into a PC. A blank RP2040 shows up as the **RPI-RP2** drive. Drag `firmware/paddle-keyer_fw_v0.2.4.uf2` onto it.
+1. Set the switch to PC and plug into a PC. A blank RP2040 shows up as the **RPI-RP2** drive. Drag `firmware/paddle-keyer_fw_v0.2.5.uf2` onto it.
 2. It comes back as keyboard + MIDI + serial. Open `firmware/config.html` in Chrome or Edge and click **Connect**.
 3. Set the keyer, the standalone keyer, speed, swap, output, keys, sidetone, MCW and touch key, then **Save to keyer**.
 4. To update later: **Update firmware…** on the page, or hold BOOT while plugging in.
@@ -172,6 +176,7 @@ Record for v0.3.0, 24 Oct 2026. Results files are in `design/checks/results/`.
 | Gerber connectivity (`conn.py`, `gerber_netcheck2.py`) | 45 nets, each one copper group; no opens, shorts or floating copper. PASS. |
 | Clearances (`clear.py`) | Copper gaps ≥0.150 mm, copper to edge ≥0.40 mm, no thin necks. Holes of different nets ≥0.563 mm (rule 0.50 mm, project target 0.56 mm). |
 | Mask and paste (`mask.py`) | Only intended openings (fish, flower, bottom pads). One DIT via sits 0.13 mm from Q3 pad 2, its own net; tented. RP2040 exposed pad 4 paste windows, 65 %. |
+| Mask dams | Every dam between pads of different nets ≥ 0.20 mm (JLCPCB green: 0.2 mm). The tightest are the 0.4 mm-pitch IC and USB-C pins, set by their footprints. |
 | CPL vs footprints (`cpl.py`) | Every pad lands on its board pad; polarised parts and K1 0.000 mm; FB1–FB3 (JLCPCB's L0603 footprint) within 0.125 mm, like the other passives. |
 | 3D bodies (`bodies3d.py`) | 48 bodies, all ≥0.35 mm apart, none over another part's pads. |
 | Source vs routed design (`source/compare_netlist.py`) | 45 nets, IDENTICAL. |
@@ -179,8 +184,30 @@ Record for v0.3.0, 24 Oct 2026. Results files are in `design/checks/results/`.
 | RP2040 ground | Exposed pad joins the bottom pour through two GND vias: (−0.87, −5.41) from the router and (−1.95, −4.90) with a 0.3 mm trace, on a spot kept clear during routing (`RESERVE` in `dsn_fix.py`). |
 | Firmware | Builds reproducibly (see `firmware/README.md`). Not tested on hardware. |
 
-- **Changes since v0.2.3:** FB1/FB2 beads between the jack and K1's RADIO throws, FB3 in the jack sleeve; re-routed (run `t1`), pours and art area recomputed; T=DIT and R=DAH moved together into the jack-end corner (FB3 took R=DAH's spot); the version label moved 0.5 mm to clear FB2.
+- **Changes since v0.2.3:** FB1/FB2 beads between the jack and K1's RADIO throws, FB3 in the jack sleeve; re-routed (run `t1`), pours and art area recomputed; C10 moved 0.1 mm so its mask dam to C11 is 0.25 mm (Gate 2); T=DIT and R=DAH moved together into the jack-end corner (FB3 took R=DAH's spot); the version label moved 0.5 mm to clear FB2. Placed automatically around the new copper: the flower's mask opening (5.6 mm wide, 14.5 mm², was 5.3 mm and 13.2 mm²), the hidden fish under BZ1 (0.35 mm), the Morse under J2 (0.3 mm) and a few small top marks. BOM and CPL differ only by the FB1–FB3 line and placements and C10's position.
 - **Since v0.0.2:** the relay became a slide switch, D2 was removed, and the board was re-routed with "no via" zones under every label and pin-1 dot. The flower on the back is 5.1 mm across (6.5 mm before).
+
+### Gate 2 review of v0.3.0, 24 Oct 2026
+
+Two fresh reviewers with their own scripts: one checked the circuit, datasheets, JLCPCB data, the radio's firmware and this firmware; the other rebuilt connectivity from the Gerbers and drills, checked DFM, mask, paste and bodies, and placed JLCPCB's own footprint at each CPL position. No BLOCKER.
+
+Confirmed by the reviewers: netlist chain source → design → Gerbers identical (45 nets, 0 opens, 0 shorts, no floating copper); FB1–FB3 each between separate copper islands, the sleeve its own island; nothing of C18/C19 left anywhere; no capacitor or diode on the RADIO lines; 2N7002 I<sub>DSS</sub> ≤ 80 nA; all 26 BOM lines Economic-eligible and in stock; K1 pad 1 on the RADIO side; polarised parts 0.000 mm; RP2040 exposed pad on two working GND vias; PC-mode USB path unchanged; the README's account of the radio's read sequence matches `cwhardware.c`.
+
+| # | Severity | Finding | Closed by |
+|---|---|---|---|
+| P1 | SHOULD-FIX | Firmware reported `"hw":"0.2.3"` | Firmware 0.2.5: version strings only (`"hw":"0.3.0"`) |
+| P2 | SHOULD-FIX | `source/kicad/` schematic stale (no FB1–FB3) | Re-exported from the v0.3.0 source |
+| P3 | NOTE | 2N7002 capacitance estimate double-counted Crss and isn't bounded at 0–3.3 V | "RADIO lines" corrected: typical and worst case |
+| P4 | NOTE | The firmware account leaves out the timing; a simple model predicts the v1.0.0 adapter would fail every read, so the mechanism is unproven | Timing budget and "What this doesn't explain" added; acceptance test 6 decides |
+| P5 | NOTE | README pointed to the adapter's `NOTES.md`, which on `main` has no record of the latch | Points to this project's `NOTES.md`; the adapter's record is on PR #3 |
+| P6 | NOTE | Unused `100pF` entry left in `gen.py` | Removed |
+| F1 | SHOULD-FIX | Mask dam between C10 pad 1 (3V3) and C11 pad 2 (GND) 0.150 mm; JLCPCB green needs 0.2 mm | C10 moved 0.1 mm: 0.25 mm. Re-poured, all checks re-run |
+| F2 | SHOULD-FIX | v0.3.0 missing from CHANGELOG, NOTES and TAGS.tsv at the reviewed commit | Added |
+| F3 | NOTE | Changes since v0.2.3 incomplete (flower opening, hidden fish, Morse, small marks moved) | Listed under "Verification" |
+| F4 | NOTE | J1's front sits 0.2 mm past the board edge, not flush | Assembly remark and README corrected (true of v0.2.3 too) |
+| F5 | NOTE | Exposed pad joins only the bottom pour; the v0.2.2 closure note said it also joins the top pour | Verification row states the v0.3.0 copper |
+| F6 | NOTE | 0.12 mm copper sliver on the fish outline at (1.03, −26.02) | Cosmetic, exposed copper; accepted |
+| F7 | NOTE | 2.1 % of the bottom photo's silk is under 0.15 mm (README said about 1.8 %) | Cosmetic; noted here |
 
 ### Gate 1 review of v0.3.0, 24 Oct 2026
 
