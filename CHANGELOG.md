@@ -1,5 +1,11 @@
 # Paddle keyer changelog
 
+## Firmware v1.3.0, 1 Nov 2026 (board stays v1.0.0)
+
+- Settings drive: hold the dit paddle while plugging in and the keyer also appears as a read-only drive, KEYER, with `CONFIG.HTM` and `README.TXT`; no separate download, and the page always matches the firmware.
+- Settings page redesigned and rewritten to `STYLE.md`; long option text shortened so it fits its box.
+- `make_page.py` embeds `config.html` in the firmware.
+
 ## Firmware v1.2.0, 1 Nov 2026 (board stays v1.0.0)
 
 - Power-bank keep-alive: with no USB host, a 300 ms, ~150 mA pulse through the buzzer coil every 5 s (2–30 s, 0 = off), at the 62.5 kHz carrier and ramped, so it is silent. A power bank switched off a few seconds after the last key press at bring-up.

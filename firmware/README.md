@@ -1,12 +1,14 @@
-# Paddle keyer firmware v1.2.0
+# Paddle keyer firmware v1.3.0
 
 For board v1.0.0; also runs on v0.2.2 to v0.3.0 (same GPIOs). Its major version follows the board spin. The firmware never sees the RADIO/PC switch; it runs whenever the board has 5 V.
 
 | File | What it is |
 |---|---|
-| `paddle-keyer_fw_v1.2.0.uf2` | Build of `keyer/keyer.ino`. Drag it onto the RPI-RP2 drive. |
+| `paddle-keyer_fw_v1.3.0.uf2` | Build of `keyer/keyer.ino`. Drag it onto the RPI-RP2 drive. |
 | `keyer/keyer.ino` | Source. USB keyboard (VBand), USB MIDI (Vail), serial settings, built-in iambic A/B keyer, buzzer sidetone, MCW tone and PTT, fish touch key. |
-| `config.html` | Settings page. Open it in Chrome or Edge (Web Serial) with the keyer plugged in. |
+| `config.html` | Settings page. Open it in Chrome or Edge (Web Serial) with the keyer plugged in. From v1.3.0 the firmware also carries it (below). |
+| `make_page.py` | Copies `config.html` into `keyer/config_page.h`. Run it after editing the page, then rebuild. |
+| `keyer/vdisk.h` | The read-only settings drive. |
 
 ## Build
 
@@ -14,12 +16,19 @@ For board v1.0.0; also runs on v0.2.2 to v0.3.0 (same GPIOs). Its major version 
 - FQBN: `rp2040:rp2040:generic:flash=4194304_3145728,boot2=boot2_w25q080_2_padded_checksum,usbstack=tinyusb,freq=133`
 - `arduino-cli compile --fqbn <FQBN> --output-dir out keyer`, then rename `out/keyer.ino.uf2`.
 - The build is reproducible: rebuilt twice on 1 Nov 2026, the UF2 matched byte for byte
-  (SHA-256 `07921d42488c847b892f85d849aec7b852d50ccaeded9877043afaffbb797600`). It uses 89,788 bytes of flash.
+  (SHA-256 `d3ca6924d8f72b1cafc64ddabb81f670a19bf1d5f9040cda5e98fac35e96009c`). It uses 104,252 bytes of flash.
 
 ## Versions
 
-- The serial `get` reply reports `"fw":"1.2.0","hw":"1.0.0"`. The USB product string is "Paddle keyer v1.0.0 fw 1.2.0".
-- v1.0.0 ran on the first board (1 Nov 2026). v1.1.0 (volume and mute, SHA-256 `ba218e77…35d2`) was handed out for testing the same day and is in git at its `TAGS.tsv` commit. v1.2.0 adds the power-bank keep-alive; not yet tested on hardware. Recorded as `paddle-keyer-fw-v1.2.0`.
+- The serial `get` reply reports `"fw":"1.3.0","hw":"1.0.0"`. The USB product string is "Paddle keyer v1.0.0 fw 1.3.0".
+- v1.0.0 ran on the first board (1 Nov 2026). v1.1.0 (volume and mute, SHA-256 `ba218e77…35d2`) was handed out for testing the same day and is in git at its `TAGS.tsv` commit. v1.2.0 added the power-bank keep-alive and v1.3.0 the settings drive; neither is tested on hardware yet. Each is recorded in `TAGS.tsv`.
+
+## Settings drive (from v1.3.0)
+
+1. Hold the dit paddle and plug the keyer in. The LED gives one long blink instead of three short ones.
+2. Open `CONFIG.HTM` on the drive named KEYER in Chrome or Edge, then click **Connect**.
+
+The drive is read-only and is safe to unplug at any time. It holds this firmware's own copy of `config.html` and a `README.TXT`. Without the paddle held, the keyer shows no drive.
 
 ## Defaults
 

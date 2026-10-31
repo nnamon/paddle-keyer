@@ -3,109 +3,170 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Paddle Keyer Settings</title>
+<title>Paddle keyer settings</title>
 <style>
-  :root { --bg: #f6f7f9; --card: #fff; --ink: #1d2433; --muted: #5d6677; --line: #dde1e8; --accent: #2f6b3a; --accent-ink: #fff; --warn: #a33; }
-  @media (prefers-color-scheme: dark) { :root { --bg: #14171c; --card: #1d2128; --ink: #e8ebf0; --muted: #9aa3b2; --line: #2e343e; --accent: #4f9c5c; --accent-ink: #0d120e; --warn: #e07a7a; } }
+  :root {
+    --bg: #efebe3; --panel: #fbf9f4; --ink: #23201b; --dim: #6c665c; --rule: #ddd6c9;
+    --amber: #b8610f; --amber-soft: #b8610f22; --field: #fff; --ok: #3d7a3f; --bad: #a8342b;
+    --mono: ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #14120f; --panel: #1d1a16; --ink: #ece6da; --dim: #9b9384; --rule: #312c25;
+            --amber: #f2a541; --amber-soft: #f2a54126; --field: #25211b; --ok: #79b97b; --bad: #e0776d; }
+  }
   * { box-sizing: border-box; }
-  body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; }
-  main { max-width: 640px; margin: 0 auto; padding: 24px 16px 48px; }
-  h1 { font-size: 22px; margin: 0 0 4px; }
-  p.sub { margin: 0 0 20px; color: var(--muted); }
-  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 16px; margin-bottom: 14px; }
-  .row { display: grid; grid-template-columns: 150px 1fr auto; gap: 10px; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--line); }
-  .row:last-child { border-bottom: 0; }
-  label { font-weight: 600; }
-  .hint { grid-column: 2 / 4; color: var(--muted); font-size: 13px; margin-top: -4px; }
-  select, input[type=number] { width: 100%; padding: 7px 8px; border: 1px solid var(--line); border-radius: 8px; background: var(--card); color: var(--ink); font: inherit; }
-  input[type=range] { width: 100%; accent-color: var(--accent); }
-  .val { min-width: 64px; text-align: right; font-variant-numeric: tabular-nums; color: var(--muted); }
-  button { font: inherit; padding: 9px 14px; border-radius: 9px; border: 1px solid var(--line); background: var(--card); color: var(--ink); cursor: pointer; }
-  button.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); font-weight: 600; }
-  button:disabled { opacity: .45; cursor: default; }
-  .bar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
-  #status { margin-left: auto; color: var(--muted); font-size: 13px; }
-  .warn { color: var(--warn); }
-  @media (max-width: 480px) { .row { grid-template-columns: 1fr auto; } .row > :nth-child(2) { grid-column: 1 / 3; grid-row: 2; } .hint { grid-column: 1 / 3; } }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 680px; margin: 0 auto; padding: 28px 16px 120px; }
+
+  header { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+           border-bottom: 2px solid var(--ink); padding-bottom: 10px; margin-bottom: 14px; }
+  h1 { font-size: 26px; letter-spacing: -0.01em; margin: 0; line-height: 1.1; }
+  .ver { font-family: var(--mono); font-size: 12px; color: var(--dim); margin-top: 4px; }
+  .lamp { display: inline-flex; align-items: center; gap: 8px; font-family: var(--mono); font-size: 12px; color: var(--dim); }
+  .lamp i { width: 9px; height: 9px; border-radius: 50%; background: var(--rule); box-shadow: inset 0 0 0 1px #0002; }
+  .lamp.on i { background: var(--ok); box-shadow: 0 0 6px var(--ok); }
+  .lamp.err i { background: var(--bad); }
+  p.lead { margin: 0 0 22px; color: var(--dim); }
+  p.lead b { color: var(--ink); font-weight: 600; }
+  #nows { color: var(--bad); margin: -12px 0 22px; }
+
+  section { background: var(--panel); border: 1px solid var(--rule); border-radius: 10px; margin-bottom: 14px; }
+  section h2 { margin: 0; padding: 10px 16px 8px; font: 600 11px/1 var(--mono); letter-spacing: 0.12em; text-transform: uppercase;
+               color: var(--dim); border-bottom: 1px solid var(--rule); }
+  .row { display: grid; grid-template-columns: 168px 1fr 76px; gap: 6px 14px; align-items: center; padding: 12px 16px; }
+  .row + .row { border-top: 1px solid var(--rule); }
+  .row > label:first-child { font-weight: 600; }
+  .row .note { grid-column: 2 / 4; color: var(--dim); font-size: 13px; line-height: 1.4; }
+  .val { font-family: var(--mono); font-size: 13px; text-align: right; color: var(--amber); white-space: nowrap; }
+
+  select { width: 100%; padding: 7px 10px; border: 1px solid var(--rule); border-radius: 7px; background: var(--field); color: var(--ink); font: inherit; }
+  select:focus, button:focus-visible, input:focus-visible { outline: 2px solid var(--amber); outline-offset: 1px; }
+  .check { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; }
+  .check input { width: 18px; height: 18px; accent-color: var(--amber); margin: 0; }
+
+  input[type=range] { -webkit-appearance: none; appearance: none; width: 100%; height: 22px; background: transparent; margin: 0; }
+  input[type=range]::-webkit-slider-runnable-track { height: 4px; border-radius: 2px; background: var(--rule); }
+  input[type=range]::-moz-range-track { height: 4px; border-radius: 2px; background: var(--rule); }
+  input[type=range]::-moz-range-progress { height: 4px; border-radius: 2px; background: var(--amber); }
+  input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 16px; height: 16px; margin-top: -6px; border-radius: 50%;
+    background: var(--panel); border: 2px solid var(--amber); }
+  input[type=range]::-moz-range-thumb { width: 12px; height: 12px; border-radius: 50%; background: var(--panel); border: 2px solid var(--amber); }
+
+  button { font: inherit; padding: 8px 14px; border-radius: 7px; border: 1px solid var(--rule); background: var(--field); color: var(--ink); cursor: pointer; }
+  button.go { background: var(--amber); border-color: var(--amber); color: #fff; font-weight: 600; }
+  @media (prefers-color-scheme: dark) { button.go { color: #1a1205; } }
+  button:disabled { opacity: 0.4; cursor: default; }
+
+  .dock { position: fixed; left: 0; right: 0; bottom: 0; background: var(--panel); border-top: 1px solid var(--rule); }
+  .dock div { max-width: 680px; margin: 0 auto; padding: 10px 16px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  #msg { margin-left: auto; font-size: 13px; color: var(--dim); }
+
+  @media (max-width: 520px) {
+    .row { grid-template-columns: 1fr auto; }
+    .row > :nth-child(2) { grid-column: 1 / 3; grid-row: 2; }
+    .row .note { grid-column: 1 / 3; }
+  }
 </style>
 </head>
 <body>
 <main>
-  <h1>Paddle keyer settings</h1>
-  <p class="sub">9V1NE paddle keyer v1.0.0, firmware v1.2.0. Plug the keyer into this computer, then connect. Needs Chrome or Edge (Web Serial).</p>
+  <header>
+    <div>
+      <h1>Paddle keyer</h1>
+      <div class="ver">board v1.0.0 · firmware v1.3.0</div>
+    </div>
+    <span class="lamp" id="lamp"><i></i><span id="state">not connected</span></span>
+  </header>
+  <p class="lead">Set the switch to <b>PC</b>, plug the keyer into this computer and click <b>Connect</b>. Needs Chrome or Edge. Changes apply at once; <b>Save to keyer</b> keeps them after you unplug.</p>
+  <p id="nows" hidden>This browser can't open a serial port. Use Chrome or Edge on a desktop.</p>
 
-  <div class="card bar">
-    <button id="connect" class="primary">Connect</button>
-    <button id="save" disabled>Save to keyer</button>
-    <button id="defaults" disabled>Defaults</button>
-    <span id="status">Not connected</span>
-  </div>
-  <p id="nows" class="warn" hidden>This browser has no Web Serial support. Open this page in Chrome or Edge on a desktop.</p>
-
-  <div class="card">
+  <section>
+    <h2>Keying</h2>
     <div class="row"><label for="keyer">Keyer</label>
-      <select id="keyer"><option value="passthrough">Passthrough (VBand / Vail do the keying)</option><option value="straight">Straight key (tip)</option><option value="iambicA">Iambic A (built in)</option><option value="iambicB">Iambic B (built in)</option></select><span></span>
-      <div class="hint">Passthrough sends dit and dah separately. The built-in keyers send formed elements as one key.</div></div>
+      <select id="keyer"><option value="passthrough">Passthrough</option><option value="straight">Straight key on the tip</option><option value="iambicA">Iambic A</option><option value="iambicB">Iambic B</option></select><span></span>
+      <div class="note">Passthrough sends dit and dah as separate keys, and VBand or Vail times the elements. The built-in keyers time them here and send each element on the dit key.</div></div>
     <div class="row"><label for="standalone">Without a PC</label>
-      <select id="standalone"><option value="iambicB">Iambic B</option><option value="iambicA">Iambic A</option><option value="straight">Straight key (tip)</option></select><span></span>
-      <div class="hint">On a USB power bank there is no PC to do the keying, so a passthrough setting uses this keyer for the buzzer.</div></div>
+      <select id="standalone"><option value="iambicB">Iambic B</option><option value="iambicA">Iambic A</option><option value="straight">Straight key on the tip</option></select><span></span>
+      <div class="note">Used on a power bank when Keyer is Passthrough.</div></div>
     <div class="row"><label for="wpm">Speed</label><input id="wpm" type="range" min="5" max="50"><span class="val" id="wpmv"></span></div>
-    <div class="row"><label for="swap">Swap paddles</label><select id="swap"><option value="0">Normal (tip = dit)</option><option value="1">Swapped</option></select><span></span></div>
-  </div>
+    <div class="row"><label for="swap">Paddles</label>
+      <select id="swap"><option value="0">Tip is dit</option><option value="1">Tip is dah (swapped)</option></select><span></span></div>
+  </section>
 
-  <div class="card">
-    <div class="row"><label for="output">Sends to PC</label>
-      <select id="output"><option value="0">Keyboard (Ctrl keys)</option><option value="1">MIDI (Vail)</option><option value="2">Keyboard + MIDI</option></select><span></span></div>
+  <section>
+    <h2>Output to the PC</h2>
+    <div class="row"><label for="output">Sends</label>
+      <select id="output"><option value="0">Keyboard</option><option value="1">MIDI (Vail)</option><option value="2">Keyboard and MIDI</option></select><span></span></div>
     <div class="row"><label for="keys">Keys</label>
-      <select id="keys"><option value="ctrl">Left Ctrl / Right Ctrl (VBand, Vail)</option><option value="brackets">[ and ] keys</option></select><span></span></div>
-  </div>
+      <select id="keys"><option value="ctrl">Left Ctrl and Right Ctrl (VBand, Vail)</option><option value="brackets">[ and ]</option></select><span></span></div>
+  </section>
 
-  <div class="card">
-    <div class="row"><label for="tone">Sidetone pitch</label><input id="tone" type="range" min="300" max="1500" step="10"><span class="val" id="tonev"></span></div>
-    <div class="row"><label for="volume">Buzzer volume</label><input id="volume" type="range" min="0" max="100"><span class="val" id="volumev"></span>
-      <div class="hint">Each quarter of the slider is 10 dB quieter. Firmware 1.0.0 only changed the tone's colour here.</div></div>
+  <section>
+    <h2>Buzzer</h2>
+    <div class="row"><label for="tone">Pitch</label><input id="tone" type="range" min="300" max="1500" step="10"><span class="val" id="tonev"></span></div>
+    <div class="row"><label for="volume">Volume</label><input id="volume" type="range" min="0" max="100"><span class="val" id="volumev"></span>
+      <div class="note">Each quarter of the slider is 10 dB.</div></div>
+    <div class="row"><label for="mute">Mute</label><label class="check"><input id="mute" type="checkbox"> Buzzer off</label><span></span>
+      <div class="note">For VBand and Vail, which play their own sound. The LED still lights when you key.</div></div>
     <div class="row"><label for="keep_alive">Power-bank keep-alive</label><input id="keep_alive" type="range" min="0" max="30"><span class="val" id="keep_alivev"></span>
-      <div class="hint">Without a PC, a short silent current pulse every few seconds stops power banks switching off. Shorter if yours still cuts out; 0 = off.</div></div>
-    <div class="row"><label for="mute">Mute buzzer</label><span><input id="mute" type="checkbox"> Silent</span><span></span>
-      <div class="hint">For VBand or Vail, which make their own sound. The LED still lights as you key; MCW output is not affected.</div></div>
-  </div>
+      <div class="note">With no PC, a silent 0.3 s current pulse every few seconds keeps a power bank on. Shorten it if your bank still switches off.</div></div>
+  </section>
 
-  <div class="card">
-    <div class="row"><label for="mcw">MCW output</label><select id="mcw"><option value="0">Off</option><option value="1">On: tone + PTT on the bottom pads</option></select><span></span>
-      <div class="hint">Tone and PTT come out on the TONE / GND / PTT pads on the bottom, for an FM radio's mic input. Use a built-in keyer so the tone is formed Morse.</div></div>
-    <div class="row"><label for="ptt_hang">PTT hang</label><input id="ptt_hang" type="range" min="0" max="3000" step="50"><span class="val" id="ptt_hangv"></span></div>
-  </div>
+  <section>
+    <h2>MCW output</h2>
+    <div class="row"><label for="mcw">Tone and PTT</label>
+      <select id="mcw"><option value="0">Off</option><option value="1">On</option></select><span></span>
+      <div class="note">On the TONE, GND and PTT pads on the bottom, for an FM radio's mic input. Use a built-in keyer so the tone is formed Morse.</div></div>
+    <div class="row"><label for="ptt_hang">PTT hang</label><input id="ptt_hang" type="range" min="0" max="3000" step="50"><span class="val" id="ptt_hangv"></span>
+      <div class="note">How long PTT stays on after the last element.</div></div>
+  </section>
 
-  <div class="card">
-    <div class="row"><label for="touch">Fish touch key</label><select id="touch"><option value="0">Off</option><option value="1">On: the fish is a straight key</option></select><span></span>
-      <div class="hint">Touch the copper fish on the back to key, in any keyer mode. Off by default so holding the board doesn't key the radio.</div></div>
-    <div class="row"><label for="touch_sens">Touch threshold</label><input id="touch_sens" type="range" min="5" max="200" step="5"><span class="val" id="touch_sensv"></span>
-      <div class="hint">Lower = more sensitive. Live reading: <span id="touchlive">–</span></div></div>
-  </div>
+  <section>
+    <h2>Touch key</h2>
+    <div class="row"><label for="touch">Fish</label>
+      <select id="touch"><option value="0">Off</option><option value="1">On</option></select><span></span>
+      <div class="note">Touching the copper fish on the back keys like a straight key, in every mode.</div></div>
+    <div class="row"><label for="touch_sens">Threshold</label><input id="touch_sens" type="range" min="5" max="200" step="5"><span class="val" id="touch_sensv"></span>
+      <div class="note">Lower is more sensitive. Now reading <span id="touchlive">–</span>.</div></div>
+  </section>
 
-  <div class="card bar">
-    <button id="boot" disabled>Update firmware…</button>
-    <span style="color:var(--muted);font-size:13px">Restarts the keyer as a USB drive. Drag the new .uf2 file onto it.</span>
-  </div>
+  <section>
+    <h2>Firmware</h2>
+    <div class="row"><label for="boot">Update</label><span><button id="boot" disabled>Restart as USB drive</button></span><span></span>
+      <div class="note">The keyer reappears as the RPI-RP2 drive. Drag the new .uf2 file onto it.</div></div>
+  </section>
 </main>
+
+<div class="dock"><div>
+  <button id="connect" class="go">Connect</button>
+  <button id="save" disabled>Save to keyer</button>
+  <button id="defaults" disabled>Defaults</button>
+  <span id="msg"></span>
+</div></div>
+
 <script>
 const $ = id => document.getElementById(id);
 let port, writer, buf = "";
 const fields = ["keyer", "standalone", "wpm", "swap", "output", "tone", "volume", "keep_alive", "mcw", "ptt_hang", "touch", "touch_sens"];
-const units = { keep_alive: v => v == 0 ? "off" : (v < 2 ? 2 : v) + " s", wpm: v => v + " WPM", tone: v => v + " Hz", volume: v => v == 0 ? "off" : Math.round((v - 100) * 0.4) + " dB", ptt_hang: v => v + " ms", touch_sens: v => "+" + v + "%" };
+const units = {
+  wpm: v => v + " wpm", tone: v => v + " Hz", ptt_hang: v => v + " ms", touch_sens: v => "+" + v + "%",
+  volume: v => v == 0 ? "off" : Math.round((v - 100) * 0.4) + " dB",
+  keep_alive: v => v == 0 ? "off" : "every " + Math.max(2, v) + " s",
+};
 if (!("serial" in navigator)) { $("nows").hidden = false; $("connect").disabled = true; }
-const status = t => $("status").textContent = t;
+function lamp(text, cls) { $("state").textContent = text; $("lamp").className = "lamp " + (cls || ""); }
+const msg = t => $("msg").textContent = t;
 function showVals() { for (const k in units) $(k + "v").textContent = units[k]($(k).value); }
 async function send(line) { if (writer) await writer.write(new TextEncoder().encode(line + "\n")); }
 function apply(s) {
-  if (s.error) { status("Keyer says: " + s.error); return; }
-  if (s.ok) { status(s.ok); return; }
-  if ("touch_raw" in s) { $("touchlive").textContent = `+${s.touch_rise}% ${s.touched ? "(touched)" : ""}`; return; }
+  if (s.error) { msg("Keyer: " + s.error); return; }
+  if (s.ok) { msg(s.ok === "saved" ? "Saved to the keyer." : s.ok); return; }
+  if ("touch_raw" in s) { $("touchlive").textContent = `+${s.touch_rise}%${s.touched ? ", touched" : ""}`; return; }
   if (!s.fw) return;
   for (const f of fields) if (f in s) $(f).value = s[f];
   if ("mute" in s) $("mute").checked = !!s.mute;
   $("keys").value = s.dit_mod ? "ctrl" : "brackets";
-  showVals(); status("Connected, firmware " + s.fw);
+  showVals(); lamp("firmware " + s.fw, "on");
 }
 async function reader() {
   const dec = new TextDecoderStream(); port.readable.pipeTo(dec.writable).catch(() => {});
@@ -115,6 +176,7 @@ async function reader() {
     buf += value; let i;
     while ((i = buf.indexOf("\n")) >= 0) { const line = buf.slice(0, i).trim(); buf = buf.slice(i + 1); try { apply(JSON.parse(line)); } catch (e) {} }
   }
+  lamp("disconnected", "err");
 }
 $("connect").onclick = async () => {
   try {
@@ -123,20 +185,21 @@ $("connect").onclick = async () => {
     writer = port.writable.getWriter();
     reader();
     ["save", "defaults", "boot"].forEach(b => $(b).disabled = false);
-    $("connect").disabled = true; status("Connected"); await send("get");
-  } catch (e) { status("Could not connect: " + e.message); }
+    $("connect").disabled = true; lamp("connected"); msg(""); await send("get");
+  } catch (e) { lamp("not connected", "err"); msg("Couldn't open the port: " + e.message); }
 };
-for (const f of fields) $(f).addEventListener("change", () => { showVals(); send(`set ${f === "swap" ? "swap" : f}=${$(f).value}`); });
-$("mute").addEventListener("change", () => send(`set mute=${$("mute").checked ? 1 : 0}`));
+for (const f of fields) $(f).addEventListener("change", () => { showVals(); msg("Not saved yet."); send(`set ${f}=${$(f).value}`); });
 for (const f of ["wpm", "tone", "volume", "keep_alive", "ptt_hang", "touch_sens"]) $(f).addEventListener("input", showVals);
-setInterval(() => { if (writer && $("touch").value === "1") send("touch"); }, 300);   // live touch reading
+$("mute").addEventListener("change", () => { msg("Not saved yet."); send(`set mute=${$("mute").checked ? 1 : 0}`); });
+setInterval(() => { if (writer && $("touch").value === "1") send("touch"); }, 300);
 $("keys").onchange = async () => {
+  msg("Not saved yet.");
   if ($("keys").value === "ctrl") { await send("set dit_mod=1"); await send("set dah_mod=16"); }
   else { await send("set dit_mod=0"); await send("set dah_mod=0"); await send("set dit_code=47"); await send("set dah_code=48"); }
 };
 $("save").onclick = () => send("save");
-$("defaults").onclick = () => send("defaults");
-$("boot").onclick = () => { if (confirm("Restart the keyer as a USB drive for a firmware update?")) send("bootloader"); };
+$("defaults").onclick = () => { msg("Defaults loaded. Not saved yet."); send("defaults"); };
+$("boot").onclick = () => { if (confirm("Restart the keyer as the RPI-RP2 drive?")) send("bootloader"); };
 showVals();
 </script>
 </body>
