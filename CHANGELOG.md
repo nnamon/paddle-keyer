@@ -1,5 +1,9 @@
 # Paddle keyer changelog
 
+## Firmware v1.3.3, 1 Nov 2026 (board stays v1.0.0)
+
+- Buzzer tone timed in hardware: the carrier runs at 128 times the pitch and DMA paced by its counter steps the 25 % pulse; v1.1.0 to v1.3.2 stepped it from a timer interrupt, and the touch key, USB interrupts and the carrier beat made it screech.
+
 ## Firmware v1.3.2, 1 Nov 2026 (board stays v1.0.0)
 
 - The KEYER settings drive appears on every plug-in, next to the keyboard; holding dit at plug-in is no longer needed (the owner expects to configure the keyer without a special step).

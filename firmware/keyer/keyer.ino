@@ -1,5 +1,5 @@
 /*
-  9V1NE paddle keyer firmware v1.3.2, for board v1.0.0 (RADIO/PC switch; also runs on v0.2.2 to v0.3.0) (RP2040, Arduino-Pico core, Adafruit TinyUSB stack)
+  9V1NE paddle keyer firmware v1.3.3, for board v1.0.0 (RADIO/PC switch; also runs on v0.2.2 to v0.3.0) (RP2040, Arduino-Pico core, Adafruit TinyUSB stack)
 
   Runs whenever the board has 5 V on USB (PC or power bank). Plugged into the radio with the switch on RADIO, the
   board is passive and this code isn't running.
@@ -11,8 +11,8 @@
 
   Pins: GP0 dit (tip), GP1 dah (ring)  -- active low, internal pull-ups, isolation FETs on board
         GP2 buzzer PWM (AO3400A low side, 2 x 10 ohm 1206 from VBUS; the 25 % duty cap keeps them in rating), GP25 status LED (lights with the sidetone)
-        Buzzer drive (fw 1.1.0): a 25 % pulse at the sidetone pitch, its "on" quarter chopped by a ~62.5 kHz PWM carrier
-        whose duty is the volume. The coil and the buzzer's mass average the carrier, so volume changes loudness and
+        Buzzer drive (fw 1.1.0, hardware-timed from 1.3.3): a 25 % pulse at the sidetone pitch, its "on" quarter chopped
+        by a PWM carrier at 128 times the pitch whose duty is the volume. The coil and the buzzer's mass average the carrier, so volume changes loudness and
         keeps the timbre (fw 1.0.0 changed the pulse width, which changed the timbre and barely the loudness).
         Power-bank keep-alive (fw 1.2.0): with no USB host, a short inaudible current pulse through the buzzer coil every
         few seconds ("set keep_alive=5", 0 = off) keeps power banks from switching off at the board's low idle draw.
@@ -34,6 +34,7 @@
 #include "hardware/pwm.h"
 #include "hardware/gpio.h"
 #include "hardware/sync.h"
+#include "hardware/dma.h"
 #include "vdisk.h"
 
 // ---------------------------------------------------------------- pins
@@ -114,57 +115,65 @@ void midiNote(uint8_t note, bool on) {
 }
 
 // ---------------------------------------------------------------- audio (GP2 buzzer = slice 1 A, GP3 MCW tone = slice 1 B)
-// Slice 1 runs a ~62.5 kHz carrier. A repeating timer at four times the pitch steps through the tone's quarters:
-//   quarter 0: buzzer at the volume duty, MCW high | quarter 1: buzzer off, MCW high | quarters 2-3: both off.
-// So the buzzer gets a 25 % pulse at the pitch (as in fw 1.0.0 at full volume) scaled in amplitude by the carrier
-// duty, and the MCW pad gets the same 50 % square as before (the board's RC filter removes the carrier).
-// Average buzzer duty <= 25 % at any volume: R11/R14 stay in rating.
+// Slice 1 runs a carrier at exactly 128 times the pitch (38.4-192 kHz). A DMA channel, paced by slice 1's own wrap,
+// loads one CC word per carrier cycle from a 128-word table that holds one period of the tone:
+//   entries 0-31: buzzer at the volume duty, MCW high | 32-63: buzzer off, MCW high | 64-127: both off.
+// The buzzer gets a 25 % pulse at the pitch (as in fw 1.0.0 at full volume) scaled in amplitude by the carrier duty;
+// the MCW pad gets a 50 % square (the board's RC filter removes the carrier). Carrier and tone come from one counter,
+// so there is no beat between them and no CPU in the timing. fw 1.1.0 to 1.3.2 stepped the tone from a timer interrupt
+// on a free-running 62.5 kHz carrier: the touch key (which reads with interrupts off), USB interrupts and the beat
+// against the carrier made it screech. Average buzzer duty <= 25 % at any volume: R11/R14 stay in rating.
 const uint SLICE = 1;
-const uint32_t CARRIER_HZ = 62500;
+const uint STEPS = 128;                  // carrier cycles per tone period; a power of two for the DMA ring
 uint16_t wrapVal = 2127;
-volatile uint16_t buzzDuty = 0;          // carrier level during the buzzer's on-quarter
-volatile bool buzzOn = false, toneOn = false;
-volatile uint8_t quarter = 0;
-repeating_timer_t toneTimer;
-bool timerRunning = false;
+uint16_t buzzDuty = 0;                   // carrier level during the buzzer's on-quarter
+bool buzzOn = false, toneOn = false, audioRunning = false;
+int dmaCh = -1;
+uint32_t wave[STEPS] __attribute__((aligned(STEPS * 4)));   // slice 1 CC words (A low half, B high half)
 uint16_t volumeLevel() {                 // 0..wrapVal+1, logarithmic: 25 slider steps = 10 dB
   if (S.volume == 0) return 0;
   return (uint16_t)((wrapVal + 1) * powf(10.0f, (S.volume - 100) / 50.0f));
 }
-bool toneTick(repeating_timer_t *) {
-  uint8_t q = quarter = (quarter + 1) & 3;
-  pwm_set_chan_level(SLICE, PWM_CHAN_A, (buzzOn && q == 0) ? buzzDuty : 0);
-  pwm_set_chan_level(SLICE, PWM_CHAN_B, (toneOn && q < 2) ? wrapVal + 1 : 0);
-  return true;
+void waveFill() {                        // the DMA reads these live, so a change lands within one tone period
+  uint32_t b = toneOn ? (uint32_t)(wrapVal + 1) << 16 : 0, a = buzzOn ? buzzDuty : 0;
+  for (uint k = 0; k < STEPS; k++) wave[k] = k < STEPS / 4 ? (a | b) : k < STEPS / 2 ? b : 0;
 }
-void audioUpdate() {                     // start or stop the timer to match buzzOn / toneOn
+void audioUpdate() {                     // start or stop the DMA to match buzzOn / toneOn
   bool need = buzzOn || toneOn;
-  if (need && !timerRunning) {
-    quarter = 3;                         // the first tick starts a fresh period at quarter 0
-    timerRunning = add_repeating_timer_us(-(int64_t)(250000 / S.toneHz), toneTick, nullptr, &toneTimer);
-  } else if (!need && timerRunning) {
-    cancel_repeating_timer(&toneTimer); timerRunning = false;
+  waveFill();
+  if (need && !audioRunning) {
+    dma_channel_config c = dma_channel_get_default_config(dmaCh);
+    channel_config_set_transfer_data_size(&c, DMA_SIZE_32);
+    channel_config_set_read_increment(&c, true);
+    channel_config_set_write_increment(&c, false);
+    channel_config_set_ring(&c, false, 9);                      // wrap the read address every 512 bytes (128 words)
+    channel_config_set_dreq(&c, DREQ_PWM_WRAP0 + SLICE);
+    dma_channel_configure(dmaCh, &c, &pwm_hw->slice[SLICE].cc, wave, 0xFFFFFFFF, true);
+    audioRunning = true;
+  } else if (!need && audioRunning) {
+    dma_channel_abort(dmaCh); audioRunning = false;
     pwm_set_chan_level(SLICE, PWM_CHAN_A, 0); pwm_set_chan_level(SLICE, PWM_CHAN_B, 0);
   }
 }
 void audioInit() {
   gpio_set_function(PIN_BUZZ, GPIO_FUNC_PWM);
   gpio_set_function(PIN_TONE, GPIO_FUNC_PWM);
-  gpio_set_drive_strength(PIN_BUZZ, GPIO_DRIVE_STRENGTH_12MA);   // AO3400A gate: ~0.3 us edges at the 62.5 kHz carrier
+  gpio_set_drive_strength(PIN_BUZZ, GPIO_DRIVE_STRENGTH_12MA);   // AO3400A gate: ~0.3 us edges at up to 192 kHz
   gpio_set_slew_rate(PIN_BUZZ, GPIO_SLEW_RATE_FAST);
-  wrapVal = (uint16_t)(clock_get_hz(clk_sys) / CARRIER_HZ) - 1;
   pwm_set_clkdiv(SLICE, 1.0f);
   pwm_set_wrap(SLICE, wrapVal);
   pwm_set_chan_level(SLICE, PWM_CHAN_A, 0);
   pwm_set_chan_level(SLICE, PWM_CHAN_B, 0);
   pwm_set_enabled(SLICE, true);
-  buzzDuty = volumeLevel();
+  dmaCh = dma_claim_unused_channel(true);
 }
-void audioPitch(uint16_t hz) {           // restart the timer at the new pitch if it is running
+void audioPitch(uint16_t hz) {           // 300-1500 Hz -> wrap 3463-692; pitch error < 0.1 %
   S.toneHz = constrain(hz, 300, 1500);
-  if (timerRunning) { cancel_repeating_timer(&toneTimer); timerRunning = false; audioUpdate(); }
+  wrapVal = (uint16_t)(clock_get_hz(clk_sys) / (STEPS * S.toneHz)) - 1;
+  pwm_set_wrap(SLICE, wrapVal);
+  buzzDuty = volumeLevel(); waveFill();
 }
-void audioVolume() { buzzDuty = volumeLevel(); }
+void audioVolume() { buzzDuty = volumeLevel(); waveFill(); }
 void buzz(bool on) {
   if (on == buzzOn) return;
   buzzOn = on;
@@ -178,14 +187,14 @@ void mcwTone(bool on) {
 
 // Power-bank keep-alive. The board idles at ~25-30 mA, below the 50-100 mA many power banks need to stay on. With no
 // USB host and nothing sounding, every S.keepAlive seconds the buzzer coil draws ~150 mA for 300 ms, driven at the
-// 62.5 kHz carrier (no audible tone) and ramped over 40 ms each way so the diaphragm moves too slowly to click. Per
+// PWM carrier (38-192 kHz, no audible tone) and ramped over 40 ms each way so the diaphragm moves too slowly to click. Per
 // 10 ohm resistor that is 0.24 W for 0.3 s, ~15 mW averaged at 5 s: inside the 1206 rating.
 void keepAliveStep(bool allowed) {
   static uint32_t idleSince = 0, pulseAt = 0;
   static bool pulsing = false;
   uint32_t now = millis();
-  if (!allowed || timerRunning || !S.keepAlive) {
-    if (pulsing && !timerRunning) pwm_set_chan_level(SLICE, PWM_CHAN_A, 0);
+  if (!allowed || audioRunning || !S.keepAlive) {
+    if (pulsing && !audioRunning) pwm_set_chan_level(SLICE, PWM_CHAN_A, 0);
     pulsing = false; idleSince = now; return;
   }
   if (!pulsing) {
@@ -294,7 +303,7 @@ void midiPoll() {
 const char *keyerName(uint8_t k) { return k == K_PASSTHROUGH ? "passthrough" : k == K_STRAIGHT ? "straight" : k == K_IAMBIC_A ? "iambicA" : "iambicB"; }
 uint8_t keyerFromName(const String &v) { return v == "straight" ? K_STRAIGHT : v == "iambicA" ? K_IAMBIC_A : v == "iambicB" ? K_IAMBIC_B : K_PASSTHROUGH; }
 void printSettings() {
-  Serial.printf("{\"fw\":\"1.3.2\",\"hw\":\"1.0.0\",\"keyer\":\"%s\",\"standalone\":\"%s\",\"wpm\":%u,\"tone\":%u,\"volume\":%u,\"output\":%u,"
+  Serial.printf("{\"fw\":\"1.3.3\",\"hw\":\"1.0.0\",\"keyer\":\"%s\",\"standalone\":\"%s\",\"wpm\":%u,\"tone\":%u,\"volume\":%u,\"output\":%u,"
                 "\"swap\":%u,\"mcw\":%u,\"ptt_hang\":%u,\"dit_mod\":%u,\"dah_mod\":%u,\"dit_code\":%u,\"dah_code\":%u,"
                 "\"touch\":%u,\"touch_sens\":%u,\"mute\":%u,\"keep_alive\":%u}\n",
                 keyerName(S.keyer), keyerName(S.standalone), S.wpm, S.toneHz, S.volume, S.output, S.swapPaddles, S.mcw, S.pttHangMs,
@@ -347,7 +356,7 @@ void setup() {
   gpio_init(PIN_TOUCH); gpio_disable_pulls(PIN_TOUCH); gpio_put(PIN_TOUCH, 0); gpio_set_dir(PIN_TOUCH, GPIO_OUT);
   audioInit(); audioPitch(S.toneHz);
   TinyUSBDevice.setManufacturerDescriptor("9V1NE");
-  TinyUSBDevice.setProductDescriptor("Paddle keyer v1.0.0 fw 1.3.2");
+  TinyUSBDevice.setProductDescriptor("Paddle keyer v1.0.0 fw 1.3.3");
   TinyUSBDevice.setConfigurationMaxPower(150);   // RP2040 ~25 mA + buzzer <= ~40 mA average (25 % of ~160 mA peak)
   hid.setReportDescriptor(hidDesc, sizeof(hidDesc));
   hid.setPollInterval(1);
@@ -355,7 +364,7 @@ void setup() {
   midiUsb.begin();
   // Settings drive: always offered next to the keyboard, MIDI and serial interfaces.
   if (vdisk::fits()) {
-    msc.setID("9V1NE", "Paddle keyer", "1.32");
+    msc.setID("9V1NE", "Paddle keyer", "1.33");
     msc.setCapacity(vdisk::BLOCKS, vdisk::BLOCK);
     msc.setReadWriteCallback(mscRead, mscWrite, mscFlush);
     msc.setWritableCallback(mscWritable);

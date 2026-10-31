@@ -86,7 +86,7 @@ static const char CONFIG_HTM[] = R"PAGE(<!doctype html>
 <body>
 <main>
   <h1>Paddle keyer</h1>
-  <div class="sub"><span>Board v1.0.0 · Firmware v1.3.2</span><span class="pill" id="pill"><i></i><span id="state">Not connected</span></span></div>
+  <div class="sub"><span>Board v1.0.0 · Firmware v1.3.3</span><span class="pill" id="pill"><i></i><span id="state">Not connected</span></span></div>
   <p id="nows" hidden>This browser can't open a serial port. Use Chrome or Edge on a desktop.</p>
 
   <div class="block">
