@@ -312,5 +312,5 @@ An outside reviewer audited the v0.2.3 package (source, footprints, firmware, ar
 
 ## Known issues (errata)
 
-- **v1.0.0 with firmware 1.0.0: power banks switch off when idle.** The board draws about 25–30 mA between elements. Firmware v1.2.0 adds keep-alive pulses; v2.0.0 candidate: a dedicated pulsed load.
+- **v1.0.0: power banks switch off when idle.** The board draws about 25–30 mA between elements. Firmware v1.2.0 adds keep-alive pulses (v1.3.4: about 65 mA averaged). The owner's bank switches off even while keying at full volume, which draws the same average, so its threshold is above what the buzzer circuit can draw within rating. The USB data lines can't help: banks switch off on output current, and the CC pins have only R1/R2 (no PD controller). Use a bank with a low-current or always-on mode, or a wall charger. v2.0.0 candidate: a dedicated load of about 150 mA, or a PD sink controller.
 None yet; no board has been built.

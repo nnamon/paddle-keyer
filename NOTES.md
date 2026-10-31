@@ -73,7 +73,7 @@ None yet.
 - Two builds handed out under one number (v1.1.0 twice, the second with the keep-alive) can't be told apart. Every build handed out gets its own version (now in GUIDELINES).
 - PWM duty on a magnetic buzzer is not a volume control: narrow pulses keep their harmonics near the buzzer's resonance, so the sound changes colour, not level. Scale the amplitude with a carrier instead.
 - Don't time audio from an interrupt on the RP2040 when other code disables interrupts (the touch key's capacitance read does). Generate it in hardware: PWM plus DMA paced by the same PWM counter, so carrier and tone can't beat.
-- A 0.3 s load pulse every 5 s (about 9 mA averaged) doesn't keep a power bank on. Size a keep-alive by its average current, and check it against the bank, not only the meter.
+- A 0.3 s load pulse every 5 s (about 9 mA averaged) doesn't keep a power bank on. Size a keep-alive by its average current, and check it against the bank, not only the meter. The owner's bank switched off even while keying at full volume (about 65 mA averaged), so some banks need more than this board can draw; a v2 keep-alive needs its own load sized to about 150 mA.
 
 ### Layout and tooling
 - **Check imported pin names against the datasheet.** tscircuit's JLCPCB import swapped the XC6206's VIN and VOUT.
