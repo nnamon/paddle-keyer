@@ -64,6 +64,8 @@
     <div class="row"><label for="tone">Sidetone pitch</label><input id="tone" type="range" min="300" max="1500" step="10"><span class="val" id="tonev"></span></div>
     <div class="row"><label for="volume">Buzzer volume</label><input id="volume" type="range" min="0" max="100"><span class="val" id="volumev"></span>
       <div class="hint">Each quarter of the slider is 10 dB quieter. Firmware 1.0.0 only changed the tone's colour here.</div></div>
+    <div class="row"><label for="keep_alive">Power-bank keep-alive</label><input id="keep_alive" type="range" min="0" max="30"><span class="val" id="keep_alivev"></span>
+      <div class="hint">Without a PC, a short silent current pulse every few seconds stops power banks switching off. Shorter if yours still cuts out; 0 = off.</div></div>
     <div class="row"><label for="mute">Mute buzzer</label><span><input id="mute" type="checkbox"> Silent</span><span></span>
       <div class="hint">For VBand or Vail, which make their own sound. The LED still lights as you key; MCW output is not affected.</div></div>
   </div>
@@ -89,8 +91,8 @@
 <script>
 const $ = id => document.getElementById(id);
 let port, writer, buf = "";
-const fields = ["keyer", "standalone", "wpm", "swap", "output", "tone", "volume", "mcw", "ptt_hang", "touch", "touch_sens"];
-const units = { wpm: v => v + " WPM", tone: v => v + " Hz", volume: v => v == 0 ? "off" : Math.round((v - 100) * 0.4) + " dB", ptt_hang: v => v + " ms", touch_sens: v => "+" + v + "%" };
+const fields = ["keyer", "standalone", "wpm", "swap", "output", "tone", "volume", "keep_alive", "mcw", "ptt_hang", "touch", "touch_sens"];
+const units = { keep_alive: v => v == 0 ? "off" : (v < 2 ? 2 : v) + " s", wpm: v => v + " WPM", tone: v => v + " Hz", volume: v => v == 0 ? "off" : Math.round((v - 100) * 0.4) + " dB", ptt_hang: v => v + " ms", touch_sens: v => "+" + v + "%" };
 if (!("serial" in navigator)) { $("nows").hidden = false; $("connect").disabled = true; }
 const status = t => $("status").textContent = t;
 function showVals() { for (const k in units) $(k + "v").textContent = units[k]($(k).value); }
@@ -126,7 +128,7 @@ $("connect").onclick = async () => {
 };
 for (const f of fields) $(f).addEventListener("change", () => { showVals(); send(`set ${f === "swap" ? "swap" : f}=${$(f).value}`); });
 $("mute").addEventListener("change", () => send(`set mute=${$("mute").checked ? 1 : 0}`));
-for (const f of ["wpm", "tone", "volume", "ptt_hang", "touch_sens"]) $(f).addEventListener("input", showVals);
+for (const f of ["wpm", "tone", "volume", "keep_alive", "ptt_hang", "touch_sens"]) $(f).addEventListener("input", showVals);
 setInterval(() => { if (writer && $("touch").value === "1") send("touch"); }, 300);   // live touch reading
 $("keys").onchange = async () => {
   if ($("keys").value === "ctrl") { await send("set dit_mod=1"); await send("set dah_mod=16"); }

@@ -14,7 +14,7 @@ For board v1.0.0; also runs on v0.2.2 to v0.3.0 (same GPIOs). Its major version 
 - FQBN: `rp2040:rp2040:generic:flash=4194304_3145728,boot2=boot2_w25q080_2_padded_checksum,usbstack=tinyusb,freq=133`
 - `arduino-cli compile --fqbn <FQBN> --output-dir out keyer`, then rename `out/keyer.ino.uf2`.
 - The build is reproducible: rebuilt twice on 1 Nov 2026, the UF2 matched byte for byte
-  (SHA-256 `ba218e779447b592e5d514f493cc485548e119595e7d9aa2157269e1138e35d2`). It uses 89,444 bytes of flash.
+  (SHA-256 `7668372989e969168ac0a0b6249f25a5224e42a380333598b0c90ab3b9d8a975`). It uses 89,780 bytes of flash.
 
 ## Versions
 
@@ -24,7 +24,7 @@ For board v1.0.0; also runs on v0.2.2 to v0.3.0 (same GPIOs). Its major version 
 ## Defaults
 
 - Passthrough keyer on a PC (VBand or Vail does the timing), iambic B without a PC, 18 WPM.
-- Left/Right Ctrl, keyboard output, 650 Hz sidetone, volume 75 (−10 dB), buzzer not muted, MCW off, fish touch key off.
+- Left/Right Ctrl, keyboard output, 650 Hz sidetone, volume 75 (−10 dB), buzzer not muted, power-bank keep-alive every 5 s, MCW off, fish touch key off.
 - Settings are saved to flash with **Save to keyer** on the config page. On load, every field is clamped to its valid range.
 
 ## Safety limits
@@ -36,7 +36,8 @@ For board v1.0.0; also runs on v0.2.2 to v0.3.0 (same GPIOs). Its major version 
 - The buzzer gets a 25 % pulse at the sidetone pitch. During the pulse, GP2 runs a 62.5 kHz PWM carrier whose duty is the volume; the coil and the buzzer's mass average it, so the volume slider changes loudness, not the tone's colour. Each 25 slider steps are 10 dB (100 = full, 50 = −20 dB, 0 = off). A repeating timer at four times the pitch steps the pulse; the MCW pad still gets a 50 % square at the pitch.
 - v1.0.0 set the volume by changing the pulse width (0–25 %). That mostly changed the harmonics, so the slider changed the sound more than the loudness.
 - **Mute buzzer** (config page, `set mute=1`) silences the buzzer only; the LED still lights with each element, MCW tone and PTT are unaffected. Saved with **Save to keyer**.
-- Settings saved by v1.0.0 carry over (mute off). A saved volume keeps its number, which now means a different level: 60 is −16 dB.
+- **Power-bank keep-alive** (config page, `set keep_alive=5`, 0 = off): the board idles at about 25–30 mA, below what many power banks need to stay on. With no USB host and nothing sounding, every 5 s (2–30 s) the buzzer coil draws about 150 mA for 300 ms, driven at the 62.5 kHz carrier so no tone is heard, and ramped over 40 ms each way so the diaphragm doesn't click. Each 10 Ω resistor takes 0.24 W for 0.3 s, about 15 mW averaged.
+- Settings saved by v1.0.0 carry over (mute off, keep-alive 5 s). A saved volume keeps its number, which now means a different level: 60 is −16 dB.
 - MIDI-forced tone ≤ 3 s per note.
 - **Transmit timeout:** 60 s of continuous key-down drops sidetone and PTT until every input is released.
 - **Arming:** nothing keys (keys, MIDI, buzzer, PTT) until both paddle inputs have read open for 200 ms after power-up. With the switch on RADIO and a host on the socket, the inputs can read held from power-up, so the keyer never arms; the LED blinks while they read held.

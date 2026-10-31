@@ -162,7 +162,7 @@ FR-4 TG135, 2 layers, 1.6 mm, 1 oz outer copper, HASL, green mask, white silkscr
 3. Set the keyer, the standalone keyer, speed, swap, output, keys, sidetone, MCW and touch key, then **Save to keyer**.
 4. To update later: **Update firmware…** on the page, or hold BOOT while plugging in.
 
-The board asks the PC for 150 mA. Some power banks switch off at this load (50–70 mA); use one with a low-current mode.
+The board idles at about 25–30 mA, which many power banks treat as nothing connected. Firmware v1.1.0 keeps them on with a short silent current pulse every 5 s (config page, "Power-bank keep-alive"). If a bank still cuts out, shorten the interval or use its low-current mode.
 
 Cables: a stereo TRS plug for the paddle (a mono plug grounds the ring, which reads as a stuck dah); a USB-C to USB-C cable **that carries data** for the radio.
 
@@ -312,4 +312,5 @@ An outside reviewer audited the v0.2.3 package (source, footprints, firmware, ar
 
 ## Known issues (errata)
 
+- **v1.0.0 with firmware 1.0.0: power banks switch off when idle.** The board draws about 25–30 mA between elements. Firmware v1.1.0 adds keep-alive pulses; v2.0.0 candidate: a dedicated pulsed load.
 None yet; no board has been built.

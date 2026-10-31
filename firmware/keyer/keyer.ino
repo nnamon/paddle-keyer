@@ -14,6 +14,8 @@
         Buzzer drive (fw 1.1.0): a 25 % pulse at the sidetone pitch, its "on" quarter chopped by a ~62.5 kHz PWM carrier
         whose duty is the volume. The coil and the buzzer's mass average the carrier, so volume changes loudness and
         keeps the timbre (fw 1.0.0 changed the pulse width, which changed the timbre and barely the loudness).
+        Power-bank keep-alive (fw 1.1.0): with no USB host, a short inaudible current pulse through the buzzer coil every
+        few seconds ("set keep_alive=5", 0 = off) keeps power banks from switching off at the board's low idle draw.
         Mute (fw 1.1.0): "set mute=1" or the config page's "Mute buzzer" checkbox silences the buzzer only; the LED still
         lights with each element, and MCW tone and PTT are unaffected.
         MCW (assembled, off by default): GP3 tone PWM -> 47k/1k divider -> 1uF -> TONE pad (bottom),
@@ -52,22 +54,24 @@ struct Settings {
   uint8_t touch;        // 0/1: the fish on the back is a straight key
   uint8_t touchSens;    // % rise over the untouched reading that counts as a touch (5..200)
   uint8_t mute;         // 0/1: buzzer silent (config page checkbox); MCW tone and PTT are not affected
+  uint8_t keepAlive;    // seconds between power-bank keep-alive pulses with no USB host (0 = off, 2..30)
 };
 const uint32_t MAGIC = 0x9A1E0006, MAGIC_V5 = 0x9A1E0005;   // V5 = fw 1.0.0 layout: the same fields without mute
 Settings S;
 
 void defaults() {
-  S = {MAGIC, K_PASSTHROUGH, 18, 650, 75, 0, 0, K_IAMBIC_B, 0, 700, 0x01, 0x10, 0x2F, 0x30, 0, 30, 0};
+  S = {MAGIC, K_PASSTHROUGH, 18, 650, 75, 0, 0, K_IAMBIC_B, 0, 700, 0x01, 0x10, 0x2F, 0x30, 0, 30, 0, 5};
 }
 void loadSettings() {
   EEPROM.begin(256);
   EEPROM.get(0, S);
-  if (S.magic == MAGIC_V5) { S.magic = MAGIC; S.mute = 0; }   // settings saved by fw 1.0.0 carry over, mute off
+  if (S.magic == MAGIC_V5) { S.magic = MAGIC; S.mute = 0; S.keepAlive = 5; }   // fw 1.0.0 settings carry over
   if (S.magic != MAGIC) { defaults(); return; }
   // a corrupt or hand-edited flash image must not push the buzzer past 25 % duty or select a missing mode
   S.wpm = constrain(S.wpm, 5, 50); S.toneHz = constrain(S.toneHz, 300, 1500); S.volume = min<uint8_t>(S.volume, 100);
   if (S.output > 2) S.output = 0;
   S.swapPaddles = S.swapPaddles ? 1 : 0; S.mcw = S.mcw ? 1 : 0; S.touch = S.touch ? 1 : 0; S.mute = S.mute ? 1 : 0;
+  if (S.keepAlive) S.keepAlive = constrain(S.keepAlive, 2, 30);
   if (S.keyer != K_PASSTHROUGH && S.keyer != K_STRAIGHT && S.keyer != K_IAMBIC_A && S.keyer != K_IAMBIC_B) S.keyer = K_PASSTHROUGH;
   if (S.standalone != K_STRAIGHT && S.standalone != K_IAMBIC_A && S.standalone != K_IAMBIC_B) S.standalone = K_IAMBIC_B;
   S.pttHangMs = min<uint16_t>(S.pttHangMs, 3000); S.touchSens = constrain(S.touchSens, 5, 200);
@@ -159,6 +163,28 @@ void mcwTone(bool on) {
   if (on == toneOn) return;
   toneOn = on;
   audioUpdate();
+}
+
+// Power-bank keep-alive. The board idles at ~25-30 mA, below the 50-100 mA many power banks need to stay on. With no
+// USB host and nothing sounding, every S.keepAlive seconds the buzzer coil draws ~150 mA for 300 ms, driven at the
+// 62.5 kHz carrier (no audible tone) and ramped over 40 ms each way so the diaphragm moves too slowly to click. Per
+// 10 ohm resistor that is 0.24 W for 0.3 s, ~15 mW averaged at 5 s: inside the 1206 rating.
+void keepAliveStep(bool allowed) {
+  static uint32_t idleSince = 0, pulseAt = 0;
+  static bool pulsing = false;
+  uint32_t now = millis();
+  if (!allowed || timerRunning || !S.keepAlive) {
+    if (pulsing && !timerRunning) pwm_set_chan_level(SLICE, PWM_CHAN_A, 0);
+    pulsing = false; idleSince = now; return;
+  }
+  if (!pulsing) {
+    if (now - idleSince < (uint32_t)S.keepAlive * 1000) return;
+    pulsing = true; pulseAt = now;
+  }
+  uint32_t t = now - pulseAt;
+  if (t >= 300) { pwm_set_chan_level(SLICE, PWM_CHAN_A, 0); pulsing = false; idleSince = now; return; }
+  uint32_t ramp = t < 40 ? t : (t > 260 ? 300 - t : 40);
+  pwm_set_chan_level(SLICE, PWM_CHAN_A, (uint16_t)((wrapVal + 1) * ramp / 40));
 }
 
 // ---------------------------------------------------------------- inputs
@@ -259,9 +285,9 @@ uint8_t keyerFromName(const String &v) { return v == "straight" ? K_STRAIGHT : v
 void printSettings() {
   Serial.printf("{\"fw\":\"1.1.0\",\"hw\":\"1.0.0\",\"keyer\":\"%s\",\"standalone\":\"%s\",\"wpm\":%u,\"tone\":%u,\"volume\":%u,\"output\":%u,"
                 "\"swap\":%u,\"mcw\":%u,\"ptt_hang\":%u,\"dit_mod\":%u,\"dah_mod\":%u,\"dit_code\":%u,\"dah_code\":%u,"
-                "\"touch\":%u,\"touch_sens\":%u,\"mute\":%u}\n",
+                "\"touch\":%u,\"touch_sens\":%u,\"mute\":%u,\"keep_alive\":%u}\n",
                 keyerName(S.keyer), keyerName(S.standalone), S.wpm, S.toneHz, S.volume, S.output, S.swapPaddles, S.mcw, S.pttHangMs,
-                S.ditKey, S.dahKey, S.ditCode, S.dahCode, S.touch, S.touchSens, S.mute);
+                S.ditKey, S.dahKey, S.ditCode, S.dahCode, S.touch, S.touchSens, S.mute, S.keepAlive);
 }
 void handleLine(String l) {
   l.trim();
@@ -293,6 +319,7 @@ void handleLine(String l) {
     else if (k == "touch") S.touch = n ? 1 : 0;
     else if (k == "touch_sens") S.touchSens = constrain(n, 5, 200);
     else if (k == "mute") S.mute = n ? 1 : 0;
+    else if (k == "keep_alive") S.keepAlive = n <= 0 ? 0 : constrain(n, 2, 30);
     else { Serial.println("{\"error\":\"unknown setting\"}"); return; }
     printSettings(); return;
   }
@@ -387,6 +414,7 @@ void loop() {
   else if (millis() - soundSince > 60000) txLocked = true;
   bool sound = want && !txLocked;
   buzz(sound && S.volume > 0 && !S.mute);
+  keepAliveStep(standalone && !sound && !jammed);
   digitalWrite(PIN_STATUS, jammed ? (millis() / 250) & 1 : sound);   // the LED shows keying even when muted
 
   // optional MCW: PTT first, tone 60 ms later (radio key-up time), PTT held for pttHangMs after the last element
