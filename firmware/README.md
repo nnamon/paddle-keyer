@@ -1,10 +1,10 @@
-# Paddle keyer firmware v1.0.0
+# Paddle keyer firmware v1.1.0
 
 For board v1.0.0; also runs on v0.2.2 to v0.3.0 (same GPIOs). Its major version follows the board spin. The firmware never sees the RADIO/PC switch; it runs whenever the board has 5 V.
 
 | File | What it is |
 |---|---|
-| `paddle-keyer_fw_v1.0.0.uf2` | Build of `keyer/keyer.ino`. Drag it onto the RPI-RP2 drive. |
+| `paddle-keyer_fw_v1.1.0.uf2` | Build of `keyer/keyer.ino`. Drag it onto the RPI-RP2 drive. |
 | `keyer/keyer.ino` | Source. USB keyboard (VBand), USB MIDI (Vail), serial settings, built-in iambic A/B keyer, buzzer sidetone, MCW tone and PTT, fish touch key. |
 | `config.html` | Settings page. Open it in Chrome or Edge (Web Serial) with the keyer plugged in. |
 
@@ -13,23 +13,30 @@ For board v1.0.0; also runs on v0.2.2 to v0.3.0 (same GPIOs). Its major version 
 - arduino-cli 1.1.1, Arduino-Pico core (earlephilhower) 6.3.0, Adafruit TinyUSB stack (bundled with the core).
 - FQBN: `rp2040:rp2040:generic:flash=4194304_3145728,boot2=boot2_w25q080_2_padded_checksum,usbstack=tinyusb,freq=133`
 - `arduino-cli compile --fqbn <FQBN> --output-dir out keyer`, then rename `out/keyer.ino.uf2`.
-- The build is reproducible: rebuilt twice on 25 Oct 2026, the UF2 matched byte for byte
-  (SHA-256 `604cb1a3b20b9cb7af691ccc87333498901f8c5497f37a827a823118932b88ad`). It uses 89,092 bytes of flash.
+- The build is reproducible: rebuilt twice on 1 Nov 2026, the UF2 matched byte for byte
+  (SHA-256 `ba218e779447b592e5d514f493cc485548e119595e7d9aa2157269e1138e35d2`). It uses 89,444 bytes of flash.
 
 ## Versions
 
-- The serial `get` reply reports `"fw":"1.0.0","hw":"1.0.0"`. The USB product string is "Paddle keyer v1.0.0 fw 1.0.0".
-- Same code as v0.2.5 apart from the version strings. Not yet tested on hardware. Recorded as `paddle-keyer-fw-v1.0.0` in `TAGS.tsv`.
+- The serial `get` reply reports `"fw":"1.1.0","hw":"1.0.0"`. The USB product string is "Paddle keyer v1.0.0 fw 1.1.0".
+- v1.0.0 ran on the first board (1 Nov 2026). v1.1.0 is not yet tested on hardware. Recorded as `paddle-keyer-fw-v1.1.0` in `TAGS.tsv`.
 
 ## Defaults
 
 - Passthrough keyer on a PC (VBand or Vail does the timing), iambic B without a PC, 18 WPM.
-- Left/Right Ctrl, keyboard output, 650 Hz sidetone, volume 60, MCW off, fish touch key off.
+- Left/Right Ctrl, keyboard output, 650 Hz sidetone, volume 75 (−10 dB), buzzer not muted, MCW off, fish touch key off.
 - Settings are saved to flash with **Save to keyer** on the config page. On load, every field is clamped to its valid range.
 
 ## Safety limits
 
-- Buzzer duty ≤ 25 % (R11/R14 rating), 1 s watchdog.
+- Buzzer average duty ≤ 25 % at any volume (R11/R14 rating), 1 s watchdog.
+
+## Buzzer drive (from v1.1.0)
+
+- The buzzer gets a 25 % pulse at the sidetone pitch. During the pulse, GP2 runs a 62.5 kHz PWM carrier whose duty is the volume; the coil and the buzzer's mass average it, so the volume slider changes loudness, not the tone's colour. Each 25 slider steps are 10 dB (100 = full, 50 = −20 dB, 0 = off). A repeating timer at four times the pitch steps the pulse; the MCW pad still gets a 50 % square at the pitch.
+- v1.0.0 set the volume by changing the pulse width (0–25 %). That mostly changed the harmonics, so the slider changed the sound more than the loudness.
+- **Mute buzzer** (config page, `set mute=1`) silences the buzzer only; the LED still lights with each element, MCW tone and PTT are unaffected. Saved with **Save to keyer**.
+- Settings saved by v1.0.0 carry over (mute off). A saved volume keeps its number, which now means a different level: 60 is −16 dB.
 - MIDI-forced tone ≤ 3 s per note.
 - **Transmit timeout:** 60 s of continuous key-down drops sidetone and PTT until every input is released.
 - **Arming:** nothing keys (keys, MIDI, buzzer, PTT) until both paddle inputs have read open for 200 ms after power-up. With the switch on RADIO and a host on the socket, the inputs can read held from power-up, so the keyer never arms; the LED blinks while they read held.

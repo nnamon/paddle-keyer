@@ -16,7 +16,8 @@
 | Firmware v0.2.3 | 24 Oct 2026 | Transmit timeout, RADIO-position detection, settings clamp. Builds; not tested on hardware. |
 | Firmware v0.2.4 | 24 Oct 2026 | Outputs arm only after the paddle inputs read open (second review). Builds; not tested on hardware. |
 | Firmware v0.2.5 | 24 Oct 2026 | Version strings for board v0.3.0. Builds; not tested on hardware. |
-| Firmware v1.0.0 | 25 Oct 2026 | Version strings for board v1.0.0. Builds; not tested on hardware. |
+| Firmware v1.0.0 | 25 Oct 2026 | Version strings for board v1.0.0. Ran on the first board 1 Nov 2026. |
+| Firmware v1.1.0 | 1 Nov 2026 | Volume changes loudness (carrier-chopped pulse), mute checkbox. Builds; not tested on hardware. |
 
 The keyer is pre-production (MAJOR 0). The relay board v0.2.1a was dropped on 24 Oct 2026: the switch removes the risks of a relay placed 180° (its coil has a polarity) and of a radio or cable that supplies 5 V. Its files are in git history at commit `4f3f602` (`paddle-keyer/A_relay/`).
 
@@ -60,6 +61,9 @@ None yet.
 - Check I²R × duty in series resistors that drive coils or buzzers, cap duty in firmware, and add a watchdog.
 - Every relay coil needs a clamp diode; bulk capacitance does not stand in for one.
 - Host-driven outputs (a MIDI note-on) need a timeout.
+
+### Firmware (v1.1.0)
+- PWM duty on a magnetic buzzer is not a volume control: narrow pulses keep their harmonics near the buzzer's resonance, so the sound changes colour, not level. Scale the amplitude with a carrier instead.
 
 ### Layout and tooling
 - **Check imported pin names against the datasheet.** tscircuit's JLCPCB import swapped the XC6206's VIN and VOUT.

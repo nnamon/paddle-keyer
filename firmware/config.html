@@ -32,7 +32,7 @@
 <body>
 <main>
   <h1>Paddle keyer settings</h1>
-  <p class="sub">9V1NE paddle keyer v1.0.0, firmware v1.0.0. Plug the keyer into this computer, then connect. Needs Chrome or Edge (Web Serial).</p>
+  <p class="sub">9V1NE paddle keyer v1.0.0, firmware v1.1.0. Plug the keyer into this computer, then connect. Needs Chrome or Edge (Web Serial).</p>
 
   <div class="card bar">
     <button id="connect" class="primary">Connect</button>
@@ -62,7 +62,10 @@
 
   <div class="card">
     <div class="row"><label for="tone">Sidetone pitch</label><input id="tone" type="range" min="300" max="1500" step="10"><span class="val" id="tonev"></span></div>
-    <div class="row"><label for="volume">Buzzer volume</label><input id="volume" type="range" min="0" max="100"><span class="val" id="volumev"></span></div>
+    <div class="row"><label for="volume">Buzzer volume</label><input id="volume" type="range" min="0" max="100"><span class="val" id="volumev"></span>
+      <div class="hint">Each quarter of the slider is 10 dB quieter. Firmware 1.0.0 only changed the tone's colour here.</div></div>
+    <div class="row"><label for="mute">Mute buzzer</label><span><input id="mute" type="checkbox"> Silent</span><span></span>
+      <div class="hint">For VBand or Vail, which make their own sound. The LED still lights as you key; MCW output is not affected.</div></div>
   </div>
 
   <div class="card">
@@ -87,7 +90,7 @@
 const $ = id => document.getElementById(id);
 let port, writer, buf = "";
 const fields = ["keyer", "standalone", "wpm", "swap", "output", "tone", "volume", "mcw", "ptt_hang", "touch", "touch_sens"];
-const units = { wpm: v => v + " WPM", tone: v => v + " Hz", volume: v => v + "%", ptt_hang: v => v + " ms", touch_sens: v => "+" + v + "%" };
+const units = { wpm: v => v + " WPM", tone: v => v + " Hz", volume: v => v == 0 ? "off" : Math.round((v - 100) * 0.4) + " dB", ptt_hang: v => v + " ms", touch_sens: v => "+" + v + "%" };
 if (!("serial" in navigator)) { $("nows").hidden = false; $("connect").disabled = true; }
 const status = t => $("status").textContent = t;
 function showVals() { for (const k in units) $(k + "v").textContent = units[k]($(k).value); }
@@ -98,6 +101,7 @@ function apply(s) {
   if ("touch_raw" in s) { $("touchlive").textContent = `+${s.touch_rise}% ${s.touched ? "(touched)" : ""}`; return; }
   if (!s.fw) return;
   for (const f of fields) if (f in s) $(f).value = s[f];
+  if ("mute" in s) $("mute").checked = !!s.mute;
   $("keys").value = s.dit_mod ? "ctrl" : "brackets";
   showVals(); status("Connected, firmware " + s.fw);
 }
@@ -121,6 +125,7 @@ $("connect").onclick = async () => {
   } catch (e) { status("Could not connect: " + e.message); }
 };
 for (const f of fields) $(f).addEventListener("change", () => { showVals(); send(`set ${f === "swap" ? "swap" : f}=${$(f).value}`); });
+$("mute").addEventListener("change", () => send(`set mute=${$("mute").checked ? 1 : 0}`));
 for (const f of ["wpm", "tone", "volume", "ptt_hang", "touch_sens"]) $(f).addEventListener("input", showVals);
 setInterval(() => { if (writer && $("touch").value === "1") send("touch"); }, 300);   // live touch reading
 $("keys").onchange = async () => {
