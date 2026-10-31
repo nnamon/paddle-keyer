@@ -1,11 +1,15 @@
 # Paddle keyer changelog
 
+## Firmware v1.2.0, 1 Nov 2026 (board stays v1.0.0)
+
+- Power-bank keep-alive: with no USB host, a 300 ms, ~150 mA pulse through the buzzer coil every 5 s (2–30 s, 0 = off), at the 62.5 kHz carrier and ramped, so it is silent. A power bank switched off a few seconds after the last key press at bring-up.
+- Settings saved by v1.0.0 or v1.1.0 carry over with keep-alive 5 s.
+
 ## Firmware v1.1.0, 1 Nov 2026 (board stays v1.0.0)
 
 - Volume now changes loudness: the buzzer's 25 % pulse is chopped by a 62.5 kHz carrier whose duty is the volume, logarithmic, 10 dB per 25 slider steps. v1.0.0 changed the pulse width, which changed the timbre more than the loudness (reported at bring-up).
 - **Mute buzzer** checkbox on the config page (`set mute=1`), for VBand and Vail, which make their own sound. The LED still shows keying; MCW unaffected.
-- Power-bank keep-alive: with no USB host, a 300 ms, ~150 mA pulse through the buzzer coil every 5 s (2–30 s, 0 = off), at the 62.5 kHz carrier and ramped, so it is silent. A power bank switched off a few seconds after the last key press at bring-up.
-- Default volume 75 (−10 dB). Settings saved by v1.0.0 carry over with mute off and keep-alive 5 s.
+- Default volume 75 (−10 dB). Settings saved by v1.0.0 carry over with mute off.
 - GP2 drive strength 12 mA and fast slew, for clean AO3400A switching at the carrier.
 
 ## v1.0.0, 25 Oct 2026 (first spin, released for ordering)

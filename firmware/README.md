@@ -1,10 +1,10 @@
-# Paddle keyer firmware v1.1.0
+# Paddle keyer firmware v1.2.0
 
 For board v1.0.0; also runs on v0.2.2 to v0.3.0 (same GPIOs). Its major version follows the board spin. The firmware never sees the RADIO/PC switch; it runs whenever the board has 5 V.
 
 | File | What it is |
 |---|---|
-| `paddle-keyer_fw_v1.1.0.uf2` | Build of `keyer/keyer.ino`. Drag it onto the RPI-RP2 drive. |
+| `paddle-keyer_fw_v1.2.0.uf2` | Build of `keyer/keyer.ino`. Drag it onto the RPI-RP2 drive. |
 | `keyer/keyer.ino` | Source. USB keyboard (VBand), USB MIDI (Vail), serial settings, built-in iambic A/B keyer, buzzer sidetone, MCW tone and PTT, fish touch key. |
 | `config.html` | Settings page. Open it in Chrome or Edge (Web Serial) with the keyer plugged in. |
 
@@ -14,12 +14,12 @@ For board v1.0.0; also runs on v0.2.2 to v0.3.0 (same GPIOs). Its major version 
 - FQBN: `rp2040:rp2040:generic:flash=4194304_3145728,boot2=boot2_w25q080_2_padded_checksum,usbstack=tinyusb,freq=133`
 - `arduino-cli compile --fqbn <FQBN> --output-dir out keyer`, then rename `out/keyer.ino.uf2`.
 - The build is reproducible: rebuilt twice on 1 Nov 2026, the UF2 matched byte for byte
-  (SHA-256 `7668372989e969168ac0a0b6249f25a5224e42a380333598b0c90ab3b9d8a975`). It uses 89,780 bytes of flash.
+  (SHA-256 `07921d42488c847b892f85d849aec7b852d50ccaeded9877043afaffbb797600`). It uses 89,788 bytes of flash.
 
 ## Versions
 
-- The serial `get` reply reports `"fw":"1.1.0","hw":"1.0.0"`. The USB product string is "Paddle keyer v1.0.0 fw 1.1.0".
-- v1.0.0 ran on the first board (1 Nov 2026). v1.1.0 is not yet tested on hardware. Recorded as `paddle-keyer-fw-v1.1.0` in `TAGS.tsv`.
+- The serial `get` reply reports `"fw":"1.2.0","hw":"1.0.0"`. The USB product string is "Paddle keyer v1.0.0 fw 1.2.0".
+- v1.0.0 ran on the first board (1 Nov 2026). v1.1.0 (volume and mute, SHA-256 `ba218e77…35d2`) was handed out for testing the same day and is in git at its `TAGS.tsv` commit. v1.2.0 adds the power-bank keep-alive; not yet tested on hardware. Recorded as `paddle-keyer-fw-v1.2.0`.
 
 ## Defaults
 
@@ -31,12 +31,12 @@ For board v1.0.0; also runs on v0.2.2 to v0.3.0 (same GPIOs). Its major version 
 
 - Buzzer average duty ≤ 25 % at any volume (R11/R14 rating), 1 s watchdog.
 
-## Buzzer drive (from v1.1.0)
+## Buzzer drive (v1.1.0 and later)
 
 - The buzzer gets a 25 % pulse at the sidetone pitch. During the pulse, GP2 runs a 62.5 kHz PWM carrier whose duty is the volume; the coil and the buzzer's mass average it, so the volume slider changes loudness, not the tone's colour. Each 25 slider steps are 10 dB (100 = full, 50 = −20 dB, 0 = off). A repeating timer at four times the pitch steps the pulse; the MCW pad still gets a 50 % square at the pitch.
 - v1.0.0 set the volume by changing the pulse width (0–25 %). That mostly changed the harmonics, so the slider changed the sound more than the loudness.
 - **Mute buzzer** (config page, `set mute=1`) silences the buzzer only; the LED still lights with each element, MCW tone and PTT are unaffected. Saved with **Save to keyer**.
-- **Power-bank keep-alive** (config page, `set keep_alive=5`, 0 = off): the board idles at about 25–30 mA, below what many power banks need to stay on. With no USB host and nothing sounding, every 5 s (2–30 s) the buzzer coil draws about 150 mA for 300 ms, driven at the 62.5 kHz carrier so no tone is heard, and ramped over 40 ms each way so the diaphragm doesn't click. Each 10 Ω resistor takes 0.24 W for 0.3 s, about 15 mW averaged.
+- **Power-bank keep-alive** (from v1.2.0; config page, `set keep_alive=5`, 0 = off): the board idles at about 25–30 mA, below what many power banks need to stay on. With no USB host and nothing sounding, every 5 s (2–30 s) the buzzer coil draws about 150 mA for 300 ms, driven at the 62.5 kHz carrier so no tone is heard, and ramped over 40 ms each way so the diaphragm doesn't click. Each 10 Ω resistor takes 0.24 W for 0.3 s, about 15 mW averaged.
 - Settings saved by v1.0.0 carry over (mute off, keep-alive 5 s). A saved volume keeps its number, which now means a different level: 60 is −16 dB.
 - MIDI-forced tone ≤ 3 s per note.
 - **Transmit timeout:** 60 s of continuous key-down drops sidetone and PTT until every input is released.
