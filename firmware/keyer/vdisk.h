@@ -1,4 +1,4 @@
-// Read-only FAT12 virtual disk for the keyer's settings page (fw 1.3.0). Nothing is stored: every sector is built
+// Read-only FAT12 virtual disk for the keyer's settings page (fw 1.3.0 and later). Nothing is stored: every sector is built
 // on request from the page and readme compiled into the firmware, so the drive always matches the firmware.
 // Layout, 512-byte sectors: 0 boot sector, 1 FAT, 2 root directory (16 entries), 3.. data (one sector per cluster).
 #pragma once
@@ -11,8 +11,7 @@ const uint32_t BLOCKS = 128, BLOCK = 512, DATA_LBA = 3;
 const char README_TXT[] =
   "9V1NE paddle keyer\r\n\r\n"
   "Open CONFIG.HTM in Chrome or Edge and click Connect to change the keyer's settings.\r\n"
-  "This drive appears only when the dit paddle is held while plugging in. It is read-only and\r\n"
-  "is safe to unplug at any time.\r\n";
+  "The drive is read-only and safe to unplug at any time.\r\n";
 
 struct File { const char *name83; const char *data; uint32_t size; };
 static const File FILES[] = {

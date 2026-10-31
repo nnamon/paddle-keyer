@@ -1,5 +1,5 @@
 /*
-  9V1NE paddle keyer firmware v1.3.1, for board v1.0.0 (RADIO/PC switch; also runs on v0.2.2 to v0.3.0) (RP2040, Arduino-Pico core, Adafruit TinyUSB stack)
+  9V1NE paddle keyer firmware v1.3.2, for board v1.0.0 (RADIO/PC switch; also runs on v0.2.2 to v0.3.0) (RP2040, Arduino-Pico core, Adafruit TinyUSB stack)
 
   Runs whenever the board has 5 V on USB (PC or power bank). Plugged into the radio with the switch on RADIO, the
   board is passive and this code isn't running.
@@ -16,8 +16,8 @@
         keeps the timbre (fw 1.0.0 changed the pulse width, which changed the timbre and barely the loudness).
         Power-bank keep-alive (fw 1.2.0): with no USB host, a short inaudible current pulse through the buzzer coil every
         few seconds ("set keep_alive=5", 0 = off) keeps power banks from switching off at the board's low idle draw.
-        Settings drive (fw 1.3.0): hold the dit paddle while plugging in and the keyer also appears as a read-only
-        drive, KEYER, holding CONFIG.HTM (this firmware's own settings page) and README.TXT (vdisk.h).
+        Settings drive (fw 1.3.2): the keyer always appears as a read-only drive, KEYER, too, holding CONFIG.HTM (this
+        firmware's own settings page) and README.TXT (vdisk.h).
         Mute (fw 1.1.0): "set mute=1" or the config page's "Mute buzzer" checkbox silences the buzzer only; the LED still
         lights with each element, and MCW tone and PTT are unaffected.
         MCW (assembled, off by default): GP3 tone PWM -> 47k/1k divider -> 1uF -> TONE pad (bottom),
@@ -85,7 +85,7 @@ void saveSettings() { EEPROM.put(0, S); EEPROM.commit(); }
 uint8_t const hidDesc[] = { TUD_HID_REPORT_DESC_KEYBOARD() };
 Adafruit_USBD_HID hid;
 Adafruit_USBD_MIDI midiUsb;
-Adafruit_USBD_MSC msc;               // the read-only settings drive, only when dit is held at power-up
+Adafruit_USBD_MSC msc;               // the read-only settings drive
 int32_t mscRead(uint32_t lba, void *buf, uint32_t size) {
   for (uint32_t o = 0; o < size; o += vdisk::BLOCK) vdisk::readSector(lba++, (uint8_t *)buf + o);
   return size;
@@ -294,7 +294,7 @@ void midiPoll() {
 const char *keyerName(uint8_t k) { return k == K_PASSTHROUGH ? "passthrough" : k == K_STRAIGHT ? "straight" : k == K_IAMBIC_A ? "iambicA" : "iambicB"; }
 uint8_t keyerFromName(const String &v) { return v == "straight" ? K_STRAIGHT : v == "iambicA" ? K_IAMBIC_A : v == "iambicB" ? K_IAMBIC_B : K_PASSTHROUGH; }
 void printSettings() {
-  Serial.printf("{\"fw\":\"1.3.1\",\"hw\":\"1.0.0\",\"keyer\":\"%s\",\"standalone\":\"%s\",\"wpm\":%u,\"tone\":%u,\"volume\":%u,\"output\":%u,"
+  Serial.printf("{\"fw\":\"1.3.2\",\"hw\":\"1.0.0\",\"keyer\":\"%s\",\"standalone\":\"%s\",\"wpm\":%u,\"tone\":%u,\"volume\":%u,\"output\":%u,"
                 "\"swap\":%u,\"mcw\":%u,\"ptt_hang\":%u,\"dit_mod\":%u,\"dah_mod\":%u,\"dit_code\":%u,\"dah_code\":%u,"
                 "\"touch\":%u,\"touch_sens\":%u,\"mute\":%u,\"keep_alive\":%u}\n",
                 keyerName(S.keyer), keyerName(S.standalone), S.wpm, S.toneHz, S.volume, S.output, S.swapPaddles, S.mcw, S.pttHangMs,
@@ -347,18 +347,15 @@ void setup() {
   gpio_init(PIN_TOUCH); gpio_disable_pulls(PIN_TOUCH); gpio_put(PIN_TOUCH, 0); gpio_set_dir(PIN_TOUCH, GPIO_OUT);
   audioInit(); audioPitch(S.toneHz);
   TinyUSBDevice.setManufacturerDescriptor("9V1NE");
-  TinyUSBDevice.setProductDescriptor("Paddle keyer v1.0.0 fw 1.3.1");
+  TinyUSBDevice.setProductDescriptor("Paddle keyer v1.0.0 fw 1.3.2");
   TinyUSBDevice.setConfigurationMaxPower(150);   // RP2040 ~25 mA + buzzer <= ~40 mA average (25 % of ~160 mA peak)
   hid.setReportDescriptor(hidDesc, sizeof(hidDesc));
   hid.setPollInterval(1);
   hid.begin();
   midiUsb.begin();
-  // Settings drive: dit held at power-up (read raw: debounce and arming have not started). The keyer's arming
-  // ignores that held paddle until it is released, so nothing keys.
-  bool driveWanted = true;
-  for (int i = 0; i < 10 && driveWanted; i++) { driveWanted = readDit(); delay(3); }
-  if (driveWanted && vdisk::fits()) {
-    msc.setID("9V1NE", "Paddle keyer", "1.31");
+  // Settings drive: always offered next to the keyboard, MIDI and serial interfaces.
+  if (vdisk::fits()) {
+    msc.setID("9V1NE", "Paddle keyer", "1.32");
     msc.setCapacity(vdisk::BLOCKS, vdisk::BLOCK);
     msc.setReadWriteCallback(mscRead, mscWrite, mscFlush);
     msc.setWritableCallback(mscWritable);
@@ -367,8 +364,7 @@ void setup() {
   }
   Serial.begin(115200);
   if (TinyUSBDevice.mounted()) { TinyUSBDevice.detach(); delay(10); TinyUSBDevice.attach(); }   // re-enumerate with HID + MIDI
-  if (driveWanted) { digitalWrite(PIN_STATUS, HIGH); delay(600); digitalWrite(PIN_STATUS, LOW); }   // one long blink: drive on
-  else for (int i = 0; i < 3; i++) { digitalWrite(PIN_STATUS, HIGH); delay(60); digitalWrite(PIN_STATUS, LOW); delay(60); }
+  for (int i = 0; i < 3; i++) { digitalWrite(PIN_STATUS, HIGH); delay(60); digitalWrite(PIN_STATUS, LOW); delay(60); }
   rp2040.wdt_begin(1000);   // a hang resets the chip: GPIOs go back to pull-down, so buzzer and PTT drop
 }
 

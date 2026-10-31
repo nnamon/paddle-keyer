@@ -1,5 +1,9 @@
 # Paddle keyer changelog
 
+## Firmware v1.3.2, 1 Nov 2026 (board stays v1.0.0)
+
+- The KEYER settings drive appears on every plug-in, next to the keyboard; holding dit at plug-in is no longer needed (the owner expects to configure the keyer without a special step).
+
 ## Firmware v1.3.1, 1 Nov 2026 (board stays v1.0.0)
 
 - Settings page restyled after Apple's grouped settings lists: switches for on/off settings, segmented controls for Sends and Keys, a group footer for each section's notes; the owner found the v1.3.0 page looked generated.
