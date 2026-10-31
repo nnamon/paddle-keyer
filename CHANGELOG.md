@@ -1,5 +1,9 @@
 # Paddle keyer changelog
 
+## Firmware v1.3.4, 1 Nov 2026 (board stays v1.0.0)
+
+- Keep-alive pulse lengthened from 0.3 s to a quarter of the interval (1.25 s at 5 s, at most 1.5 s); the owner's power bank still switched off with 0.3 s pulses.
+
 ## Firmware v1.3.3, 1 Nov 2026 (board stays v1.0.0)
 
 - Buzzer tone timed in hardware: the carrier runs at 128 times the pitch and DMA paced by its counter steps the 25 % pulse; v1.1.0 to v1.3.2 stepped it from a timer interrupt, and the touch key, USB interrupts and the carrier beat made it screech.

@@ -1,5 +1,5 @@
 /*
-  9V1NE paddle keyer firmware v1.3.3, for board v1.0.0 (RADIO/PC switch; also runs on v0.2.2 to v0.3.0) (RP2040, Arduino-Pico core, Adafruit TinyUSB stack)
+  9V1NE paddle keyer firmware v1.3.4, for board v1.0.0 (RADIO/PC switch; also runs on v0.2.2 to v0.3.0) (RP2040, Arduino-Pico core, Adafruit TinyUSB stack)
 
   Runs whenever the board has 5 V on USB (PC or power bank). Plugged into the radio with the switch on RADIO, the
   board is passive and this code isn't running.
@@ -186,9 +186,10 @@ void mcwTone(bool on) {
 }
 
 // Power-bank keep-alive. The board idles at ~25-30 mA, below the 50-100 mA many power banks need to stay on. With no
-// USB host and nothing sounding, every S.keepAlive seconds the buzzer coil draws ~150 mA for 300 ms, driven at the
-// PWM carrier (38-192 kHz, no audible tone) and ramped over 40 ms each way so the diaphragm moves too slowly to click. Per
-// 10 ohm resistor that is 0.24 W for 0.3 s, ~15 mW averaged at 5 s: inside the 1206 rating.
+// USB host and nothing sounding, the buzzer coil draws ~156 mA (full on, no carrier switching heard) for a quarter of
+// every S.keepAlive seconds, at most 1.5 s, ramped over 40 ms each way so the diaphragm moves too slowly to click.
+// fw 1.2.0 to 1.3.3 pulsed for 0.3 s, too short for banks that average their load current. A quarter is the most the
+// board takes: R11/R14 see the same 25 % average duty as full-volume sidetone (60-80 mW each, 1206 1/4 W).
 void keepAliveStep(bool allowed) {
   static uint32_t idleSince = 0, pulseAt = 0;
   static bool pulsing = false;
@@ -197,13 +198,14 @@ void keepAliveStep(bool allowed) {
     if (pulsing && !audioRunning) pwm_set_chan_level(SLICE, PWM_CHAN_A, 0);
     pulsing = false; idleSince = now; return;
   }
+  uint32_t period = (uint32_t)S.keepAlive * 1000, on = min(period / 4, (uint32_t)1500);
   if (!pulsing) {
-    if (now - idleSince < (uint32_t)S.keepAlive * 1000) return;
+    if (now - idleSince < period - on) return;
     pulsing = true; pulseAt = now;
   }
   uint32_t t = now - pulseAt;
-  if (t >= 300) { pwm_set_chan_level(SLICE, PWM_CHAN_A, 0); pulsing = false; idleSince = now; return; }
-  uint32_t ramp = t < 40 ? t : (t > 260 ? 300 - t : 40);
+  if (t >= on) { pwm_set_chan_level(SLICE, PWM_CHAN_A, 0); pulsing = false; idleSince = now; return; }
+  uint32_t ramp = t < 40 ? t : (t > on - 40 ? on - t : 40);
   pwm_set_chan_level(SLICE, PWM_CHAN_A, (uint16_t)((wrapVal + 1) * ramp / 40));
 }
 
@@ -303,7 +305,7 @@ void midiPoll() {
 const char *keyerName(uint8_t k) { return k == K_PASSTHROUGH ? "passthrough" : k == K_STRAIGHT ? "straight" : k == K_IAMBIC_A ? "iambicA" : "iambicB"; }
 uint8_t keyerFromName(const String &v) { return v == "straight" ? K_STRAIGHT : v == "iambicA" ? K_IAMBIC_A : v == "iambicB" ? K_IAMBIC_B : K_PASSTHROUGH; }
 void printSettings() {
-  Serial.printf("{\"fw\":\"1.3.3\",\"hw\":\"1.0.0\",\"keyer\":\"%s\",\"standalone\":\"%s\",\"wpm\":%u,\"tone\":%u,\"volume\":%u,\"output\":%u,"
+  Serial.printf("{\"fw\":\"1.3.4\",\"hw\":\"1.0.0\",\"keyer\":\"%s\",\"standalone\":\"%s\",\"wpm\":%u,\"tone\":%u,\"volume\":%u,\"output\":%u,"
                 "\"swap\":%u,\"mcw\":%u,\"ptt_hang\":%u,\"dit_mod\":%u,\"dah_mod\":%u,\"dit_code\":%u,\"dah_code\":%u,"
                 "\"touch\":%u,\"touch_sens\":%u,\"mute\":%u,\"keep_alive\":%u}\n",
                 keyerName(S.keyer), keyerName(S.standalone), S.wpm, S.toneHz, S.volume, S.output, S.swapPaddles, S.mcw, S.pttHangMs,
@@ -356,7 +358,7 @@ void setup() {
   gpio_init(PIN_TOUCH); gpio_disable_pulls(PIN_TOUCH); gpio_put(PIN_TOUCH, 0); gpio_set_dir(PIN_TOUCH, GPIO_OUT);
   audioInit(); audioPitch(S.toneHz);
   TinyUSBDevice.setManufacturerDescriptor("9V1NE");
-  TinyUSBDevice.setProductDescriptor("Paddle keyer v1.0.0 fw 1.3.3");
+  TinyUSBDevice.setProductDescriptor("Paddle keyer v1.0.0 fw 1.3.4");
   TinyUSBDevice.setConfigurationMaxPower(150);   // RP2040 ~25 mA + buzzer <= ~40 mA average (25 % of ~160 mA peak)
   hid.setReportDescriptor(hidDesc, sizeof(hidDesc));
   hid.setPollInterval(1);
@@ -364,7 +366,7 @@ void setup() {
   midiUsb.begin();
   // Settings drive: always offered next to the keyboard, MIDI and serial interfaces.
   if (vdisk::fits()) {
-    msc.setID("9V1NE", "Paddle keyer", "1.33");
+    msc.setID("9V1NE", "Paddle keyer", "1.34");
     msc.setCapacity(vdisk::BLOCKS, vdisk::BLOCK);
     msc.setReadWriteCallback(mscRead, mscWrite, mscFlush);
     msc.setWritableCallback(mscWritable);
