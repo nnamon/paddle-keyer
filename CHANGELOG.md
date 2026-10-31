@@ -1,5 +1,10 @@
 # Paddle keyer changelog
 
+## Firmware v1.3.1, 1 Nov 2026 (board stays v1.0.0)
+
+- Settings page restyled after Apple's grouped settings lists: switches for on/off settings, segmented controls for Sends and Keys, a group footer for each section's notes; the owner found the v1.3.0 page looked generated.
+- Volume shows a true minus sign (−20 dB).
+
 ## Firmware v1.3.0, 1 Nov 2026 (board stays v1.0.0)
 
 - Settings drive: hold the dit paddle while plugging in and the keyer also appears as a read-only drive, KEYER, with `CONFIG.HTM` and `README.TXT`; no separate download, and the page always matches the firmware.

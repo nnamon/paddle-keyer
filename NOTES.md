@@ -19,7 +19,8 @@
 | Firmware v1.0.0 | 25 Oct 2026 | Version strings for board v1.0.0. Ran on the first board 1 Nov 2026. |
 | Firmware v1.1.0 | 1 Nov 2026 | Volume changes loudness (carrier-chopped pulse), mute checkbox. Handed out for testing. |
 | Firmware v1.2.0 | 1 Nov 2026 | v1.1.0 plus power-bank keep-alive. Handed out for testing. |
-| Firmware v1.3.0 | 1 Nov 2026 | v1.2.0 plus the settings drive and the redesigned settings page. Builds; not tested on hardware. |
+| Firmware v1.3.0 | 1 Nov 2026 | v1.2.0 plus the settings drive and a redesigned settings page. Handed out. |
+| Firmware v1.3.1 | 1 Nov 2026 | Settings page restyled in Apple's settings style. Builds; not tested on hardware. |
 
 The keyer is pre-production (MAJOR 0). The relay board v0.2.1a was dropped on 24 Oct 2026: the switch removes the risks of a relay placed 180° (its coil has a polarity) and of a radio or cable that supplies 5 V. Its files are in git history at commit `4f3f602` (`paddle-keyer/A_relay/`).
 
