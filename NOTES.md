@@ -28,7 +28,13 @@ The keyer is pre-production (MAJOR 0). The relay board v0.2.1a was dropped on 24
 
 ## Bring-up logs
 
-None yet.
+### v1.0.0, from 1 Nov 2026
+
+- Step 1 meter checks done (owner ticked them in the bring-up plan).
+- Flashed firmware v1.0.0 through the RPI-RP2 drive.
+- Keys the Quansheng in RADIO mode (acceptance test 4): works.
+- No light on a blank board: LED1 is on a GPIO. Logged as an erratum and a v2.0.0 candidate.
+- Pending: crystal start-up count, VBand/Vail, power bank, buzzer, and the 5 W dah-latch test (acceptance test 6).
 
 ## Decisions
 
@@ -60,6 +66,9 @@ None yet.
 - Check I²R × duty in series resistors that drive coils or buzzers, cap duty in firmware, and add a watchdog.
 - Every relay coil needs a clamp diode; bulk capacitance does not stand in for one.
 - Host-driven outputs (a MIDI note-on) need a timeout.
+
+### Bring-up (v1.0.0)
+- A board whose only LED is on a GPIO looks dead until it is flashed. Put a power LED on the rail (now part of check 6).
 
 ### Layout and tooling
 - **Check imported pin names against the datasheet.** tscircuit's JLCPCB import swapped the XC6206's VIN and VOUT.

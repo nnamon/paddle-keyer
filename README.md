@@ -312,4 +312,4 @@ An outside reviewer audited the v0.2.3 package (source, footprints, firmware, ar
 
 ## Known issues (errata)
 
-None yet; no board has been built.
+- **v1.0.0: no power indicator.** LED1 is driven by GP25, so a blank board shows no light; the only sign of power before flashing is the RPI-RP2 drive on the PC. Not a fault. v2.0.0 candidate: a power LED on 3V3 through about 4.7 k (well under 1 mA).
