@@ -86,7 +86,7 @@ static const char CONFIG_HTM[] = R"PAGE(<!doctype html>
 <body>
 <main>
   <h1>Paddle keyer</h1>
-  <div class="sub"><span>Board v1.0.0 · Firmware v1.3.4</span><span class="pill" id="pill"><i></i><span id="state">Not connected</span></span></div>
+  <div class="sub"><span>Board v1.0.0 · Firmware v1.4.0</span><span class="pill" id="pill"><i></i><span id="state">Not connected</span></span></div>
   <p id="nows" hidden>This browser can't open a serial port. Use Chrome or Edge on a desktop.</p>
 
   <div class="block">
@@ -121,14 +121,6 @@ static const char CONFIG_HTM[] = R"PAGE(<!doctype html>
       <div class="cell slider"><span class="lbl">Pitch</span><span class="val" id="tonev"></span><input id="tone" type="range" min="300" max="1500" step="10"></div>
     </div>
     <div class="foot">Mute the buzzer for VBand and Vail, which play their own sound. The LED still lights when you key. Each quarter of the volume slider is 10 dB.</div>
-  </div>
-
-  <div class="block">
-    <div class="head">Power bank</div>
-    <div class="group">
-      <div class="cell slider"><span class="lbl">Keep-alive pulse</span><span class="val" id="keep_alivev"></span><input id="keep_alive" type="range" min="0" max="30"></div>
-    </div>
-    <div class="foot">With no PC, the keyer draws about 160 mA for a quarter of each interval (at most 1.5 s) so a power bank doesn't switch off. Shorten it if yours still does.</div>
   </div>
 
   <div class="block">
@@ -167,13 +159,12 @@ static const char CONFIG_HTM[] = R"PAGE(<!doctype html>
 <script>
 const $ = id => document.getElementById(id);
 let port, writer, buf = "";
-const sliders = ["wpm", "tone", "volume", "keep_alive", "ptt_hang", "touch_sens"];
+const sliders = ["wpm", "tone", "volume", "ptt_hang", "touch_sens"];
 const selects = ["keyer", "standalone"];
 const switches = ["swap", "mcw", "touch", "mute"];
 const units = {
   wpm: v => v + " wpm", tone: v => v + " Hz", ptt_hang: v => v + " ms", touch_sens: v => "+" + v + "%",
   volume: v => v == 0 ? "Off" : v == 100 ? "0 dB" : "\u2212" + Math.round((100 - v) * 0.4) + " dB",
-  keep_alive: v => v == 0 ? "Off" : "Every " + Math.max(2, v) + " s",
 };
 if (!("serial" in navigator)) { $("nows").hidden = false; $("connect").disabled = true; }
 function pill(text, cls) { $("state").textContent = text; $("pill").className = "pill " + (cls || ""); }

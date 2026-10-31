@@ -2,7 +2,7 @@
 
 v1.0.0. A 15.0 × 61.7 mm board, 2 layers, 48 parts on the top side only, 26 BOM lines (20 Basic, 6 Extended), JLCPCB Economic assembly. A USB-C socket at one end and a 3.5 mm paddle jack at the other. On a PC it is a VBand keyboard and a Vail MIDI keyer. On a power bank it is a practice oscillator. With the switch on RADIO and a cable to a Quansheng UV-K5/K1, it passes the paddle through to the radio with no power, like the [`quansheng-paddle-adapter`](../quansheng-paddle-adapter/), through ferrite beads.
 
-Status: v1.0.0, the first spin, **ordered** from JLCPCB on 25 Oct 2026 (W2026102506498740) after Gate 1, Gate 2 and a final review. v1.0.0 is now frozen; any change starts v2.0.0. It is v0.3.0 with the version text changed. Firmware v1.3.4 is in [`firmware/`](firmware/).
+Status: v1.0.0, the first spin, **ordered** from JLCPCB on 25 Oct 2026 (W2026102506498740) after Gate 1, Gate 2 and a final review. v1.0.0 is now frozen; any change starts v2.0.0. It is v0.3.0 with the version text changed. Firmware v1.4.0 is in [`firmware/`](firmware/).
 
 ![Both sides, rendered from the Gerbers](renders/both_sides_from_gerbers.png)
 
@@ -129,7 +129,7 @@ Assembled by JLCPCB (all Basic parts), off by default. Turn it on and pick a bui
 | `renders/` | Both sides rendered from the Gerbers; block diagram |
 | `source/` | Readable tscircuit source, pad-level netlist, KiCad schematic (see `source/README.md`) |
 | `design/` | Scripts that regenerate the order files, the art, and the checks with their results (see `design/README.md`) |
-| `firmware/` | Firmware v1.3.4 and the settings page |
+| `firmware/` | Firmware v1.4.0 and the settings page |
 
 ## Ordering from JLCPCB
 
@@ -157,12 +157,12 @@ FR-4 TG135, 2 layers, 1.6 mm, 1 oz outer copper, HASL, green mask, white silkscr
 
 ## First use
 
-1. Set the switch to PC and plug into a PC. A blank RP2040 shows up as the **RPI-RP2** drive. Drag `firmware/paddle-keyer_fw_v1.3.4.uf2` onto it.
+1. Set the switch to PC and plug into a PC. A blank RP2040 shows up as the **RPI-RP2** drive. Drag `firmware/paddle-keyer_fw_v1.4.0.uf2` onto it.
 2. It comes back as keyboard + MIDI + serial. Open `firmware/config.html` in Chrome or Edge and click **Connect**. With firmware v1.3.2 or later, the keyer also shows a KEYER drive; open `CONFIG.HTM` on it instead.
 3. Set the keyer, the standalone keyer, speed, swap, output, keys, sidetone, MCW and touch key, then **Save to keyer**.
 4. To update later: **Update firmware…** on the page, or hold BOOT while plugging in.
 
-The board idles at about 25–30 mA, which many power banks treat as nothing connected. Firmware v1.3.4 keeps them on by drawing about 156 mA for 1.25 s of every 5 s (config page, "Power-bank keep-alive"). If a bank still cuts out, shorten the interval or use its low-current mode.
+The board idles at about 25–30 mA and averages about 65 mA while keying at full volume. Many power banks treat that as nothing connected and switch off. Use a bank with a low-current or always-on mode (often a double press of its button), a USB keep-alive dongle, or a wall charger.
 
 Cables: a stereo TRS plug for the paddle (a mono plug grounds the ring, which reads as a stuck dah); a USB-C to USB-C cable **that carries data** for the radio.
 
@@ -312,5 +312,5 @@ An outside reviewer audited the v0.2.3 package (source, footprints, firmware, ar
 
 ## Known issues (errata)
 
-- **v1.0.0: power banks switch off when idle.** The board draws about 25–30 mA between elements. Firmware v1.2.0 adds keep-alive pulses (v1.3.4: about 65 mA averaged). The owner's bank switches off even while keying at full volume, which draws the same average, so its threshold is above what the buzzer circuit can draw within rating. The USB data lines can't help: banks switch off on output current, and the CC pins have only R1/R2 (no PD controller). Use a bank with a low-current or always-on mode, or a wall charger. v2.0.0 candidate: a dedicated load of about 150 mA, or a PD sink controller.
+- **v1.0.0: power banks switch off when idle.** The board draws about 25–30 mA between elements. Firmware v1.2.0 to v1.3.4 drew keep-alive pulses (v1.3.4: about 65 mA averaged); v1.4.0 removes them. The owner's bank switches off even while keying at full volume, which draws the same average, so its threshold is above what the buzzer circuit can draw within rating. The USB data lines can't help: banks switch off on output current, and the CC pins have only R1/R2 (no PD controller). Use a bank with a low-current or always-on mode, a USB keep-alive dongle, or a wall charger. v2.0.0 candidate: a dedicated load of about 150 mA, or a PD sink controller.
 None yet; no board has been built.

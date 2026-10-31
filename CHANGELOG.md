@@ -1,5 +1,9 @@
 # Paddle keyer changelog
 
+## Firmware v1.4.0, 1 Nov 2026 (board stays v1.0.0)
+
+- Power-bank keep-alive removed (setting, `set keep_alive` and the page's Power bank group); the owner's bank switched off even while keying at full volume, about 65 mA averaged, so the pulses only added load and heat.
+
 ## Firmware v1.3.4, 1 Nov 2026 (board stays v1.0.0)
 
 - Keep-alive pulse lengthened from 0.3 s to a quarter of the interval (1.25 s at 5 s, at most 1.5 s); the owner's power bank still switched off with 0.3 s pulses.

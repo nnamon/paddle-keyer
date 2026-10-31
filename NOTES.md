@@ -23,7 +23,8 @@
 | Firmware v1.3.1 | 1 Nov 2026 | Settings page restyled in Apple's settings style. Handed out; the drive didn't show without holding dit. |
 | Firmware v1.3.2 | 1 Nov 2026 | Settings drive on every plug-in. Handed out; buzzer screeched, worse with more finger on the fish. |
 | Firmware v1.3.3 | 1 Nov 2026 | Buzzer tone timed by DMA from the carrier counter. Handed out; keep-alive (0.3 s every 5 s) still let the power bank switch off. |
-| Firmware v1.3.4 | 1 Nov 2026 | Keep-alive pulse a quarter of the interval (1.25 s at 5 s). Builds; not tested on hardware. |
+| Firmware v1.3.4 | 1 Nov 2026 | Keep-alive pulse a quarter of the interval (1.25 s at 5 s). Handed out; the bank switched off even while keying at full volume. |
+| Firmware v1.4.0 | 1 Nov 2026 | Keep-alive removed. Builds; not tested on hardware. |
 
 The keyer is pre-production (MAJOR 0). The relay board v0.2.1a was dropped on 24 Oct 2026: the switch removes the risks of a relay placed 180° (its coil has a polarity) and of a radio or cable that supplies 5 V. Its files are in git history at commit `4f3f602` (`paddle-keyer/A_relay/`).
 
@@ -68,7 +69,7 @@ None yet.
 - Every relay coil needs a clamp diode; bulk capacitance does not stand in for one.
 - Host-driven outputs (a MIDI note-on) need a timeout.
 
-### Firmware (v1.1.0 to v1.3.4)
+### Firmware (v1.1.0 to v1.4.0)
 - A feature gated behind a hidden gesture (hold dit at plug-in) reads as broken to the person using it. Settings access has to work with nothing special done.
 - Two builds handed out under one number (v1.1.0 twice, the second with the keep-alive) can't be told apart. Every build handed out gets its own version (now in GUIDELINES).
 - PWM duty on a magnetic buzzer is not a volume control: narrow pulses keep their harmonics near the buzzer's resonance, so the sound changes colour, not level. Scale the amplitude with a carrier instead.
