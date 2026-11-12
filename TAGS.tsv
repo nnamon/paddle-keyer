@@ -1,0 +1,15 @@
+# One line per version: tag, commit, then the tag message (tab-separated).
+# Split from claude-pcb on 2026-11-13: tags were paddle-keyer-v<x.y.z> there, on the commits its TAGS.tsv names.
+# The "Tag and release" workflow (run by hand) creates each missing tag and its GitHub release. Never edit or remove a line.
+v0.2.1a	6de9870dd060d1914bab70f720bd422b0fd85282	paddle-keyer v0.2.1a, relay board (A_relay/), pre-production, not ordered
+v0.2.1b	6de9870dd060d1914bab70f720bd422b0fd85282	paddle-keyer v0.2.1b, switch board (B_switch/), pre-production, not ordered
+fw-v0.2.1	6de9870dd060d1914bab70f720bd422b0fd85282	paddle-keyer firmware v0.2.1, not tested on hardware
+v0.2.2	bb063c596265cf219c10bb38252d070549c74ce2	paddle-keyer v0.2.2, RADIO/PC switch board, pre-production, not ordered
+fw-v0.2.2	bb063c596265cf219c10bb38252d070549c74ce2	paddle-keyer firmware v0.2.2, not tested on hardware
+v0.2.3	fd72941c07795349f9bbb5e4b8a328f0520af6f3	paddle-keyer v0.2.3, Gate 2 review passed, pre-production, not ordered
+fw-v0.2.3	fd72941c07795349f9bbb5e4b8a328f0520af6f3	paddle-keyer firmware v0.2.3, not tested on hardware
+fw-v0.2.4	10ea51e0fb67a4f1998740ac9b7830ec44e5efc0	paddle-keyer firmware v0.2.4, for board v0.2.3, not tested on hardware
+v0.3.0	ba595518ca78af6a0d6e6685f7f436b4626a9bb2	paddle-keyer v0.3.0: ferrite beads on the RADIO path (tip, ring, sleeve), no capacitors there; Gate 1 and Gate 2 passed; not ordered
+fw-v0.2.5	ba595518ca78af6a0d6e6685f7f436b4626a9bb2	paddle-keyer firmware v0.2.5: version strings for board v0.3.0; not tested on hardware
+v1.0.0	d2b5b045e1474806df06e637d6d4910d7303da13	paddle-keyer v1.0.0, first spin (v0.3.0 renumbered), Gate 1, Gate 2 and final review passed, released for ordering at JLCPCB 25 Oct 2026
+fw-v1.0.0	d2b5b045e1474806df06e637d6d4910d7303da13	paddle-keyer firmware v1.0.0 for board v1.0.0 (v0.2.5 with version strings), not tested on hardware
