@@ -36,7 +36,13 @@ The keyer is pre-production (MAJOR 0). The relay board v0.2.1a was dropped on 24
 
 ## Bring-up logs
 
-None yet.
+### v1.0.0, from 1 Nov 2026
+
+- Step 1 meter checks done (owner ticked them in the bring-up plan).
+- Flashed firmware v1.0.0 through the RPI-RP2 drive.
+- Keys the Quansheng in RADIO mode (acceptance test 4): works.
+- No light on a blank board: LED1 is on a GPIO. Logged as an erratum and a v2.0.0 candidate.
+- Pending: crystal start-up count, VBand/Vail, power bank, buzzer, and the 5 W dah-latch test (acceptance test 6).
 
 ## Decisions
 
@@ -69,6 +75,8 @@ None yet.
 - Every relay coil needs a clamp diode; bulk capacitance does not stand in for one.
 - Host-driven outputs (a MIDI note-on) need a timeout.
 
+### Bring-up (v1.0.0)
+- A board whose only LED is on a GPIO looks dead until it is flashed. Put a power LED on the rail (now part of check 6).
 ### Firmware (v1.1.0 to v1.4.0)
 - A feature gated behind a hidden gesture (hold dit at plug-in) reads as broken to the person using it. Settings access has to work with nothing special done.
 - Two builds handed out under one number (v1.1.0 twice, the second with the keep-alive) can't be told apart. Every build handed out gets its own version (now in GUIDELINES).
