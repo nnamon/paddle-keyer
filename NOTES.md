@@ -92,7 +92,7 @@ Versions before v1.0.0 were pre-production (MAJOR 0). The relay board v0.2.1a wa
 - When placing text automatically, treat part bodies as obstacles; otherwise text hides under parts.
 - Keep a readable hand-written source; `compare_netlist.py` proves it matches the routed board.
 - Freerouting 1.9 (under xvfb) works far better than 2.1. It ignored via-to-via clearance, so hole spacing is fixed afterwards by nudging vias. Put "no via" keepouts under labels, faces in the art and logos before routing (done for every label from v0.2.1b).
-- tscircuit's silkscreen font is too thin. Labels are filled regions from Inter ExtraBold (≥0.7 mm cap height).
+- tscircuit's silkscreen font is too thin. Labels are filled regions from Inter ExtraBold: 0.6 mm cap height, and 0.5 mm for "Designed in Singapore". The owner allows text below JLCPCB's 0.8 mm minimum because JLCPCB's ink-jet print has proved finer than that minimum in practice.
 - The board version comes from `design/VERSION`, so the silkscreen always matches the file names.
 - Changing the board length moves the USB-C peg holes; update `--known-npth` for `jlc_dfm.py`.
 
