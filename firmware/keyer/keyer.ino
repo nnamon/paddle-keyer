@@ -1,5 +1,5 @@
 /*
-  9V1NE paddle keyer firmware v1.0.0, for board v1.0.0 (RADIO/PC switch; also runs on v0.2.2 to v0.3.0) (RP2040, Arduino-Pico core, Adafruit TinyUSB stack)
+  9V1NE paddle keyer firmware v1.4.0, for board v1.0.0 (RADIO/PC switch; also runs on v0.2.2 to v0.3.0) (RP2040, Arduino-Pico core, Adafruit TinyUSB stack)
 
   Runs whenever the board has 5 V on USB (PC or power bank). Plugged into the radio with the switch on RADIO, the
   board is passive and this code isn't running.
@@ -11,6 +11,13 @@
 
   Pins: GP0 dit (tip), GP1 dah (ring)  -- active low, internal pull-ups, isolation FETs on board
         GP2 buzzer PWM (AO3400A low side, 2 x 10 ohm 1206 from VBUS; the 25 % duty cap keeps them in rating), GP25 status LED (lights with the sidetone)
+        Buzzer drive (fw 1.1.0, hardware-timed from 1.3.3): a 25 % pulse at the sidetone pitch, its "on" quarter chopped
+        by a PWM carrier at 128 times the pitch whose duty is the volume. The coil and the buzzer's mass average the carrier, so volume changes loudness and
+        keeps the timbre (fw 1.0.0 changed the pulse width, which changed the timbre and barely the loudness).
+        Settings drive (fw 1.3.2): the keyer always appears as a read-only drive, KEYER, too, holding CONFIG.HTM (this
+        firmware's own settings page) and README.TXT (vdisk.h).
+        Mute (fw 1.1.0): "set mute=1" or the config page's "Mute buzzer" checkbox silences the buzzer only; the LED still
+        lights with each element, and MCW tone and PTT are unaffected.
         MCW (assembled, off by default): GP3 tone PWM -> 47k/1k divider -> 1uF -> TONE pad (bottom),
         GP4 -> PTT FET gate. Enable with "set mcw=1". GP2/GP3 share PWM slice 1, so tone and sidetone share a pitch.
         Touch key (off by default): the exposed-copper fish on the back -> 2 x 10k -> GP18, 1M to GND. Capacitive:
@@ -25,6 +32,8 @@
 #include "hardware/pwm.h"
 #include "hardware/gpio.h"
 #include "hardware/sync.h"
+#include "hardware/dma.h"
+#include "vdisk.h"
 
 // ---------------------------------------------------------------- pins
 const uint8_t PIN_DIT = 0, PIN_DAH = 1, PIN_BUZZ = 2, PIN_TONE = 3, PIN_PTT = 4, PIN_TOUCH = 18, PIN_STATUS = 25;
@@ -36,7 +45,7 @@ struct Settings {
   uint8_t keyer;        // KeyerType
   uint8_t wpm;          // 5..50
   uint16_t toneHz;      // 300..1500
-  uint8_t volume;       // buzzer 0..100 (maps to 0..25 % PWM duty)
+  uint8_t volume;       // buzzer 0..100: 100 = full, each 25 steps = 10 dB quieter, 0 = silent
   uint8_t output;       // 0 = keyboard, 1 = MIDI, 2 = both
   uint8_t swapPaddles;  // 0/1
   uint8_t standalone;   // keyer used with no USB host when keyer = passthrough (K_IAMBIC_A/B or K_STRAIGHT)
@@ -46,21 +55,24 @@ struct Settings {
   uint8_t ditCode, dahCode;// HID keycodes used when the modifier is 0 (e.g. 0x2F '[' / 0x30 ']')
   uint8_t touch;        // 0/1: the fish on the back is a straight key
   uint8_t touchSens;    // % rise over the untouched reading that counts as a touch (5..200)
+  uint8_t mute;         // 0/1: buzzer silent (config page checkbox); MCW tone and PTT are not affected
+  uint8_t unused;       // fw 1.2.0 to 1.3.4: keep-alive interval (removed in 1.4.0); kept so saved settings still load
 };
-const uint32_t MAGIC = 0x9A1E0005;
+const uint32_t MAGIC = 0x9A1E0006, MAGIC_V5 = 0x9A1E0005;   // V5 = fw 1.0.0 layout: the same fields without mute
 Settings S;
 
 void defaults() {
-  S = {MAGIC, K_PASSTHROUGH, 18, 650, 60, 0, 0, K_IAMBIC_B, 0, 700, 0x01, 0x10, 0x2F, 0x30, 0, 30};
+  S = {MAGIC, K_PASSTHROUGH, 18, 650, 75, 0, 0, K_IAMBIC_B, 0, 700, 0x01, 0x10, 0x2F, 0x30, 0, 30, 0, 0};
 }
 void loadSettings() {
   EEPROM.begin(256);
   EEPROM.get(0, S);
+  if (S.magic == MAGIC_V5) { S.magic = MAGIC; S.mute = 0; S.unused = 0; }   // fw 1.0.0 settings carry over
   if (S.magic != MAGIC) { defaults(); return; }
   // a corrupt or hand-edited flash image must not push the buzzer past 25 % duty or select a missing mode
   S.wpm = constrain(S.wpm, 5, 50); S.toneHz = constrain(S.toneHz, 300, 1500); S.volume = min<uint8_t>(S.volume, 100);
   if (S.output > 2) S.output = 0;
-  S.swapPaddles = S.swapPaddles ? 1 : 0; S.mcw = S.mcw ? 1 : 0; S.touch = S.touch ? 1 : 0;
+  S.swapPaddles = S.swapPaddles ? 1 : 0; S.mcw = S.mcw ? 1 : 0; S.touch = S.touch ? 1 : 0; S.mute = S.mute ? 1 : 0;
   if (S.keyer != K_PASSTHROUGH && S.keyer != K_STRAIGHT && S.keyer != K_IAMBIC_A && S.keyer != K_IAMBIC_B) S.keyer = K_PASSTHROUGH;
   if (S.standalone != K_STRAIGHT && S.standalone != K_IAMBIC_A && S.standalone != K_IAMBIC_B) S.standalone = K_IAMBIC_B;
   S.pttHangMs = min<uint16_t>(S.pttHangMs, 3000); S.touchSens = constrain(S.touchSens, 5, 200);
@@ -71,6 +83,14 @@ void saveSettings() { EEPROM.put(0, S); EEPROM.commit(); }
 uint8_t const hidDesc[] = { TUD_HID_REPORT_DESC_KEYBOARD() };
 Adafruit_USBD_HID hid;
 Adafruit_USBD_MIDI midiUsb;
+Adafruit_USBD_MSC msc;               // the read-only settings drive
+int32_t mscRead(uint32_t lba, void *buf, uint32_t size) {
+  for (uint32_t o = 0; o < size; o += vdisk::BLOCK) vdisk::readSector(lba++, (uint8_t *)buf + o);
+  return size;
+}
+int32_t mscWrite(uint32_t, uint8_t *, uint32_t) { return -1; }
+void mscFlush() {}
+bool mscWritable() { return false; }
 bool hostPresent() { return TinyUSBDevice.mounted() && !TinyUSBDevice.suspended(); }
 
 void sendKeys(bool dit, bool dah) {
@@ -92,34 +112,74 @@ void midiNote(uint8_t note, bool on) {
 }
 
 // ---------------------------------------------------------------- audio (GP2 buzzer = slice 1 A, GP3 MCW tone = slice 1 B)
+// Slice 1 runs a carrier at exactly 128 times the pitch (38.4-192 kHz). A DMA channel, paced by slice 1's own wrap,
+// loads one CC word per carrier cycle from a 128-word table that holds one period of the tone:
+//   entries 0-31: buzzer at the volume duty, MCW high | 32-63: buzzer off, MCW high | 64-127: both off.
+// The buzzer gets a 25 % pulse at the pitch (as in fw 1.0.0 at full volume) scaled in amplitude by the carrier duty;
+// the MCW pad gets a 50 % square (the board's RC filter removes the carrier). Carrier and tone come from one counter,
+// so there is no beat between them and no CPU in the timing. fw 1.1.0 to 1.3.2 stepped the tone from a timer interrupt
+// on a free-running 62.5 kHz carrier: the touch key (which reads with interrupts off), USB interrupts and the beat
+// against the carrier made it screech. Average buzzer duty <= 25 % at any volume: R11/R14 stay in rating.
 const uint SLICE = 1;
-uint16_t wrapVal = 10000;
-bool buzzOn = false, toneOn = false;
-uint32_t buzzLevel() { return (uint32_t)wrapVal * S.volume / 400; }   // <= 25 % duty: keeps R11/coil in rating
+const uint STEPS = 128;                  // carrier cycles per tone period; a power of two for the DMA ring
+uint16_t wrapVal = 2127;
+uint16_t buzzDuty = 0;                   // carrier level during the buzzer's on-quarter
+bool buzzOn = false, toneOn = false, audioRunning = false;
+int dmaCh = -1;
+uint32_t wave[STEPS] __attribute__((aligned(STEPS * 4)));   // slice 1 CC words (A low half, B high half)
+uint16_t volumeLevel() {                 // 0..wrapVal+1, logarithmic: 25 slider steps = 10 dB
+  if (S.volume == 0) return 0;
+  return (uint16_t)((wrapVal + 1) * powf(10.0f, (S.volume - 100) / 50.0f));
+}
+void waveFill() {                        // the DMA reads these live, so a change lands within one tone period
+  uint32_t b = toneOn ? (uint32_t)(wrapVal + 1) << 16 : 0, a = buzzOn ? buzzDuty : 0;
+  for (uint k = 0; k < STEPS; k++) wave[k] = k < STEPS / 4 ? (a | b) : k < STEPS / 2 ? b : 0;
+}
+void audioUpdate() {                     // start or stop the DMA to match buzzOn / toneOn
+  bool need = buzzOn || toneOn;
+  waveFill();
+  if (need && !audioRunning) {
+    dma_channel_config c = dma_channel_get_default_config(dmaCh);
+    channel_config_set_transfer_data_size(&c, DMA_SIZE_32);
+    channel_config_set_read_increment(&c, true);
+    channel_config_set_write_increment(&c, false);
+    channel_config_set_ring(&c, false, 9);                      // wrap the read address every 512 bytes (128 words)
+    channel_config_set_dreq(&c, DREQ_PWM_WRAP0 + SLICE);
+    dma_channel_configure(dmaCh, &c, &pwm_hw->slice[SLICE].cc, wave, 0xFFFFFFFF, true);
+    audioRunning = true;
+  } else if (!need && audioRunning) {
+    dma_channel_abort(dmaCh); audioRunning = false;
+    pwm_set_chan_level(SLICE, PWM_CHAN_A, 0); pwm_set_chan_level(SLICE, PWM_CHAN_B, 0);
+  }
+}
 void audioInit() {
   gpio_set_function(PIN_BUZZ, GPIO_FUNC_PWM);
   gpio_set_function(PIN_TONE, GPIO_FUNC_PWM);
-  pwm_set_clkdiv(SLICE, 16.0f);
+  gpio_set_drive_strength(PIN_BUZZ, GPIO_DRIVE_STRENGTH_12MA);   // AO3400A gate: ~0.3 us edges at up to 192 kHz
+  gpio_set_slew_rate(PIN_BUZZ, GPIO_SLEW_RATE_FAST);
+  pwm_set_clkdiv(SLICE, 1.0f);
+  pwm_set_wrap(SLICE, wrapVal);
   pwm_set_chan_level(SLICE, PWM_CHAN_A, 0);
   pwm_set_chan_level(SLICE, PWM_CHAN_B, 0);
   pwm_set_enabled(SLICE, true);
+  dmaCh = dma_claim_unused_channel(true);
 }
-void audioPitch(uint16_t hz) {
-  hz = constrain(hz, 200, 2000);
-  wrapVal = (uint16_t)(clock_get_hz(clk_sys) / 16.0f / hz) - 1;
-  pwm_set_chan_level(SLICE, PWM_CHAN_A, buzzOn ? buzzLevel() : 0);   // levels first so they never exceed the new wrap
-  pwm_set_chan_level(SLICE, PWM_CHAN_B, toneOn ? wrapVal / 2 : 0);
+void audioPitch(uint16_t hz) {           // 300-1500 Hz -> wrap 3463-692; pitch error < 0.1 %
+  S.toneHz = constrain(hz, 300, 1500);
+  wrapVal = (uint16_t)(clock_get_hz(clk_sys) / (STEPS * S.toneHz)) - 1;
   pwm_set_wrap(SLICE, wrapVal);
+  buzzDuty = volumeLevel(); waveFill();
 }
+void audioVolume() { buzzDuty = volumeLevel(); waveFill(); }
 void buzz(bool on) {
   if (on == buzzOn) return;
   buzzOn = on;
-  pwm_set_chan_level(SLICE, PWM_CHAN_A, on ? buzzLevel() : 0);
+  audioUpdate();
 }
 void mcwTone(bool on) {
   if (on == toneOn) return;
   toneOn = on;
-  pwm_set_chan_level(SLICE, PWM_CHAN_B, on ? wrapVal / 2 : 0);   // 50 % square, divided to mic level on the board
+  audioUpdate();
 }
 
 // ---------------------------------------------------------------- inputs
@@ -207,7 +267,7 @@ void midiPoll() {
     uint8_t st = p[1] & 0xF0, a = p[2], b = p[3];
     if (st == 0xB0 && a == 0) S.output = b >= 0x40 ? 0 : 1;               // CC0: <64 MIDI, >=64 keyboard
     else if (st == 0xB0 && a == 1 && b) S.wpm = constrain(1200 / (b * 2), 5, 50);   // CC1: dit = b*2 ms
-    else if (st == 0xB0 && a == 2) { S.toneHz = constrain((int)(440.0f * powf(2.0f, (b - 69) / 12.0f)), 300, 1500); audioPitch(S.toneHz); }
+    else if (st == 0xB0 && a == 2) audioPitch((int)(440.0f * powf(2.0f, (b - 69) / 12.0f)));
     else if (st == 0xC0) S.keyer = (a == 0 || a == 1 || a == 7 || a == 8) ? a : (a <= 9 ? K_IAMBIC_B : K_PASSTHROUGH);
     else if (st == 0x90) { midiForcedTone = b > 0; midiToneSince = millis(); }
     else if (st == 0x80) midiForcedTone = false;
@@ -218,17 +278,17 @@ void midiPoll() {
 const char *keyerName(uint8_t k) { return k == K_PASSTHROUGH ? "passthrough" : k == K_STRAIGHT ? "straight" : k == K_IAMBIC_A ? "iambicA" : "iambicB"; }
 uint8_t keyerFromName(const String &v) { return v == "straight" ? K_STRAIGHT : v == "iambicA" ? K_IAMBIC_A : v == "iambicB" ? K_IAMBIC_B : K_PASSTHROUGH; }
 void printSettings() {
-  Serial.printf("{\"fw\":\"1.0.0\",\"hw\":\"1.0.0\",\"keyer\":\"%s\",\"standalone\":\"%s\",\"wpm\":%u,\"tone\":%u,\"volume\":%u,\"output\":%u,"
+  Serial.printf("{\"fw\":\"1.4.0\",\"hw\":\"1.0.0\",\"keyer\":\"%s\",\"standalone\":\"%s\",\"wpm\":%u,\"tone\":%u,\"volume\":%u,\"output\":%u,"
                 "\"swap\":%u,\"mcw\":%u,\"ptt_hang\":%u,\"dit_mod\":%u,\"dah_mod\":%u,\"dit_code\":%u,\"dah_code\":%u,"
-                "\"touch\":%u,\"touch_sens\":%u}\n",
+                "\"touch\":%u,\"touch_sens\":%u,\"mute\":%u}\n",
                 keyerName(S.keyer), keyerName(S.standalone), S.wpm, S.toneHz, S.volume, S.output, S.swapPaddles, S.mcw, S.pttHangMs,
-                S.ditKey, S.dahKey, S.ditCode, S.dahCode, S.touch, S.touchSens);
+                S.ditKey, S.dahKey, S.ditCode, S.dahCode, S.touch, S.touchSens, S.mute);
 }
 void handleLine(String l) {
   l.trim();
   if (l == "get") { printSettings(); return; }
   if (l == "save") { saveSettings(); Serial.println("{\"ok\":\"saved\"}"); return; }
-  if (l == "defaults") { defaults(); audioPitch(S.toneHz); printSettings(); return; }
+  if (l == "defaults") { defaults(); audioPitch(S.toneHz); audioVolume(); printSettings(); return; }
   if (l == "touch") {   // live reading for tuning: raw count, untouched baseline, rise in %, touched?
     uint32_t r = touchRaw();
     float b = touchKey.base > 0 ? touchKey.base : r;
@@ -243,8 +303,8 @@ void handleLine(String l) {
     if (k == "keyer") S.keyer = keyerFromName(v);
     else if (k == "standalone") { uint8_t t = keyerFromName(v); S.standalone = t == K_PASSTHROUGH ? K_IAMBIC_B : t; }
     else if (k == "wpm") S.wpm = constrain(n, 5, 50);
-    else if (k == "tone") { S.toneHz = constrain(n, 300, 1500); audioPitch(S.toneHz); }
-    else if (k == "volume") { S.volume = constrain(n, 0, 100); if (buzzOn) pwm_set_chan_level(SLICE, PWM_CHAN_A, buzzLevel()); }
+    else if (k == "tone") audioPitch(n);
+    else if (k == "volume") { S.volume = constrain(n, 0, 100); audioVolume(); }
     else if (k == "output") S.output = constrain(n, 0, 2);
     else if (k == "swap") S.swapPaddles = n ? 1 : 0;
     else if (k == "mcw") S.mcw = n ? 1 : 0;
@@ -253,6 +313,7 @@ void handleLine(String l) {
     else if (k == "dit_code") S.ditCode = n; else if (k == "dah_code") S.dahCode = n;
     else if (k == "touch") S.touch = n ? 1 : 0;
     else if (k == "touch_sens") S.touchSens = constrain(n, 5, 200);
+    else if (k == "mute") S.mute = n ? 1 : 0;
     else { Serial.println("{\"error\":\"unknown setting\"}"); return; }
     printSettings(); return;
   }
@@ -269,12 +330,21 @@ void setup() {
   gpio_init(PIN_TOUCH); gpio_disable_pulls(PIN_TOUCH); gpio_put(PIN_TOUCH, 0); gpio_set_dir(PIN_TOUCH, GPIO_OUT);
   audioInit(); audioPitch(S.toneHz);
   TinyUSBDevice.setManufacturerDescriptor("9V1NE");
-  TinyUSBDevice.setProductDescriptor("Paddle keyer v1.0.0 fw 1.0.0");
+  TinyUSBDevice.setProductDescriptor("Paddle keyer v1.0.0 fw 1.4.0");
   TinyUSBDevice.setConfigurationMaxPower(150);   // RP2040 ~25 mA + buzzer <= ~40 mA average (25 % of ~160 mA peak)
   hid.setReportDescriptor(hidDesc, sizeof(hidDesc));
   hid.setPollInterval(1);
   hid.begin();
   midiUsb.begin();
+  // Settings drive: always offered next to the keyboard, MIDI and serial interfaces.
+  if (vdisk::fits()) {
+    msc.setID("9V1NE", "Paddle keyer", "1.40");
+    msc.setCapacity(vdisk::BLOCKS, vdisk::BLOCK);
+    msc.setReadWriteCallback(mscRead, mscWrite, mscFlush);
+    msc.setWritableCallback(mscWritable);
+    msc.setUnitReady(true);
+    msc.begin();
+  }
   Serial.begin(115200);
   if (TinyUSBDevice.mounted()) { TinyUSBDevice.detach(); delay(10); TinyUSBDevice.attach(); }   // re-enumerate with HID + MIDI
   for (int i = 0; i < 3; i++) { digitalWrite(PIN_STATUS, HIGH); delay(60); digitalWrite(PIN_STATUS, LOW); delay(60); }
@@ -346,8 +416,8 @@ void loop() {
   if (!want) { soundSince = millis(); if (!(dit || dah || touch || midiForcedTone)) txLocked = false; }
   else if (millis() - soundSince > 60000) txLocked = true;
   bool sound = want && !txLocked;
-  buzz(sound && S.volume > 0);
-  digitalWrite(PIN_STATUS, jammed ? (millis() / 250) & 1 : sound);
+  buzz(sound && S.volume > 0 && !S.mute);
+  digitalWrite(PIN_STATUS, jammed ? (millis() / 250) & 1 : sound);   // the LED shows keying even when muted
 
   // optional MCW: PTT first, tone 60 ms later (radio key-up time), PTT held for pttHangMs after the last element
   static uint32_t lastMark = 0, pttOnAt = 0;
