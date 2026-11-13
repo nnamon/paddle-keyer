@@ -10,7 +10,7 @@
 | v0.2.2 | 24 Oct 2026 | v0.2.1b chosen as the board to take forward, with "Designed in Singapore" added to the top silkscreen. Checks PASS. Needs a Gate 2 review. Not ordered. |
 | **v0.2.3** | 24 Oct 2026 | Gate 2 review (two independent reviewers): no BLOCKER; 9 SHOULD-FIX and 13 NOTEs closed (README). Second GND via at the RP2040 pad, BZ_GATE via moved. Not ordered. |
 | **v0.3.0** | 24 Oct 2026 | Beads on the RADIO path (tip, ring, sleeve), no capacitors there; re-routed. Gate 1 and Gate 2 passed (no BLOCKER; findings closed in the README), checks PASS. Not ordered. |
-| **v1.0.0** | 25 Oct 2026 | v0.3.0 with the version text changed; first spin. **Ordered** 25 Oct 2026 (W2026102506498740). |
+| **v1.0.0** | 25 Oct 2026 | v0.3.0 with the version text changed; first spin. Ordered 25 Oct 2026 (W2026102506498740). |
 | Firmware v0.2.1 | 23 Oct 2026 | Builds; not tested on hardware. |
 | Firmware v0.2.2 | 24 Oct 2026 | Version strings only. Builds; not tested on hardware. |
 | Firmware v0.2.3 | 24 Oct 2026 | Transmit timeout, RADIO-position detection, settings clamp. Builds; not tested on hardware. |
@@ -63,7 +63,7 @@ The keyer is pre-production (MAJOR 0). The relay board v0.2.1a was dropped on 24
 ## Lessons
 
 ### Ordering and parts
-- **Check Economic eligibility at part selection.** The parts API's `componentProductType`: 0 = Economic OK, 2 = Standard only.
+- Check Economic eligibility at part selection. The parts API's `componentProductType`: 0 = Economic OK, 2 = Standard only.
 - JLCPCB hole-to-hole clearance between different nets is 0.5 mm edge to edge. With 0.3/0.6 mm vias that is 0.2 mm copper between via pads, more than the 0.15 mm trace clearance.
 - Not every common value is Basic: 27 Ω 0402 (C25100) is Extended, so 22 Ω (C25092) is used for the USB series resistors. Basic 1206 resistors exist only in some values; use two in series for odd values.
 - JLCPCB's DFM tool runs only on their site. `jlc_dfm.py` reproduces its main checks from the Gerbers.
@@ -80,14 +80,14 @@ The keyer is pre-production (MAJOR 0). The relay board v0.2.1a was dropped on 24
 ### Firmware (v1.1.0 to v1.4.0)
 - A feature gated behind a hidden gesture (hold dit at plug-in) reads as broken to the person using it. Settings access has to work with nothing special done.
 - Two builds handed out under one number (v1.1.0 twice, the second with the keep-alive) can't be told apart. Every build handed out gets its own version (now in GUIDELINES).
-- PWM duty on a magnetic buzzer is not a volume control: narrow pulses keep their harmonics near the buzzer's resonance, so the sound changes colour, not level. Scale the amplitude with a carrier instead.
+- PWM duty on a magnetic buzzer is not a volume control: narrow pulses keep their harmonics near the buzzer's resonance, so the sound changes colour more than level. Scale the amplitude with a carrier instead.
 - Don't time audio from an interrupt on the RP2040 when other code disables interrupts (the touch key's capacitance read does). Generate it in hardware: PWM plus DMA paced by the same PWM counter, so carrier and tone can't beat.
-- A 0.3 s load pulse every 5 s (about 9 mA averaged) doesn't keep a power bank on. Size a keep-alive by its average current, and check it against the bank, not only the meter. The owner's bank switched off even while keying at full volume (about 65 mA averaged), so some banks need more than this board can draw; a v2 keep-alive needs its own load sized to about 150 mA.
+- A 0.3 s load pulse every 5 s (about 9 mA averaged) doesn't keep a power bank on. Size a keep-alive by its average current, and check it against the bank as well as the meter. The owner's bank switched off even while keying at full volume (about 65 mA averaged), so some banks need more than this board can draw; a v2 keep-alive needs its own load sized to about 150 mA.
 
 ### Layout and tooling
-- **Check imported pin names against the datasheet.** tscircuit's JLCPCB import swapped the XC6206's VIN and VOUT.
-- **tscircuit shrinks paste apertures to 70 % × 70 %.** `paste_fix.py` rewrites F_Paste 1:1 and windows the RP2040 exposed pad.
-- **Check part bodies with the real 3D models** (`bodies3d.py`), not pads: it found the relay body on a transistor pad.
+- Check imported pin names against the datasheet. tscircuit's JLCPCB import swapped the XC6206's VIN and VOUT.
+- tscircuit shrinks paste apertures to 70 % × 70 %. `paste_fix.py` rewrites F_Paste 1:1 and windows the RP2040 exposed pad.
+- Check part bodies with the real 3D models (`bodies3d.py`), not pads: it found the relay body on a transistor pad.
 - When placing text automatically, treat part bodies as obstacles; otherwise text hides under parts.
 - Keep a readable hand-written source; `compare_netlist.py` proves it matches the routed board.
 - Freerouting 1.9 (under xvfb) works far better than 2.1. It ignored via-to-via clearance, so hole spacing is fixed afterwards by nudging vias. Put "no via" keepouts under labels, faces in the art and logos before routing (done on board B for every label).
@@ -110,6 +110,6 @@ The keyer is pre-production (MAJOR 0). The relay board v0.2.1a was dropped on 24
 
 ### RADIO path (v0.3.0)
 - The v1.0.0 adapter's dah latch looked like RFI (worse at 5 W, rarer at 20 mW, worse warm). A ferrite on the paddle cable did not cure it. Reading the radio's firmware explained it: NR7Y discharges D+/D− for 20 µs, then samples them while they charge through the MCU's internal pull-up, dah first and with no settle delay, and an ambiguous read keeps the last state. Capacitance on the line, a warm (weaker) pull-up and RF all push a released dah into that state.
-- First step on a misbehaving input of another device: read its firmware. RF capacitors, the textbook fix, would have made this one worse.
+- When another device's input misbehaves, read its firmware first. RF capacitors, the textbook fix, would have made this one worse.
 - The KI6CR adapter silkscreened "NR7Y USB" has only the two connectors: a useful reference for what the radio expects.
 - A multimeter on its 200 µA range across D− didn't key the radio and read 0.0 µA, while the fuse tested good. Either that range is damaged or the radio reads the pin in a way a meter shunt doesn't disturb; unresolved.

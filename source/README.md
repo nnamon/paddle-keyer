@@ -1,7 +1,7 @@
 # Electrical source for paddle keyer v1.0.0
 
-This folder is for checking the circuit. The ordered board is in `../order/`. The copper was routed outside tscircuit,
-so the Gerbers are the record of the copper. The source here carries the parts, placement and connectivity.
+This folder is for checking the circuit; the ordered board is in `../order/`. The copper was routed outside tscircuit,
+so the Gerbers are the record of the copper and the source here carries the parts, placement and connectivity.
 
 ## Files
 
@@ -9,10 +9,10 @@ so the Gerbers are the record of the copper. The source here carries the parts, 
 |---|---|
 | `paddle-keyer.tsx` | tscircuit source, written by hand and split into sections (USB-C, RADIO/PC switch, jack + isolation, 3.3 V, RP2040, crystal, flash, buzzer, LED, MCW, fish touch key, BOOT button, bottom pads). Every connection uses the datasheet pin name, e.g. `.K1 > .COM_A`, `.U3 > .VIN`. |
 | `parts/*.tsx` | Footprints and symbols, imported from JLCPCB/EasyEDA. The pad number is what JLCPCB places by. Pin labels were renamed from the datasheets where the import was wrong or blank: XC6206 (the import had VIN and VOUT swapped), SJ-3524 jack, KLJ-5018 buzzer, and the MST22D18G2 switch (COM_A/COM_B for the commons, A_RADIO/B_RADIO and A_PC/B_PC for the throws). |
-| `netlist.csv` | One row per pad: net, ref, **pad number**, pin function, part. Pads that are deliberately unconnected are listed as `(not connected)`. |
+| `netlist.csv` | One row per pad: net, ref, pad number, pin function, part. Pads that are deliberately unconnected are listed as `(not connected)`. |
 | `schematic.svg` / `.png` | Schematic auto-drawn by tscircuit from the source. It is grouped by section, but tscircuit draws some long wires, so read it alongside `netlist.csv`. |
 | `kicad/` | KiCad schematic exported by tscircuit, if you'd rather review in KiCad. Schematic only: tscircuit's KiCad PCB export has no routed copper. It has not been opened in KiCad here. |
-| `compare_netlist.py` | Proves this source connects exactly the pads the board was routed from (`../design/design.json`). The routed design names the MCW parts R_A, R_B, C_F, C_DC and Q_PTT; the script maps them to R12, R13, C16, C17 and Q2, the names used here and in the order files. Result: **45 nets, IDENTICAL**. |
+| `compare_netlist.py` | Proves this source connects exactly the pads the board was routed from (`../design/design.json`). The routed design names the MCW parts R_A, R_B, C_F, C_DC and Q_PTT; the script maps them to R12, R13, C16, C17 and Q2, the names used here and in the order files. Result: 45 nets, IDENTICAL. |
 
 ## How the source is tied to the board being ordered
 
@@ -26,7 +26,9 @@ so the Gerbers are the record of the copper. The source here carries the parts, 
 To rebuild: `npm i tscircuit @tscircuit/cli`, then `npx tsci build paddle-keyer.tsx` and
 `python3 compare_netlist.py dist/paddle-keyer/circuit.json ../design/design.json`. The schematic PDF is in `../docs/`.
 
-## Pin maps worth checking (both reviewers verified these against datasheets)
+## Pin maps to check
+
+Both reviewers verified these against datasheets.
 
 - **K1 SHOU HAN MST22D18G2 DPDT slide switch.** Six SMD pads, no locating holes.
   - Pole A (pads 1-2-3): 2 = common (USB D+), 1 = tip (RADIO), 3 = D+ to the RP2040 (PC).

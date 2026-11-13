@@ -22,4 +22,4 @@ Python 3 with numpy, shapely, gerbonara 1.6.3 and Pillow, and Chromium for the r
 - **Router settings.** Freerouting 1.9 gives the same result for the same input, but small rule changes give very different boards, and run `t1` used the settings in step 4. The routed and poured board, `runs/t1t_pour2.json`, is committed, so a rebuild of the order files runs steps 1, 2 and 8 to 10. After a re-route, run `art_area.py` on a build without `ART` before the full build, so the photo clears the new vias.
 - **Version on the board.** `VERSION` holds `1.0.0`. `silk_text.py` prints it on the top silkscreen, so the board always matches the file names.
 - **Art.** `art/` holds the band photo source images, the dither and clean-up scripts, the fish and flower logos and the keepouts. `art_area.py` recomputes the area the photo may print in after a re-route.
-- **The Gerbers are the record of the copper.** `final.circuit.json` is the board as exported, for the checks.
+- The Gerbers are the record of the copper. `final.circuit.json` is the board as exported, for the checks.

@@ -2,7 +2,7 @@
 
 v1.0.0. A 15.0 × 61.7 mm board, 2 layers, 48 parts on the top side only, 26 BOM lines (20 Basic, 6 Extended), JLCPCB Economic assembly. A USB-C socket at one end and a 3.5 mm paddle jack at the other. On a PC it is a VBand keyboard and a Vail MIDI keyer. On a power bank it is a practice oscillator. With the switch on RADIO and a cable to a Quansheng UV-K5/K1, it passes the paddle through to the radio with no power, like the [`quansheng-paddle-adapter`](../quansheng-paddle-adapter/), through ferrite beads.
 
-Status: v1.0.0, the first spin, **ordered** from JLCPCB on 25 Oct 2026 (W2026102506498740) after Gate 1, Gate 2 and a final review. v1.0.0 is now frozen; any change starts v2.0.0. It is v0.3.0 with the version text changed. Firmware v1.4.0 is in [`firmware/`](firmware/).
+Status: v1.0.0, the first spin, ordered from JLCPCB on 25 Oct 2026 (W2026102506498740) after Gate 1, Gate 2 and a final review. v1.0.0 is now frozen; any change starts v2.0.0. It is v0.3.0 with the version text changed. Firmware v1.4.0 is in [`firmware/`](firmware/).
 
 ![Both sides, rendered from the Gerbers](renders/both_sides_from_gerbers.png)
 
@@ -11,7 +11,7 @@ Status: v1.0.0, the first spin, **ordered** from JLCPCB on 25 Oct 2026 (W2026102
 1. **PC:** the paddle works with VBand (Left Ctrl = dit, Right Ctrl = dah) and Vail (USB MIDI), with buzzer sidetone and a settings page.
 2. **Power bank:** a practice oscillator with a built-in iambic keyer and the buzzer.
 3. **Quansheng radio (C-to-C data cable):** the paddle's tip and ring reach the radio's USB D+ and D− with no power, as on the v1.0.0 adapter. The radio gives no 5 V on its USB-C port (tested with a phone and a USB power meter as sinks).
-4. **RADIO path tolerates the radio's own transmission.** The v1.0.0 adapter latches the radio's dah input at 5 W ("RADIO path" in this project's `NOTES.md`; the adapter's bring-up notes are on PR #3). On the RADIO lines: series ferrite beads on tip, ring and sleeve, **as little capacitance as possible** (no capacitors), and nothing that leaks (no ESD diodes). See "RADIO lines".
+4. **RADIO path:** tolerates the radio's own transmission. The v1.0.0 adapter latches the radio's dah input at 5 W ("RADIO path" in this project's `NOTES.md`; the adapter's bring-up notes are on PR #3). On the RADIO lines: series ferrite beads on tip, ring and sleeve, as little capacitance as possible (no capacitors), and nothing that leaks (no ESD diodes). See "RADIO lines".
 5. **Optional MCW out:** a mic-level tone and a PTT switch on bottom pads, for an FM radio's mic input. Off by default.
 6. **JLCPCB Economic assembly,** all parts on the top, no hand-soldered parts needed for 1–4.
 
@@ -55,7 +55,7 @@ K1 is a SHOU HAN MST22D18G2 DPDT slide switch (C431544, Economic-eligible, Exten
 | RADIO | Paddle tip and ring through FB1/FB2, fully passive | Quansheng radio |
 
 - It replaces the 5 V relay of v0.2.1a, which picked the mode from USB power. That relay stops passthrough in two cases the switch does not have: placed 180° its polarised coil never pulls in, and a radio or cable that supplies 5 V pulls it in and cuts the paddle off from the radio.
-- **Use PC on a power bank.** In RADIO the bank's D+/D− sit on the paddle lines; some banks short or bias them to signal their charge mode.
+- Use PC on a power bank. In RADIO the bank's D+/D− sit on the paddle lines; some banks short or bias them to signal their charge mode.
 - **Wrong position, RADIO on a PC or power bank:** the RP2040 runs from the 5 V but gets no USB data, and the host's D+/D− pull-downs (14.25–24.8 kΩ in the USB spec) sit on the paddle lines. Against the RP2040's 50–80 kΩ pull-ups that gives 0.5–1.1 V at the inputs, either side of the 0.8 V low threshold, so depending on the host the paddles read open or held. Read open: nothing keys. Read held: from firmware 0.2.4 nothing keys either, because no output (keys, MIDI, buzzer, PTT) arms until both paddle inputs have read open for 200 ms after power-up; the LED blinks instead. If the lines start open and later read held, the 5 s both-paddles guard silences the buzzer and PTT. Nothing is damaged.
 - **Wrong position, PC on the radio:** the paddle is disconnected from the radio, so nothing keys. The radio's D+/D− see the unpowered RP2040 through R3/R4 (µA-level at most).
 - No JLCPCB slide or DIP switch is Basic (checked on the parts API, 22 Oct 2026). The MS-22D28 (C963205) was rejected as Standard-assembly only.
@@ -68,9 +68,9 @@ Added in v0.3.0 after the v1.0.0 adapter's dah latch: on the Quansheng at 5 W, t
 1. D+ (PA12, dit) and D− (PA11, dah) are driven low as outputs for 20 µs.
 2. Both become inputs with the MCU's internal pull-up.
 3. With no settle delay, D− is sampled 64 times, then D+.
-4. A window counts as open only if nearly every sample reads high and as closed only if most read low. Anything in between is "indeterminate", and the pin then **keeps its last state**.
+4. A window counts as open only if nearly every sample reads high and as closed only if most read low. Anything in between is "indeterminate", and the pin then keeps its last state.
 
-So after every discharge the line must charge back through a pull-up of tens of kΩ fast enough for the sampling window. Capacitance on the line, a weaker pull-up when warm, or RF on the line all push a released paddle into "indeterminate", where it stays pressed. With dah stuck and dit held, iambic keying alternates until dit is released. D− is the one affected because it is sampled first; D+ gets D−'s window as settle time. The adapter has 1 nF and an ESD diode (32 pF) on each line, a time constant of about 40 µs against the pull-up.
+So after every discharge the line must charge back through a pull-up of tens of kΩ fast enough for the sampling window. Capacitance on the line, a weaker pull-up when warm, or RF on the line all push a released paddle into "indeterminate", where it stays pressed. With dah stuck and dit held, iambic keying alternates until dit is released. Only D− is affected, because it is sampled first; D+ gets D−'s window as settle time. The adapter has 1 nF and an ESD diode (32 pF) on each line, a time constant of about 40 µs against the pull-up.
 
 **Rules for this board's RADIO path:**
 - **As little capacitance as possible.** No capacitors on TIP, TIP_K, RING or RING_K. Estimate per line on the board: the Q3/Q4 2N7002 drain is the largest part, typically about 25–30 pF near 0 V (the datasheet gives Coss ≤ 25 pF at 25 V and no curve; junction capacitance rises at low voltage, up to 2–3 times that as a worst case); traces about 5 pF over the ground pours (measured from the copper: 24 mm² per line); K1, J2 and the bead pads a few pF. Typical total about 35–40 pF, worst case about 80 pF. The KI6CR "NR7Y USB" adapter, which has only the two connectors, adds close to nothing; our v1.0.0 adapter adds about 1030 pF. The cables add 50–100 pF per metre in every case. Q3/Q4 are the one difference from the reference; removing them from the RADIO path would need a 4-pole switch.
@@ -80,7 +80,7 @@ So after every discharge the line must charge back through a pull-up of tens of 
 
 **Timing budget (estimate).** The sampling loop has no delay between samples; compiled for the radio's Cortex-M0+ at 48 MHz it takes roughly 1 µs per sample (Gate 2 reviewer's build, clang, not the radio's own GCC build). To read open, D− must be above the input-high threshold by about the 8th sample, so within about 8 µs of the pull-up turning on. With a 40 kΩ pull-up that allows about 170–290 pF in total on the line. The board's 35–40 pF is 10–25 % of that; the USB-C and paddle cables are likely larger.
 
-**What this doesn't explain.** The same estimate says the v1.0.0 adapter (about 1.06 nF) would leave dah indeterminate on nearly every read, not only now and then. So the radio's pull-up, threshold or loop speed differ from these figures, and the mechanism is unproven until acceptance test 6 runs on hardware. The design choice holds either way: the less capacitance on the line, the more margin.
+**What this doesn't explain.** The same estimate says the v1.0.0 adapter (about 1.06 nF) would leave dah indeterminate on nearly every read, not only now and then. So the radio's pull-up, threshold or loop speed differ from these figures, and the mechanism is unproven until acceptance test 6 runs on hardware. The design choice holds either way, because less capacitance on the line leaves more margin.
 
 RF picked up by the USB-C cable itself still reaches the radio. A short USB-C cable helps.
 
@@ -98,7 +98,7 @@ The silver fish on the back is a capacitive touch pad: fish → R15 10 k → R16
 - **Reading:** the firmware drives GP18 high, releases it and times the discharge through R17 (about 20 µs untouched). A finger adds a few pF. About 1000 samples a second, with a tracked baseline and hysteresis.
 - **Use:** with **Fish touch key** on (config page or `set touch=1`), touching the fish keys like a straight key in every mode: keyboard, MIDI (note 0), buzzer and MCW/PTT. Off by default so holding the board doesn't key the radio. A touch held for 10 s becomes the new baseline, so a resting hand can't hold PTT on.
 - **Tuning:** threshold slider (default +30 %) and a live reading on the config page; the serial command `touch` prints the raw value.
-- **Static:** the fish is bare copper. The 20 k in series limits the current from a spark into the pin's own protection diodes. There is no separate clamp diode; it is an easter egg, not a protected input.
+- **Static:** the fish is bare copper. The 20 k in series limits the current from a spark into the pin's own protection diodes. The fish is an easter egg, so it has no separate clamp diode.
 
 ### MCW output
 
@@ -164,7 +164,7 @@ FR-4 TG135, 2 layers, 1.6 mm, 1 oz outer copper, HASL, green mask, white silkscr
 
 The board idles at about 25–30 mA and averages about 65 mA while keying at full volume. Many power banks treat that as nothing connected and switch off. Use a bank with a low-current or always-on mode (often a double press of its button), a USB keep-alive dongle, or a wall charger.
 
-Cables: a stereo TRS plug for the paddle (a mono plug grounds the ring, which reads as a stuck dah); a USB-C to USB-C cable **that carries data** for the radio.
+Cables: a stereo TRS plug for the paddle (a mono plug grounds the ring, which reads as a stuck dah); a USB-C to USB-C cable that carries data for the radio.
 
 ## Verification
 
@@ -297,7 +297,7 @@ An outside reviewer audited the v0.2.3 package (source, footprints, firmware, ar
 - The fish touch key threshold works through HASL and a dry finger.
 - The MCW level suits the target radio.
 - The USB-C plug's overmould clears the switch knob.
-- The low-capacitance RADIO path and the beads remove or greatly reduce the dah latch (acceptance test 6). The mechanism above comes from reading the firmware, not from measurements on the radio; the radio's own capacitance on D+/D− and its pull-up value are unknown.
+- The low-capacitance RADIO path and the beads remove or greatly reduce the dah latch (acceptance test 6). The mechanism above comes from reading the firmware and has not been measured on the radio, whose own capacitance on D+/D− and pull-up value are unknown.
 
 ## Bring-up
 
