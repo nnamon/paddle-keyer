@@ -1,8 +1,10 @@
 # Paddle keyer
 
-v1.0.0. A 15.0 × 61.7 mm board, 2 layers, 48 parts on the top side only, 26 BOM lines (20 Basic, 6 Extended), JLCPCB Economic assembly. A USB-C socket at one end and a 3.5 mm paddle jack at the other. On a PC it is a VBand keyboard and a Vail MIDI keyer. On a power bank it is a practice oscillator. With the switch on RADIO and a cable to a Quansheng UV-K5/K1, it passes the paddle through to the radio with no power, like the [`quansheng-paddle-adapter`](../quansheng-paddle-adapter/), through ferrite beads.
+A USB Morse keyer for an iambic paddle: an RP2040 on a 15.0 × 61.7 mm board, with a USB-C socket at one end and a 3.5 mm paddle jack at the other. Plugged into a PC it is a VBand keyboard and a Vail MIDI keyer, and on a power bank it is a practice oscillator with a buzzer. With its switch on RADIO and a USB-C data cable to a Quansheng UV-K5/K1, it passes the paddle through ferrite beads to the radio with no power, as the [quansheng-paddle-adapter](https://github.com/nnamon/quansheng-paddle-adapter) does.
 
-Status: v1.0.0, the first spin, ordered from JLCPCB on 25 Oct 2026 (W2026102506498740) after Gate 1, Gate 2 and a final review. v1.0.0 is now frozen; any change starts v2.0.0. It is v0.3.0 with the version text changed. Firmware v1.4.0 is in [`firmware/`](firmware/).
+v1.0.0, the first spin, was ordered from JLCPCB on 25 Oct 2026 (W2026102506498740) after Gate 1, Gate 2 and a final review. It is frozen, so any change starts v2.0.0. The first board has been in bring-up since 1 Nov 2026: it keys the Quansheng in RADIO mode (acceptance test 4), and most of the other tests haven't been recorded yet (`NOTES.md`). Firmware v1.4.0 in [`firmware/`](firmware/) is the current build and hasn't been tested on hardware; v1.0.0 ran on the first board. Bring-up has found two errata, listed under "Known issues": the board shows no light until the firmware is flashed, and many power banks switch off with it.
+
+The board has 2 layers and 48 parts, all on the top side, from 26 BOM lines (20 Basic, 6 Extended), for JLCPCB Economic assembly.
 
 ![Both sides, rendered from the Gerbers](renders/both_sides_from_gerbers.png)
 
@@ -11,7 +13,7 @@ Status: v1.0.0, the first spin, ordered from JLCPCB on 25 Oct 2026 (W20261025064
 1. **PC:** the paddle works with VBand (Left Ctrl = dit, Right Ctrl = dah) and Vail (USB MIDI), with buzzer sidetone and a settings page.
 2. **Power bank:** a practice oscillator with a built-in iambic keyer and the buzzer.
 3. **Quansheng radio (C-to-C data cable):** the paddle's tip and ring reach the radio's USB D+ and D− with no power, as on the v1.0.0 adapter. The radio gives no 5 V on its USB-C port (tested with a phone and a USB power meter as sinks).
-4. **RADIO path:** tolerates the radio's own transmission. The v1.0.0 adapter latches the radio's dah input at 5 W ("RADIO path" in this project's `NOTES.md`; the adapter's bring-up notes are on PR #3). On the RADIO lines: series ferrite beads on tip, ring and sleeve, as little capacitance as possible (no capacitors), and nothing that leaks (no ESD diodes). See "RADIO lines".
+4. **RADIO path:** tolerates the radio's own transmission. The v1.0.0 adapter latches the radio's dah input at 5 W ("RADIO path" in this project's `NOTES.md`; the adapter's own record is in its [`NOTES.md`](https://github.com/nnamon/quansheng-paddle-adapter/blob/main/NOTES.md)). On the RADIO lines: series ferrite beads on tip, ring and sleeve, as little capacitance as possible (no capacitors), and nothing that leaks (no ESD diodes). See "RADIO lines".
 5. **Optional MCW out:** a mic-level tone and a PTT switch on bottom pads, for an FM radio's mic input. Off by default.
 6. **JLCPCB Economic assembly,** all parts on the top, no hand-soldered parts needed for 1–4.
 
@@ -24,7 +26,7 @@ Acceptance tests (run at bring-up):
 | 3 | Power bank (switch on PC): iambic keying in the buzzer | Clean dits and dahs |
 | 4 | Quansheng with NR7Y CW firmware (switch on RADIO): radio keys from the paddle | Radio sends CW |
 | 5 | Config page: change speed, save, unplug, replug | Setting kept |
-| 6 | Quansheng at 5 W, NR7Y iambic A, ~18 WPM (switch on RADIO): tap dah, release, hold dit; 50 tries, radio warm | No dah/dit loop. Record the count against the v1.0.0 adapter on the same radio and cables. |
+| 6 | Quansheng at 5 W, NR7Y iambic A, about 18 WPM (switch on RADIO): tap dah, release, hold dit; 50 tries, radio warm | No dah/dit loop. Record the count against the v1.0.0 adapter on the same radio and cables. |
 
 ## Circuit
 
@@ -47,7 +49,7 @@ Block diagram: `renders/block_diagram.png`.
 
 ### RADIO/PC switch
 
-K1 is a SHOU HAN MST22D18G2 DPDT slide switch (C431544, Economic-eligible, Extended). The knob is on top and slides across the board. The silkscreen says **RADIO** on one side and **PC** on the other.
+K1 is a SHOU HAN MST22D18G2 DPDT slide switch (C431544, Economic-eligible, Extended). The knob is on top and slides across the board, with RADIO printed on one side and PC on the other.
 
 | Switch | USB D+/D− go to | Use for |
 |---|---|---|
@@ -62,7 +64,7 @@ K1 is a SHOU HAN MST22D18G2 DPDT slide switch (C431544, Economic-eligible, Exten
 
 ### RADIO lines
 
-Added in v0.3.0 after the v1.0.0 adapter's dah latch: on the Quansheng at 5 W, tapping dah then holding dit makes the radio alternate dah and dit for as long as dit is held. It is rarer at 20 mW and worse with the radio warm.
+The RADIO path is designed against the v1.0.0 adapter's dah latch. On the Quansheng at 5 W, tapping dah then holding dit makes the radio alternate dah and dit for as long as dit is held; it happens less at 20 mW and more with the radio warm.
 
 **How the radio reads the paddle.** NR7Y firmware for the UV-K1/K5 V3 (`App/app/cwhardware.c`, `CW_ReadUSBPaddleRaw`, briand/uv-k1-k5v3-firmware-custom at commit bd01465):
 1. D+ (PA12, dit) and D− (PA11, dah) are driven low as outputs for 20 µs.
@@ -70,9 +72,9 @@ Added in v0.3.0 after the v1.0.0 adapter's dah latch: on the Quansheng at 5 W, t
 3. With no settle delay, D− is sampled 64 times, then D+.
 4. A window counts as open only if nearly every sample reads high and as closed only if most read low. Anything in between is "indeterminate", and the pin then keeps its last state.
 
-So after every discharge the line must charge back through a pull-up of tens of kΩ fast enough for the sampling window. Capacitance on the line, a weaker pull-up when warm, or RF on the line all push a released paddle into "indeterminate", where it stays pressed. With dah stuck and dit held, iambic keying alternates until dit is released. Only D− is affected, because it is sampled first; D+ gets D−'s window as settle time. The adapter has 1 nF and an ESD diode (32 pF) on each line, a time constant of about 40 µs against the pull-up.
+After every discharge the line has to charge back through a pull-up of tens of kΩ fast enough for the sampling window. Capacitance on the line, a weaker pull-up when warm, or RF on the line all push a released paddle into "indeterminate", where it stays pressed. With dah stuck and dit held, iambic keying alternates until dit is released. Only D− is affected, because it is sampled first; D+ gets D−'s window as settle time. The adapter has 1 nF and an ESD diode (32 pF) on each line, a time constant of about 40 µs against the pull-up.
 
-**Rules for this board's RADIO path:**
+These rules apply to the board's RADIO path.
 - **As little capacitance as possible.** No capacitors on TIP, TIP_K, RING or RING_K. Estimate per line on the board: the Q3/Q4 2N7002 drain is the largest part, typically about 25–30 pF near 0 V (the datasheet gives Coss ≤ 25 pF at 25 V and no curve; junction capacitance rises at low voltage, up to 2–3 times that as a worst case); traces about 5 pF over the ground pours (measured from the copper: 24 mm² per line); K1, J2 and the bead pads a few pF. Typical total about 35–40 pF, worst case about 80 pF. The KI6CR "NR7Y USB" adapter, which has only the two connectors, adds close to nothing; our v1.0.0 adapter adds about 1030 pF. The cables add 50–100 pF per metre in every case. Q3/Q4 are the one difference from the reference; removing them from the RADIO path would need a 4-pole switch.
 - **No leakage.** No ESD diodes. The Q3/Q4 drains are switched off with the board unpowered (nanoamps).
 - **Beads on all three paddle conductors.** FB1 (tip) and FB2 (ring) sit between the jack and K1's RADIO throws; FB3 sits between the jack sleeve and GND. At about 700 Ω at 145 MHz they cut the paddle cable off from the board at RF, common-mode as well as differential, without adding capacitance. Keying is DC; each bead adds 0.45 Ω.
@@ -80,7 +82,7 @@ So after every discharge the line must charge back through a pull-up of tens of 
 
 **Timing budget (estimate).** The sampling loop has no delay between samples; compiled for the radio's Cortex-M0+ at 48 MHz it takes roughly 1 µs per sample (Gate 2 reviewer's build, clang, not the radio's own GCC build). To read open, D− must be above the input-high threshold by about the 8th sample, so within about 8 µs of the pull-up turning on. With a 40 kΩ pull-up that allows about 170–290 pF in total on the line. The board's 35–40 pF is 10–25 % of that; the USB-C and paddle cables are likely larger.
 
-**What this doesn't explain.** The same estimate says the v1.0.0 adapter (about 1.06 nF) would leave dah indeterminate on nearly every read, not only now and then. So the radio's pull-up, threshold or loop speed differ from these figures, and the mechanism is unproven until acceptance test 6 runs on hardware. The design choice holds either way, because less capacitance on the line leaves more margin.
+**What this doesn't explain.** The same estimate says the v1.0.0 adapter (about 1.06 nF) would leave dah indeterminate on nearly every read, not only now and then. The radio's pull-up, threshold or loop speed must therefore differ from these figures, and the mechanism stays unproven until acceptance test 6 runs on hardware. The design choice holds either way, because less capacitance on the line leaves more margin.
 
 RF picked up by the USB-C cable itself still reaches the radio. A short USB-C cable helps.
 
@@ -96,7 +98,7 @@ All bottom pads are 2.8 × 1.2 mm bars across the board on a 2.54 mm pitch, labe
 The silver fish on the back is a capacitive touch pad: fish → R15 10 k → R16 10 k → GP18, with R17 1 M from GP18 to GND.
 
 - **Reading:** the firmware drives GP18 high, releases it and times the discharge through R17 (about 20 µs untouched). A finger adds a few pF. About 1000 samples a second, with a tracked baseline and hysteresis.
-- **Use:** with **Fish touch key** on (config page or `set touch=1`), touching the fish keys like a straight key in every mode: keyboard, MIDI (note 0), buzzer and MCW/PTT. Off by default so holding the board doesn't key the radio. A touch held for 10 s becomes the new baseline, so a resting hand can't hold PTT on.
+- **Use:** with "Fish touch key" on (config page or `set touch=1`), touching the fish keys like a straight key in every mode: keyboard, MIDI (note 0), buzzer and MCW/PTT. Off by default so holding the board doesn't key the radio. A touch held for 10 s becomes the new baseline, so a resting hand can't hold PTT on.
 - **Tuning:** threshold slider (default +30 %) and a live reading on the config page; the serial command `touch` prints the raw value.
 - **Static:** the fish is bare copper. The 20 k in series limits the current from a spark into the pin's own protection diodes. The fish is an easter egg, so it has no separate clamp diode.
 
@@ -131,23 +133,23 @@ Assembled by JLCPCB (all Basic parts), off by default. Turn it on and pick a bui
 | `design/` | Scripts that regenerate the order files, the art, and the checks with their results (see `design/README.md`) |
 | `firmware/` | Firmware v1.4.0 and the settings page |
 
+## Fabrication notes
+
+FR-4 TG135, 2 layers, 1.6 mm, 1 oz outer copper, HASL, green mask, white silkscreen, IPC-A-610 Class 2. Tented vias, 0.3/0.6 mm vias, 0.15/0.15 mm trace and gap, copper ≥0.38 mm from the edge: all standard. The fish and flower on the back are deliberate mask openings (exposed copper). Assembly: Economic, top side only.
+
 ## Ordering from JLCPCB
 
-1. Upload `order/paddle-keyer_v1.0.0_gerbers.zip` on its own. JLCPCB should detect 2 layers and 15.0 × 61.7 mm. Settings: FR-4, 1.6 mm, 5 pcs, single PCB, HASL, green, tented vias, standard (ink-jet) silkscreen, **Remove Mark**. Everything else default. High-precision silkscreen isn't needed: on the v1.0.0 adapter, ink-jet printed separate dots from 0.12 mm, and this board's finest silk is the photo's 0.15 mm dots and 0.5–0.6 mm text (adapter `NOTES.md`, silkscreen resolution).
+1. Upload `order/paddle-keyer_v1.0.0_gerbers.zip` on its own. JLCPCB should detect 2 layers and 15.0 × 61.7 mm. Settings: FR-4, 1.6 mm, 5 pcs, single PCB, HASL, green, tented vias, standard (ink-jet) silkscreen, "Remove Mark". Everything else default. High-precision silkscreen isn't needed: on the v1.0.0 adapter, ink-jet printed separate dots from 0.12 mm, and this board's finest silk is the photo's 0.15 mm dots and 0.5–0.6 mm text (silkscreen resolution in the adapter's [`NOTES.md`](https://github.com/nnamon/quansheng-paddle-adapter/blob/main/NOTES.md)).
 2. PCB remark: "The fish and flower on the bottom are intentional exposed copper (mask openings), and the bottom silkscreen photo is intentional artwork; please keep as designed. Please do not add tooling holes, order numbers or marks inside the board outline."
-3. PCB Assembly: **Economic, top side**, 5 boards. Upload `order/paddle-keyer_v1.0.0_BOM.csv` and `order/paddle-keyer_v1.0.0_CPL.csv`. Assembly remark: "Top-side assembly only. K1 slide switch: pin 1 on the side marked RADIO. FB1–FB3 are ferrite beads. J2 (audio jack) overhangs the board end by 2.5 mm and J1's front sits about 0.2 mm past the other end, both by design. If edge rails are needed, please add them outside the board outline; no tooling holes or marks inside it."
+3. PCB Assembly: Economic, top side, 5 boards. Upload `order/paddle-keyer_v1.0.0_BOM.csv` and `order/paddle-keyer_v1.0.0_CPL.csv`. Assembly remark: "Top-side assembly only. K1 slide switch: pin 1 on the side marked RADIO. FB1–FB3 are ferrite beads. J2 (audio jack) overhangs the board end by 2.5 mm and J1's front sits about 0.2 mm past the other end, both by design. If edge rails are needed, please add them outside the board outline; no tooling holes or marks inside it."
 4. Re-check stock at order time. Thinnest on 25 Oct 2026: J2 jack 895, BZ1 buzzer 1,469, U2 flash 2,256. K1 switch 41,085.
-5. Keep **parts-placement confirmation** on and check in the preview:
+5. Keep parts-placement confirmation on, and check these in the preview.
    - K1 switch: pad 1 (tip) on the RADIO-label side. K1 is symmetric, so a 180° turn would still work electrically; which slider position is RADIO is set by the part itself and measured at bring-up step 1.
    - BZ1 pad 1 = +; D1 pad 1 = cathode; LED1 pad 1 = anode.
    - FB1–FB3 are ferrite beads (C1002), not resistors; they have no polarity.
    - J1 opening at the board edge.
 6. The CPL rotations were solved against JLCPCB's own footprints (`design/checks/results/cpl.txt`). Don't use tscircuit's pick-and-place file.
 7. Record the order (date, options) in `NOTES.md`.
-
-## Fabrication notes
-
-FR-4 TG135, 2 layers, 1.6 mm, 1 oz outer copper, HASL, green mask, white silkscreen, IPC-A-610 Class 2. Tented vias, 0.3/0.6 mm vias, 0.15/0.15 mm trace and gap, copper ≥0.38 mm from the edge: all standard. The fish and flower on the back are deliberate mask openings (exposed copper). Assembly: Economic, top side only.
 
 ## Expected costs
 
@@ -157,12 +159,12 @@ FR-4 TG135, 2 layers, 1.6 mm, 1 oz outer copper, HASL, green mask, white silkscr
 
 ## First use
 
-1. Set the switch to PC and plug into a PC. A blank RP2040 shows up as the **RPI-RP2** drive. Drag `firmware/paddle-keyer_fw_v1.4.0.uf2` onto it.
-2. It comes back as keyboard + MIDI + serial. Open `firmware/config.html` in Chrome or Edge and click **Connect**. With firmware v1.3.2 or later, the keyer also shows a KEYER drive; open `CONFIG.HTM` on it instead.
-3. Set the keyer, the standalone keyer, speed, swap, output, keys, sidetone, MCW and touch key, then **Save to keyer**.
-4. To update later: **Update firmware…** on the page, or hold BOOT while plugging in.
+1. Set the switch to PC and plug into a PC. A blank RP2040 shows up as the RPI-RP2 drive. Drag `firmware/paddle-keyer_fw_v1.4.0.uf2` onto it.
+2. It comes back as keyboard + MIDI + serial, plus a KEYER drive (firmware v1.3.2 or later). Open `CONFIG.HTM` on the KEYER drive, or `firmware/config.html`, in Chrome or Edge and click "Connect".
+3. Set the keyer, the standalone keyer, speed, swap, output, keys, sidetone, MCW and touch key, then click "Save to keyer".
+4. To update later, click "Update firmware…" on the page, or hold BOOT while plugging in.
 
-The board idles at about 25–30 mA and averages about 65 mA while keying at full volume. Many power banks treat that as nothing connected and switch off. Use a bank with a low-current or always-on mode (often a double press of its button), a USB keep-alive dongle, or a wall charger.
+Many power banks switch off with this board on them; "Known issues" says which kinds work.
 
 Cables: a stereo TRS plug for the paddle (a mono plug grounds the ring, which reads as a stuck dah); a USB-C to USB-C cable that carries data for the radio.
 
@@ -182,10 +184,9 @@ Record for v1.0.0, 25 Oct 2026, re-run on the v1.0.0 order files. Results files 
 | Source vs routed design (`source/compare_netlist.py`) | 45 nets, IDENTICAL. |
 | Parts (JLCPCB API) | 26 lines, all Economic-eligible and in stock. |
 | RP2040 ground | Exposed pad joins the bottom pour through two GND vias: (−0.87, −5.41) from the router and (−1.95, −4.90) with a 0.3 mm trace, on a spot kept clear during routing (`RESERVE` in `dsn_fix.py`). |
-| Firmware | Builds reproducibly (see `firmware/README.md`). Not tested on hardware. |
+| Firmware | Builds reproducibly (see `firmware/README.md`). Not tested on hardware at the time (firmware v1.0.0 first ran on a board on 1 Nov 2026, `NOTES.md`). |
 
-- **Changes since v0.2.3:** FB1/FB2 beads between the jack and K1's RADIO throws, FB3 in the jack sleeve; re-routed (run `t1`), pours and art area recomputed; C10 moved 0.1 mm so its mask dam to C11 is 0.25 mm (Gate 2); T=DIT and R=DAH moved together into the jack-end corner (FB3 took R=DAH's spot); the version label moved 0.5 mm to clear FB2. Placed automatically around the new copper: the flower's mask opening (5.6 mm wide, 14.5 mm², was 5.3 mm and 13.2 mm²), the hidden fish under BZ1 (0.35 mm), the Morse under J2 (0.3 mm) and a few small top marks. BOM and CPL differ only by the FB1–FB3 line and placements and C10's position.
-- **Since v0.0.2:** the relay became a slide switch, D2 was removed, and the board was re-routed with "no via" zones under every label and pin-1 dot. The flower on the back is 5.1 mm across (6.5 mm before).
+`CHANGELOG.md` lists what changed from v0.2.3 to v0.3.0 under v0.3.0; the Gate 1 and Gate 2 reviews of v0.3.0 below cover those changes.
 
 ### Final review of v1.0.0, 25 Oct 2026
 
@@ -214,11 +215,11 @@ Confirmed by the reviewers: netlist chain source → design → Gerbers identica
 | P2 | SHOULD-FIX | `source/kicad/` schematic stale (no FB1–FB3) | Re-exported from the v0.3.0 source |
 | P3 | NOTE | 2N7002 capacitance estimate double-counted Crss and isn't bounded at 0–3.3 V | "RADIO lines" corrected: typical and worst case |
 | P4 | NOTE | The firmware account leaves out the timing; a simple model predicts the v1.0.0 adapter would fail every read, so the mechanism is unproven | Timing budget and "What this doesn't explain" added; acceptance test 6 decides |
-| P5 | NOTE | README pointed to the adapter's `NOTES.md`, which on `main` has no record of the latch | Points to this project's `NOTES.md`; the adapter's record is on PR #3 |
+| P5 | NOTE | README pointed to the adapter's `NOTES.md`, which on `main` has no record of the latch | Points to this project's `NOTES.md`; the adapter's record was on nnamon/claude-pcb#3 and is now in the adapter's [`NOTES.md`](https://github.com/nnamon/quansheng-paddle-adapter/blob/main/NOTES.md) |
 | P6 | NOTE | Unused `100pF` entry left in `gen.py` | Removed |
 | F1 | SHOULD-FIX | Mask dam between C10 pad 1 (3V3) and C11 pad 2 (GND) 0.150 mm; JLCPCB green needs 0.2 mm | C10 moved 0.1 mm: 0.25 mm. Re-poured, all checks re-run |
 | F2 | SHOULD-FIX | v0.3.0 missing from CHANGELOG, NOTES and TAGS.tsv at the reviewed commit | Added |
-| F3 | NOTE | Changes since v0.2.3 incomplete (flower opening, hidden fish, Morse, small marks moved) | Listed under "Verification" |
+| F3 | NOTE | Changes since v0.2.3 incomplete (flower opening, hidden fish, Morse, small marks moved) | Listed under "Verification"; now in `CHANGELOG.md`, v0.3.0 |
 | F4 | NOTE | J1's front sits 0.2 mm past the board edge, not flush | Assembly remark and README corrected (true of v0.2.3 too) |
 | F5 | NOTE | Exposed pad joins only the bottom pour; the v0.2.2 closure note said it also joins the top pour | Verification row states the v0.3.0 copper |
 | F6 | NOTE | 0.12 mm copper sliver on the fish outline at (1.03, −26.02) | Cosmetic, exposed copper; accepted |
@@ -226,7 +227,7 @@ Confirmed by the reviewers: netlist chain source → design → Gerbers identica
 
 ### Gate 1 review of v0.3.0, 24 Oct 2026
 
-A fresh reviewer checked the first v0.3.0 circuit (beads FB1/FB2 plus 100 pF C18/C19 on the switch side) against checks 1–6, with its own scripts. No BLOCKER. Reading the NR7Y firmware afterwards showed the capacitors would slow the radio's dah read, so C18/C19 were removed before layout; the Gate 2 pins reviewer re-checks the final circuit.
+A fresh reviewer checked the first v0.3.0 circuit (beads FB1/FB2 plus 100 pF C18/C19 on the switch side) against checks 1–6, with its own scripts. No BLOCKER. Reading the NR7Y firmware afterwards showed the capacitors would slow the radio's dah read, so C18/C19 were removed before layout, and the Gate 2 pins reviewer checked the final circuit.
 
 | # | Severity | Finding | Closed by |
 |---|---|---|---|
@@ -287,8 +288,7 @@ An outside reviewer audited the v0.2.3 package (source, footprints, firmware, ar
 - **Buzzer resistors.** R11/R14 are in rating only at the firmware's 25 % duty cap. Acceptable because the cap is in `buzzLevel()`, every saved setting is clamped on load, and the 1 s watchdog drops the gate if the firmware hangs. It would be unacceptable for firmware that drives GP2 without the cap.
 - **Small text.** "Designed in Singapore" is 0.5 mm tall and BOOT, PC, RADIO, T=DIT and R=DAH are 0.6 mm, below JLCPCB's 0.8 mm minimum character height (1.0 mm recommended, [JLCPCB character design specifications](https://jlcpcb.com/blog/character-design-specifications)). Strokes meet the 0.15 mm minimum. Acceptable because none of them is needed to assemble the board: if letters print soft or merge, building and using it are unchanged. It would be unacceptable for a polarity or assembly mark.
 - **Silkscreen under parts.** The fish under BZ1, the Morse under J2 and "HI" under SW1 are hidden on purpose; K1's outline is part of its footprint. BZ1's +/− marks are hidden too; its orientation is checked by the CPL (0.000 mm) and the placement preview instead. It would be unacceptable for a mark someone needs after assembly.
-
-**Known: JLCPCB online DFM "THT to SMD" flags (expected, not run on this board).** J1's four plated shell legs are 0.3–0.4 mm from J1's own GND pins and 1.1 mm from its VBUS pins (fixed by the footprint, same as JLCPCB's own), 1.72 mm from K1 pads 1 and 3, and 1.45 mm from the PTT pad on the bottom. v0.2.1a showed the same J1 flags. J1 is placed by JLCPCB as a surface-mount part.
+- **JLCPCB online DFM "THT to SMD" flags.** Expected; the online DFM has not been run on this board. J1's four plated shell legs are 0.3–0.4 mm from J1's own GND pins and 1.1 mm from its VBUS pins (fixed by the footprint, same as JLCPCB's own), 1.72 mm from K1 pads 1 and 3, and 1.45 mm from the PTT pad on the bottom. v0.2.1a showed the same J1 flags. JLCPCB places J1 as a surface-mount part.
 
 ## Assumptions only the board can confirm
 
@@ -313,4 +313,4 @@ An outside reviewer audited the v0.2.3 package (source, footprints, firmware, ar
 ## Known issues (errata)
 
 - **v1.0.0: no power indicator.** LED1 is driven by GP25, so a blank board shows no light; the only sign of power before flashing is the RPI-RP2 drive on the PC. Not a fault. v2.0.0 candidate: a power LED on 3V3 through about 4.7 k (well under 1 mA).
-- **v1.0.0: power banks switch off when idle.** The board draws about 25–30 mA between elements. Firmware v1.2.0 to v1.3.4 drew keep-alive pulses (v1.3.4: about 65 mA averaged); v1.4.0 removes them. The owner's bank switches off even while keying at full volume, which draws the same average, so its threshold is above what the buzzer circuit can draw within rating. The USB data lines can't help: banks switch off on output current, and the CC pins have only R1/R2 (no PD controller). Use a bank with a low-current or always-on mode, a USB keep-alive dongle, or a wall charger. v2.0.0 candidate: a dedicated load of about 150 mA, or a PD sink controller.
+- **v1.0.0: power banks switch off when idle.** The board draws about 25–30 mA between elements and averages about 65 mA while keying at full volume, and many banks treat that as nothing connected. Firmware v1.2.0 to v1.3.4 drew keep-alive pulses (v1.3.4: about 65 mA averaged); v1.4.0 removes them. The owner's bank switches off even while keying at full volume, so its threshold is above what the buzzer circuit can draw within rating. The USB data lines can't help: banks switch off on output current, and the CC pins have only R1/R2 (no PD controller). Use a bank with a low-current or always-on mode (often a double press of its button), a USB keep-alive dongle, or a wall charger. v2.0.0 candidate: a dedicated load of about 150 mA, or a PD sink controller.

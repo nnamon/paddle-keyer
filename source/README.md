@@ -11,10 +11,10 @@ so the Gerbers are the record of the copper and the source here carries the part
 | `parts/*.tsx` | Footprints and symbols, imported from JLCPCB/EasyEDA. The pad number is what JLCPCB places by. Pin labels were renamed from the datasheets where the import was wrong or blank: XC6206 (the import had VIN and VOUT swapped), SJ-3524 jack, KLJ-5018 buzzer, and the MST22D18G2 switch (COM_A/COM_B for the commons, A_RADIO/B_RADIO and A_PC/B_PC for the throws). |
 | `netlist.csv` | One row per pad: net, ref, pad number, pin function, part. Pads that are deliberately unconnected are listed as `(not connected)`. |
 | `schematic.svg` / `.png` | Schematic auto-drawn by tscircuit from the source. It is grouped by section, but tscircuit draws some long wires, so read it alongside `netlist.csv`. |
-| `kicad/` | KiCad schematic exported by tscircuit, if you'd rather review in KiCad. Schematic only: tscircuit's KiCad PCB export has no routed copper. It has not been opened in KiCad here. |
-| `compare_netlist.py` | Proves this source connects exactly the pads the board was routed from (`../design/design.json`). The routed design names the MCW parts R_A, R_B, C_F, C_DC and Q_PTT; the script maps them to R12, R13, C16, C17 and Q2, the names used here and in the order files. Result: 45 nets, IDENTICAL. |
+| `kicad/` | KiCad schematic exported by tscircuit, if you'd rather review in KiCad. Schematic only: tscircuit's KiCad PCB export has no routed copper. We haven't opened it in KiCad. |
+| `compare_netlist.py` | Proves this source connects exactly the pads the board was routed from (`../design/design.json`). The routed design names the MCW parts R_A, R_B, C_F, C_DC and Q_PTT; the script maps them to R12, R13, C16, C17 and Q2, the names used here and in the order files. |
 
-## How the source is tied to the board being ordered
+## How the source is tied to the ordered board
 
 1. **Source = routed design.** `compare_netlist.py` compares connectivity pad by pad. Result: identical, 45 nets.
 2. **Routed design = Gerber copper.** A separate reviewer wrote their own extraction from the Gerber copper and drill
@@ -34,7 +34,7 @@ Both reviewers verified these against datasheets.
   - Pole A (pads 1-2-3): 2 = common (USB D+), 1 = tip (RADIO), 3 = D+ to the RP2040 (PC).
   - Pole B (pads 4-5-6): 5 = common (USB D−), 4 = ring (RADIO), 6 = D− to the RP2040 (PC).
   - Pads 1/4 are on the −x side, labelled RADIO; pads 3/6 on the +x side, labelled PC. This assumes the slider joins
-    the common to the throw on the side it is pushed towards. Confirm with a meter on the first board (see the README).
+    the common to the throw on the side it is pushed towards. Bring-up step 1 in the README checks it with a meter.
 - **J2 CUI SJ-3524-SMT.** 1 sleeve, 2 tip, 3 ring, 4 tip switch (unused).
 - **J1 USB-C 16P.**
   - VBUS on pads 16 and 25; GND on 15 and 26, with shell pads 13 and 14.

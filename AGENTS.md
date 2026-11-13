@@ -4,13 +4,13 @@ Instructions for any agent working in this repository. It holds one PCB project,
 
 ## Before you start
 
-1. Read `GUIDELINES.md` and `STYLE.md` in the `pcb` repository. They are binding: the process gates, the checks before ordering, naming, JLCPCB rules, bring-up, and how to write.
+1. Read `GUIDELINES.md` and `STYLE.md` in [nnamon/pcb](https://github.com/nnamon/pcb). They are binding: the process gates, the checks before ordering, naming, JLCPCB rules, bring-up, and how to write.
 2. Read `README.md` and `NOTES.md` here. `NOTES.md` holds status per version, order records, bring-up results and lessons.
-3. Install `pcb` (repository `pcb`) and run `pcb doctor` before any board work.
+3. Install `pcb` (from nnamon/pcb) and run `pcb doctor` before any board work.
 
 ## Layout
 
-This project predates `pcb new` and keeps the layout it was made with: `order/` (exactly what was sent to JLCPCB), `docs/`, `renders/`, `source/`, `design/` (reviews, scripts and, where the project has one, `design/pcb/pcb.toml`), `firmware/`. A new MAJOR version may move to the layout `pcb new` writes; an ordered version's files never move.
+This project predates `pcb new` and keeps the layout it was made with: `order/` (exactly what was sent to JLCPCB), `docs/`, `renders/`, `source/`, `design/` (scripts and check results), `firmware/`. It has no `pcb.toml`, and its review records are in the README's "Verification" section. A new MAJOR version may move to the layout `pcb new` writes; an ordered version's files never move.
 
 ## Hard rules
 

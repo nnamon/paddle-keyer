@@ -6,11 +6,11 @@
 |---|---|---|
 | v0.0.2 | 21–22 Oct 2026 | Designed, two independent reviews passed. Never ordered. Predates the versioning scheme. |
 | v0.2.1a (relay) | 23 Oct 2026 | v0.0.2 with the version text changed on the top silkscreen. Checks re-run, PASS. Not ordered. |
-| v0.2.1b (switch) | 23 Oct 2026 | Relay replaced by a RADIO/PC slide switch, re-routed. Checks PASS. Needs a Gate 2 review. Not ordered. |
-| v0.2.2 | 24 Oct 2026 | v0.2.1b chosen as the board to take forward, with "Designed in Singapore" added to the top silkscreen. Checks PASS. Needs a Gate 2 review. Not ordered. |
-| **v0.2.3** | 24 Oct 2026 | Gate 2 review (two independent reviewers): no BLOCKER; 9 SHOULD-FIX and 13 NOTEs closed (README). Second GND via at the RP2040 pad, BZ_GATE via moved. Not ordered. |
-| **v0.3.0** | 24 Oct 2026 | Beads on the RADIO path (tip, ring, sleeve), no capacitors there; re-routed. Gate 1 and Gate 2 passed (no BLOCKER; findings closed in the README), checks PASS. Not ordered. |
-| **v1.0.0** | 25 Oct 2026 | v0.3.0 with the version text changed; first spin. Ordered 25 Oct 2026 (W2026102506498740). |
+| v0.2.1b (switch) | 23 Oct 2026 | Relay replaced by a RADIO/PC slide switch, re-routed. Checks PASS. Taken forward as v0.2.2. Not ordered. |
+| v0.2.2 | 24 Oct 2026 | v0.2.1b chosen as the board to take forward, with "Designed in Singapore" added to the top silkscreen. Checks PASS. Gate 2 review by two independent reviewers; its fixes are v0.2.3. Not ordered. |
+| v0.2.3 | 24 Oct 2026 | Fixes from the Gate 2 review of v0.2.2: no BLOCKER; 9 SHOULD-FIX and 13 NOTEs closed (README). Second GND via at the RP2040 pad, BZ_GATE via moved. Not ordered. |
+| v0.3.0 | 24 Oct 2026 | Beads on the RADIO path (tip, ring, sleeve), no capacitors there; re-routed. Gate 1 and Gate 2 passed (no BLOCKER; findings closed in the README), checks PASS. Not ordered. |
+| v1.0.0 | 25 Oct 2026 | v0.3.0 with the version text changed; first spin. Ordered 25 Oct 2026 (W2026102506498740). |
 | Firmware v0.2.1 | 23 Oct 2026 | Builds; not tested on hardware. |
 | Firmware v0.2.2 | 24 Oct 2026 | Version strings only. Builds; not tested on hardware. |
 | Firmware v0.2.3 | 24 Oct 2026 | Transmit timeout, RADIO-position detection, settings clamp. Builds; not tested on hardware. |
@@ -26,7 +26,7 @@
 | Firmware v1.3.4 | 1 Nov 2026 | Keep-alive pulse a quarter of the interval (1.25 s at 5 s). Handed out; the bank switched off even while keying at full volume. |
 | Firmware v1.4.0 | 1 Nov 2026 | Keep-alive removed. Builds; not tested on hardware. |
 
-The keyer is pre-production (MAJOR 0). The relay board v0.2.1a was dropped on 24 Oct 2026: the switch removes the risks of a relay placed 180° (its coil has a polarity) and of a radio or cable that supplies 5 V. Its files are in git history at commit `4f3f602` (`paddle-keyer/A_relay/`).
+Versions before v1.0.0 were pre-production (MAJOR 0). The relay board v0.2.1a was dropped on 24 Oct 2026, because the switch removes the risks of a relay placed 180° (its coil has a polarity) and of a radio or cable that supplies 5 V. Its files are in the folder `A_relay/` at commit `6de9870`, the `v0.2.1a` line in `TAGS.tsv` (commit `4f3f602` in claude-pcb).
 
 ## Orders
 
@@ -38,25 +38,25 @@ The keyer is pre-production (MAJOR 0). The relay board v0.2.1a was dropped on 24
 
 ### v1.0.0, from 1 Nov 2026
 
-- Step 1 meter checks done (owner ticked them in the bring-up plan).
+- Bring-up step 1 meter checks done (the owner ticked them in the bring-up plan).
 - Flashed firmware v1.0.0 through the RPI-RP2 drive.
 - Keys the Quansheng in RADIO mode (acceptance test 4): works.
 - No light on a blank board: LED1 is on a GPIO. Logged as an erratum and a v2.0.0 candidate.
-- Pending: crystal start-up count, VBand/Vail, power bank, buzzer, and the 5 W dah-latch test (acceptance test 6).
+- Not yet recorded: the crystal start-up count (step 4), VBand/Vail (acceptance test 2), power bank (test 3), buzzer loudness and heat (step 5), and the 5 W dah-latch test (test 6). What the buzzer and the owner's power bank did with firmware v1.0.0 to v1.3.4 is in the firmware rows above and in `CHANGELOG.md`.
 
 ## Decisions
 
-- **Radio gives no 5 V** (tested 2026-10: the Quansheng did not power a USB power meter or a phone as a sink; with a power bank as input only the bank turned on). So the relay at rest is a safe default for radio mode, and the RP2040 is unpowered there.
+- **Radio gives no 5 V** (tested 2026-10: the Quansheng did not power a USB power meter or a phone as a sink; with a power bank as input only the bank turned on). That made the relay's rest state a safe default for radio mode in v0.0.2, and it means the RP2040 is unpowered in radio mode.
 - **Relay vs switch.** v0.0.2 used a 5 V relay so the mode is picked by whether 5 V is present. A manual switch was asked for as a fail-safe. Relay plus switch was tried (68.7 mm board) and rejected as redundant. The relay-only (A) and switch-only (B) boards were both kept until 24 Oct 2026, when the switch board was chosen.
 - **Switch part.** No slide or DIP switch at JLCPCB is Basic. MS-22D28 (C963205) is Standard-assembly only. MST22D18G2 (C431544) is Economic, Extended, 41k in stock, with no locating holes, so nothing reaches the back art.
 - **Fish touch key.** fish → 2 × 10 k → GP18, 1 M to GND, off by default. No extra ESD part: it's an easter egg.
 - **Flower petals** are not wired to GPIOs (static and resistor cost for no real use). Spare GPIOs are not brought out.
-- **JLCPCB online DFM "THT to SMD"** flags from J1's shell legs are accepted (see each board's README).
+- **JLCPCB online DFM "THT to SMD"** flags from J1's shell legs are accepted (README, "Waivers").
 
 ## Back art
 
 - Band photo: crop 3, Atkinson dither, 0.15 mm dots. Top-right corner erased (`art/art_erase.json`), left foliage cut along the person outline (`art/trim_bg.py`), the boy on the right added back with only head and face, moved 1.5 mm down, add-only (`art/person_right_down2.png`). Ink mask: `art/band_a3_right_down2.png`.
-- Fish and flower in exposed copper. Board A flower 6.5 mm, board B 5.1 mm.
+- Fish and flower in exposed copper. Flower 6.5 mm on v0.2.1a (relay), 5.1 mm on v0.2.1b (switch).
 - "9V1NE" and "cwfren" at the USB-C end; Morse "9V1NE" (rows 9V / 1NE) and "BLUSH" (BL / USH) between them; "MCW" by the MCW pads.
 - All silkscreen text thickened 0.02–0.03 mm so thin strokes reach 0.15 mm.
 
@@ -76,13 +76,14 @@ The keyer is pre-production (MAJOR 0). The relay board v0.2.1a was dropped on 24
 - Host-driven outputs (a MIDI note-on) need a timeout.
 
 ### Bring-up (v1.0.0)
-- A board whose only LED is on a GPIO looks dead until it is flashed. Put a power LED on the rail (now part of check 6).
+- A board whose only LED is on a GPIO looks dead until it is flashed. Put a power LED on the rail (now part of check 6 in [`GUIDELINES.md`](https://github.com/nnamon/pcb/blob/main/GUIDELINES.md)).
+
 ### Firmware (v1.1.0 to v1.4.0)
 - A feature gated behind a hidden gesture (hold dit at plug-in) reads as broken to the person using it. Settings access has to work with nothing special done.
-- Two builds handed out under one number (v1.1.0 twice, the second with the keep-alive) can't be told apart. Every build handed out gets its own version (now in GUIDELINES).
+- Two builds handed out under one number (v1.1.0 twice, the second with the keep-alive) can't be told apart. Every build handed out gets its own version (now in `GUIDELINES.md`, nnamon/pcb).
 - PWM duty on a magnetic buzzer is not a volume control: narrow pulses keep their harmonics near the buzzer's resonance, so the sound changes colour more than level. Scale the amplitude with a carrier instead.
 - Don't time audio from an interrupt on the RP2040 when other code disables interrupts (the touch key's capacitance read does). Generate it in hardware: PWM plus DMA paced by the same PWM counter, so carrier and tone can't beat.
-- A 0.3 s load pulse every 5 s (about 9 mA averaged) doesn't keep a power bank on. Size a keep-alive by its average current, and check it against the bank as well as the meter. The owner's bank switched off even while keying at full volume (about 65 mA averaged), so some banks need more than this board can draw; a v2 keep-alive needs its own load sized to about 150 mA.
+- A 0.3 s load pulse every 5 s (about 9 mA averaged) doesn't keep a power bank on. Size a keep-alive by its average current, and check it against the bank as well as the meter. The owner's bank switched off even while keying at full volume (about 65 mA averaged), so some banks need more than this board can draw; a v2.0.0 keep-alive needs its own load sized to about 150 mA.
 
 ### Layout and tooling
 - Check imported pin names against the datasheet. tscircuit's JLCPCB import swapped the XC6206's VIN and VOUT.
@@ -90,13 +91,13 @@ The keyer is pre-production (MAJOR 0). The relay board v0.2.1a was dropped on 24
 - Check part bodies with the real 3D models (`bodies3d.py`), not pads: it found the relay body on a transistor pad.
 - When placing text automatically, treat part bodies as obstacles; otherwise text hides under parts.
 - Keep a readable hand-written source; `compare_netlist.py` proves it matches the routed board.
-- Freerouting 1.9 (under xvfb) works far better than 2.1. It ignored via-to-via clearance, so hole spacing is fixed afterwards by nudging vias. Put "no via" keepouts under labels, faces in the art and logos before routing (done on board B for every label).
+- Freerouting 1.9 (under xvfb) works far better than 2.1. It ignored via-to-via clearance, so hole spacing is fixed afterwards by nudging vias. Put "no via" keepouts under labels, faces in the art and logos before routing (done for every label from v0.2.1b).
 - tscircuit's silkscreen font is too thin. Labels are filled regions from Inter ExtraBold (≥0.7 mm cap height).
 - The board version comes from `design/VERSION`, so the silkscreen always matches the file names.
 - Changing the board length moves the USB-C peg holes; update `--known-npth` for `jlc_dfm.py`.
 
 ### Art
-- Off-grid stippling looked more natural than grid dithering on the adapter; on this board the user picked an Atkinson dither of the band photo.
+- Off-grid stippling looked more natural than grid dithering on the adapter; on this board the owner picked an Atkinson dither of the band photo.
 - A global stretch with clipped shadows works better than local contrast boosts.
 - Edits to the photo are add-only where possible, so neighbouring faces are not changed.
 

@@ -10,7 +10,7 @@
 
 ## Firmware v1.3.3, 1 Nov 2026 (board stays v1.0.0)
 
-- Buzzer tone timed in hardware: the carrier runs at 128 times the pitch and DMA paced by its counter steps the 25 % pulse; v1.1.0 to v1.3.2 stepped it from a timer interrupt, and the touch key, USB interrupts and the carrier beat made it screech.
+- Buzzer tone timed in hardware: the carrier runs at 128 times the pitch and DMA paced by its counter steps the 25 % pulse; v1.1.0 to v1.3.2 stepped it from a timer interrupt on a free-running 62.5 kHz carrier, and the touch key, USB interrupts and the carrier beat made it screech (the touch key reads with interrupts off, for longer with more finger on the fish).
 
 ## Firmware v1.3.2, 1 Nov 2026 (board stays v1.0.0)
 
@@ -29,17 +29,17 @@
 
 ## Firmware v1.2.0, 1 Nov 2026 (board stays v1.0.0)
 
-- Power-bank keep-alive: with no USB host, a 300 ms, ~150 mA pulse through the buzzer coil every 5 s (2–30 s, 0 = off), at the 62.5 kHz carrier and ramped, so it is silent. A power bank switched off a few seconds after the last key press at bring-up.
+- Power-bank keep-alive: with no USB host, a 300 ms, about 150 mA pulse through the buzzer coil every 5 s (2–30 s, 0 = off), at the 62.5 kHz carrier and ramped, so it is silent. A power bank switched off a few seconds after the last key press at bring-up.
 - Settings saved by v1.0.0 or v1.1.0 carry over with keep-alive 5 s.
 
 ## Firmware v1.1.0, 1 Nov 2026 (board stays v1.0.0)
 
 - Volume now changes loudness: the buzzer's 25 % pulse is chopped by a 62.5 kHz carrier whose duty is the volume, logarithmic, 10 dB per 25 slider steps. v1.0.0 changed the pulse width, which changed the timbre more than the loudness (reported at bring-up).
-- **Mute buzzer** checkbox on the config page (`set mute=1`), for VBand and Vail, which make their own sound. The LED still shows keying; MCW unaffected.
+- "Mute buzzer" checkbox on the config page (`set mute=1`), for VBand and Vail, which make their own sound. The LED still shows keying; MCW unaffected.
 - Default volume 75 (−10 dB). Settings saved by v1.0.0 carry over with mute off.
 - GP2 drive strength 12 mA and fast slew, for clean AO3400A switching at the carrier.
 
-## v1.0.0, 25 Oct 2026 (first spin, released for ordering)
+## v1.0.0, 25 Oct 2026 (first spin, ordered from JLCPCB the same day)
 
 - v0.3.0 renumbered as the first fabrication spin: top silkscreen `v0.3.0` → `v1.0.0`, order files renamed. Copper, mask, paste, drills, bottom silkscreen, BOM and CPL unchanged.
 - Ordered with standard (ink-jet) silkscreen; the adapter's resolution test showed it is enough.
@@ -53,7 +53,9 @@ Firmware v1.0.0:
 - FB1/FB2 ferrite beads (Sunlord GZ1608D601TF, C1002, Basic) between the jack and K1's RADIO throws, and FB3 in the jack sleeve. Reason: the v1.0.0 adapter latches the radio's dah input at 5 W; beads cut the paddle cable off from the board at RF without adding capacitance.
 - No capacitors on the RADIO lines. The first v0.3.0 circuit had 100 pF C18/C19 to GND on the switch side; they were removed before layout after reading the NR7Y firmware, which discharges D+/D− for 20 µs and samples them while they recharge through the MCU's internal pull-up, so added capacitance holds a released dah pressed.
 - Re-routed (run `t1`); a spot was kept clear during routing for the second RP2040 exposed-pad GND via, added after the pour as in v0.2.3. Pours, art area and the hidden fish under BZ1 recomputed.
-- Top silkscreen: `v0.3.0`; T=DIT and R=DAH together in the jack-end corner (FB3 took R=DAH's place); version label moved 0.5 mm.
+- Top silkscreen: `v0.3.0`; T=DIT and R=DAH together in the jack-end corner (FB3 took R=DAH's place); version label moved 0.5 mm to clear FB2.
+- Placed automatically around the new copper: the flower's mask opening (5.6 mm wide, 14.5 mm², was 5.3 mm and 13.2 mm²), the hidden fish under BZ1 (0.35 mm), the Morse under J2 (0.3 mm) and a few small top marks (Gate 2 finding F3).
+- BOM and CPL differ from v0.2.3 only by the FB1–FB3 line, their placements and C10's position.
 - README: requirement 4 and acceptance test 6 (5 W tap-dah, hold-dit), "RADIO lines" section with the firmware's read sequence and a capacitance estimate, Gate 1 record, bring-up checks for the beads.
 - Gate 1 review: no BLOCKER; findings closed in the README. BOM 26 lines (20 Basic, 6 Extended), 48 parts.
 - Gate 2 (two reviewers): no BLOCKER. C10 moved 0.1 mm for a 0.25 mm mask dam to C11 (was 0.150 mm, JLCPCB green needs 0.2 mm); KiCad schematic re-exported; README capacitance estimate and timing budget corrected; J1 described as 0.2 mm past the edge.
@@ -85,7 +87,7 @@ Firmware v0.2.3:
 
 ## v0.2.2, 24 Oct 2026
 
-- Promoted v0.2.1b (switch) as the one board; dropped v0.2.1a (relay) (a relay placed 180° or a 5 V source on the radio side would stop passthrough).
+- Promoted v0.2.1b (switch) as the one board and dropped v0.2.1a (relay), because a relay placed 180° or a 5 V source on the radio side would stop passthrough.
 - Added "Designed in Singapore" (Inter ExtraBold, 0.5 mm) on the top silkscreen along the edge, centred on C4, C5 and C6; requested by the owner.
 - Top silkscreen version `v0.2.1b` → `v0.2.2`. No other change: copper, mask, paste, drills, BOM and CPL identical to v0.2.1b.
 - Folder layout flattened: the board's files are now at the project root (no `A_relay/`, `B_switch/`).
@@ -95,10 +97,10 @@ Firmware v0.2.3:
 
 Renumbered from v0.0.2 as pre-production. Two alternative boards; neither ordered.
 
-**v0.2.1a (relay)**
+v0.2.1a (relay):
 - Top silkscreen version text `v0.0.2` → `v0.2.1a`, now printed from `design/VERSION`. No other change: BOM and CPL byte-identical to v0.0.2, every other Gerber layer unchanged.
 
-**v0.2.1b (switch)**
+v0.2.1b (switch):
 - K1 Omron G6K-2F-Y relay (C47190) → SHOU HAN MST22D18G2 DPDT slide switch (C431544, Economic, Extended). Reason: a hand-set RADIO/PC mode as a fail-safe, without a relay.
 - D2 (relay-coil clamp) removed: no coil.
 - K1 nets: commons 2/5 = USB D+/D−; 1/4 = tip/ring (RADIO); 3/6 = to R3/R4 (PC). VBUS and GND no longer go to K1.
@@ -106,11 +108,11 @@ Renumbered from v0.0.2 as pre-production. Two alternative boards; neither ordere
 - Top silkscreen: RADIO and PC labels; hidden "Designed in Singapore" removed (no room under the switch).
 - Rejected on the way: MS-22D28 (C963205, Standard assembly only); relay plus switch on one board (redundant, 68.7 mm long).
 
-**Both**
+Both:
 - Added the guideline package items: schematic PDF, assembly PDF, full BOM, block diagram per board, CHECKSUMS.txt, verification record, requirements brief and acceptance tests.
 - Check scripts moved under `design/checks/` and re-run on the new order files; 3D body check results added.
 
-**Firmware v0.2.1**
+Firmware v0.2.1:
 - Version strings: header, serial `"fw":"0.2.1","hw":"0.2.1"`, USB product "Paddle keyer v0.2.1". Config page subtitle names both boards.
 - Fish touch key on GP18 (added in v0.0.2 development): `set touch=`, `touch_sens`, `touch` command; settings magic `0x9A1E0005`.
 
