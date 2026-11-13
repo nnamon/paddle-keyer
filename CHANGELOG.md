@@ -1,5 +1,44 @@
 # Paddle keyer changelog
 
+## Firmware v1.4.0, 1 Nov 2026 (board stays v1.0.0)
+
+- Power-bank keep-alive removed (setting, `set keep_alive` and the page's Power bank group); the owner's bank switched off even while keying at full volume, about 65 mA averaged, so the pulses only added load and heat.
+
+## Firmware v1.3.4, 1 Nov 2026 (board stays v1.0.0)
+
+- Keep-alive pulse lengthened from 0.3 s to a quarter of the interval (1.25 s at 5 s, at most 1.5 s); the owner's power bank still switched off with 0.3 s pulses.
+
+## Firmware v1.3.3, 1 Nov 2026 (board stays v1.0.0)
+
+- Buzzer tone timed in hardware: the carrier runs at 128 times the pitch and DMA paced by its counter steps the 25 % pulse; v1.1.0 to v1.3.2 stepped it from a timer interrupt, and the touch key, USB interrupts and the carrier beat made it screech.
+
+## Firmware v1.3.2, 1 Nov 2026 (board stays v1.0.0)
+
+- The KEYER settings drive appears on every plug-in, next to the keyboard; holding dit at plug-in is no longer needed (the owner expects to configure the keyer without a special step).
+
+## Firmware v1.3.1, 1 Nov 2026 (board stays v1.0.0)
+
+- Settings page restyled after Apple's grouped settings lists: switches for on/off settings, segmented controls for Sends and Keys, a group footer for each section's notes; the owner found the v1.3.0 page looked generated.
+- Volume shows a true minus sign (−20 dB).
+
+## Firmware v1.3.0, 1 Nov 2026 (board stays v1.0.0)
+
+- Settings drive: hold the dit paddle while plugging in and the keyer also appears as a read-only drive, KEYER, with `CONFIG.HTM` and `README.TXT`; no separate download, and the page always matches the firmware.
+- Settings page redesigned and rewritten to `STYLE.md`; long option text shortened so it fits its box.
+- `make_page.py` embeds `config.html` in the firmware.
+
+## Firmware v1.2.0, 1 Nov 2026 (board stays v1.0.0)
+
+- Power-bank keep-alive: with no USB host, a 300 ms, ~150 mA pulse through the buzzer coil every 5 s (2–30 s, 0 = off), at the 62.5 kHz carrier and ramped, so it is silent. A power bank switched off a few seconds after the last key press at bring-up.
+- Settings saved by v1.0.0 or v1.1.0 carry over with keep-alive 5 s.
+
+## Firmware v1.1.0, 1 Nov 2026 (board stays v1.0.0)
+
+- Volume now changes loudness: the buzzer's 25 % pulse is chopped by a 62.5 kHz carrier whose duty is the volume, logarithmic, 10 dB per 25 slider steps. v1.0.0 changed the pulse width, which changed the timbre more than the loudness (reported at bring-up).
+- **Mute buzzer** checkbox on the config page (`set mute=1`), for VBand and Vail, which make their own sound. The LED still shows keying; MCW unaffected.
+- Default volume 75 (−10 dB). Settings saved by v1.0.0 carry over with mute off.
+- GP2 drive strength 12 mA and fast slew, for clean AO3400A switching at the carrier.
+
 ## v1.0.0, 25 Oct 2026 (first spin, released for ordering)
 
 - v0.3.0 renumbered as the first fabrication spin: top silkscreen `v0.3.0` → `v1.0.0`, order files renamed. Copper, mask, paste, drills, bottom silkscreen, BOM and CPL unchanged.

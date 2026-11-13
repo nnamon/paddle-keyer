@@ -13,3 +13,11 @@ v0.3.0	ba595518ca78af6a0d6e6685f7f436b4626a9bb2	paddle-keyer v0.3.0: ferrite bea
 fw-v0.2.5	ba595518ca78af6a0d6e6685f7f436b4626a9bb2	paddle-keyer firmware v0.2.5: version strings for board v0.3.0; not tested on hardware
 v1.0.0	d2b5b045e1474806df06e637d6d4910d7303da13	paddle-keyer v1.0.0, first spin (v0.3.0 renumbered), Gate 1, Gate 2 and final review passed, released for ordering at JLCPCB 25 Oct 2026
 fw-v1.0.0	d2b5b045e1474806df06e637d6d4910d7303da13	paddle-keyer firmware v1.0.0 for board v1.0.0 (v0.2.5 with version strings), not tested on hardware
+fw-v1.1.0	419a81062f91888d4417f399c852037c830a6670	paddle-keyer firmware v1.1.0 for board v1.0.0: volume changes loudness, mute checkbox; handed out for testing 1 Nov 2026
+fw-v1.2.0	235494717e555694060a262175000adefd0f3733	paddle-keyer firmware v1.2.0 for board v1.0.0: v1.1.0 plus power-bank keep-alive; not tested on hardware
+fw-v1.3.0	95da7ae5a0b4a54564244e2c127fde638c7065a8	paddle-keyer firmware v1.3.0 for board v1.0.0: settings drive, redesigned settings page; not tested on hardware
+fw-v1.3.1	8c8d97d3bd5593e78e326ce61d419e5903d96ba6	paddle-keyer firmware v1.3.1 for board v1.0.0: settings page restyled; not tested on hardware
+fw-v1.3.2	fd7cff74561b3aed57a714cd2300ab8ddeee9a91	paddle-keyer firmware v1.3.2 for board v1.0.0: settings drive on every plug-in; not tested on hardware
+fw-v1.3.3	73d2dbdac08986aa6cc6ae85051042d60cdef4be	paddle-keyer firmware v1.3.3 for board v1.0.0: buzzer tone timed by DMA from the carrier counter; not tested on hardware
+fw-v1.3.4	b76f2ced3b6a86581704eec37614f0f73edb7bdd	paddle-keyer firmware v1.3.4 for board v1.0.0: keep-alive pulse a quarter of the interval; not tested on hardware
+fw-v1.4.0	cbb9a9488a9a8956d42c8c904adf9cbaac68b99c	paddle-keyer firmware v1.4.0 for board v1.0.0: power-bank keep-alive removed; not tested on hardware
